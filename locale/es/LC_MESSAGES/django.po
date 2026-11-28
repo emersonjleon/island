@@ -2464,3 +2464,7 @@ msgstr "Tributo"
 
 msgid "Each age opens a new deck of developments: in the Age of the Sea, developments of the Sea (%(c2)s) with a veteran knight, fishing fleet, merchant, causeway and bountiful harvest; in the Golden Age, golden developments (%(c3)s) with an elite knight, architect, great market and tribute. The fleet, the markets and the architect last a few rolls, and everyone sees them."
 msgstr "Cada edad abre un mazo nuevo de desarrollos: en la Edad del Mar, los desarrollos del Mar (%(c2)s), con caballero veterano, flota pesquera, mercader, calzada y cosecha abundante; en la Edad Dorada, los desarrollos Dorados (%(c3)s), con caballero de élite, arquitecto, gran mercado y tributo. La flota, los mercados y el arquitecto duran unas tiradas, y todos los ven."
+
+#: templates/how_to_play.html
+msgid "A city replaces one of your settlements."
+msgstr "Una ciudad reemplaza a uno de tus poblados."
