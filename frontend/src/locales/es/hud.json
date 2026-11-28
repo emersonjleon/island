@@ -98,6 +98,8 @@
     "title": "Fin de la partida",
     "winner": "¡Gana {{name}}!",
     "youWin": "¡Has ganado!",
+    "youWin_male": "¡Has ganado, campeón!",
+    "youWin_female": "¡Has ganado, campeona!",
     "noWinner": "Sin ganador",
     "back": "Volver a la sala",
     "byResign": "Los demás jugadores se rindieron",

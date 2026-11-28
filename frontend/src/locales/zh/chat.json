@@ -37,6 +37,8 @@
     "dm_refused": "{{name}} 不接受你的私信。",
     "no_user": "找不到名为“{{name}}”的用户。",
     "friend_self": "你不能添加自己为好友。",
+    "friend_self_male": "你不能添加自己为好友。",
+    "friend_self_female": "你不能添加自己为好友。",
     "friend_already": "你和 {{name}} 已经是好友了。",
     "bad_privacy": "该设置不存在。",
     "bad_room": "该聊天室不存在。"

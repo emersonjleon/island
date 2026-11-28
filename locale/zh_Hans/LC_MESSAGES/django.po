@@ -2307,3 +2307,79 @@ msgstr "每个时代都会开放一副新的发展卡：海洋时代有海洋发
 #: templates/how_to_play.html
 msgid "A city replaces one of your settlements."
 msgstr "城市取代你的一座村庄。"
+
+# Gendered texts and the form of address (common/gender.py, accounts)
+msgid "Neutral (no gender)"
+msgstr "中性（不指定性别）"
+
+msgid "Masculine"
+msgstr "男性"
+
+msgid "Feminine"
+msgstr "女性"
+
+msgid "form of address"
+msgstr "称呼方式"
+
+msgid "For texts that change with gender in some languages, such as Spanish «Bienvenido» or «Bienvenida»."
+msgstr "用于在某些语言中随性别变化的文字，例如西班牙语的 «Bienvenido» 或 «Bienvenida»。"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Hide password"
+msgstr "隐藏密码"
+
+msgctxt "masculine"
+msgid "I'm ready"
+msgstr "我准备好了"
+
+msgctxt "feminine"
+msgid "I'm ready"
+msgstr "我准备好了"
+
+msgctxt "masculine"
+msgid "Ready"
+msgstr "已准备"
+
+msgctxt "feminine"
+msgid "Ready"
+msgstr "已准备"
+
+msgctxt "masculine"
+msgid "Not ready"
+msgstr "未准备"
+
+msgctxt "feminine"
+msgid "Not ready"
+msgstr "未准备"
+
+msgctxt "masculine"
+msgid "You are watching as a spectator."
+msgstr "你正在以观战者身份观看。"
+
+msgctxt "feminine"
+msgid "You are watching as a spectator."
+msgstr "你正在以观战者身份观看。"
+
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgctxt "masculine"
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgctxt "feminine"
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"
+
+msgctxt "masculine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"
+
+msgctxt "feminine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"

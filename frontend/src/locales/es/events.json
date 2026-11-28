@@ -50,6 +50,8 @@
   "largest_population_none": "Nadie tiene la Mayor población ahora",
   "game_over": "{{who}} ganó la partida",
   "game_over_you": "Ganaste la partida",
+  "game_over_you_male": "¡Ganaste la partida, campeón!",
+  "game_over_you_female": "¡Ganaste la partida, campeona!",
   "game_over_none": "La partida terminó sin ganador",
   "reason": {
     "builder_left": "el colono se fue",

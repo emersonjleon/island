@@ -3,6 +3,7 @@
 import type { TFunction } from "i18next";
 
 import type { BoardMsg, BuildKind, GameEvent, GameStateView, ResMap, Resource } from "../protocol/types";
+import { userGender } from "../i18n/gender";
 
 export const RESOURCES: Resource[] = ["lumber", "brick", "wool", "grain", "ore", "fish"];
 
@@ -197,7 +198,7 @@ export function logLine(
     case "resigned": return { text: t(seat === viewer ? "events:resigned_you" : "events:resigned", { who }), seat };
     case "game_over": return {
       text: ev.winner === null ? t("events:game_over_none")
-        : ev.winner === viewer ? t("events:game_over_you") : t("events:game_over", { who: name(ev.winner as number) }),
+        : ev.winner === viewer ? t("events:game_over_you", { context: userGender() }) : t("events:game_over", { who: name(ev.winner as number) }),
       seat: null,
     };
     default: return null;

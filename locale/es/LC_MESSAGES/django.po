@@ -430,7 +430,7 @@ msgstr "¿Olvidaste tu contraseña?"
 
 #: templates/accounts/login.html:13
 msgid "New here?"
-msgstr "¿Eres nuevo?"
+msgstr "¿Primera vez aquí?"
 
 #: templates/accounts/login.html:13 templates/accounts/signup.html:2
 #: templates/accounts/signup.html:4 templates/base.html:29
@@ -570,7 +570,7 @@ msgstr "Cargando la isla…"
 
 #: templates/gameplay/game.html:9
 msgid "You are watching as a spectator."
-msgstr "Estás mirando como espectador."
+msgstr "Estás mirando la partida sin jugar."
 
 #: templates/gameplay/game.html:11
 msgid "The game needs JavaScript."
@@ -995,7 +995,7 @@ msgstr "Unirse"
 
 #: templates/lobby/_seats.html:30
 msgid "I'm ready"
-msgstr "Estoy listo"
+msgstr "Todo listo"
 
 #: templates/lobby/_seats.html:43
 msgid "Leave"
@@ -2468,3 +2468,79 @@ msgstr "Cada edad abre un mazo nuevo de desarrollos: en la Edad del Mar, los des
 #: templates/how_to_play.html
 msgid "A city replaces one of your settlements."
 msgstr "Una ciudad reemplaza a uno de tus poblados."
+
+# Gendered texts and the form of address (common/gender.py, accounts)
+msgid "Neutral (no gender)"
+msgstr "Neutro (sin género)"
+
+msgid "Masculine"
+msgstr "Masculino"
+
+msgid "Feminine"
+msgstr "Femenino"
+
+msgid "form of address"
+msgstr "cómo te habla el juego"
+
+msgid "For texts that change with gender in some languages, such as Spanish «Bienvenido» or «Bienvenida»."
+msgstr "Para los textos que cambian con el género, como «Bienvenido» o «Bienvenida»."
+
+msgid "Show password"
+msgstr "Mostrar contraseña"
+
+msgid "Hide password"
+msgstr "Ocultar contraseña"
+
+msgctxt "masculine"
+msgid "I'm ready"
+msgstr "Estoy listo"
+
+msgctxt "feminine"
+msgid "I'm ready"
+msgstr "Estoy lista"
+
+msgctxt "masculine"
+msgid "Ready"
+msgstr "Listo"
+
+msgctxt "feminine"
+msgid "Ready"
+msgstr "Lista"
+
+msgctxt "masculine"
+msgid "Not ready"
+msgstr "No listo"
+
+msgctxt "feminine"
+msgid "Not ready"
+msgstr "No lista"
+
+msgctxt "masculine"
+msgid "You are watching as a spectator."
+msgstr "Estás mirando como espectador."
+
+msgctxt "feminine"
+msgid "You are watching as a spectator."
+msgstr "Estás mirando como espectadora."
+
+msgid "Welcome back, %(name)s!"
+msgstr "¡Hola de nuevo, %(name)s!"
+
+msgctxt "masculine"
+msgid "Welcome back, %(name)s!"
+msgstr "¡Bienvenido de nuevo, %(name)s!"
+
+msgctxt "feminine"
+msgid "Welcome back, %(name)s!"
+msgstr "¡Bienvenida de nuevo, %(name)s!"
+
+msgid "Welcome to the island, %(name)s!"
+msgstr "¡Te damos la bienvenida a la isla, %(name)s!"
+
+msgctxt "masculine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "¡Bienvenido a la isla, %(name)s!"
+
+msgctxt "feminine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "¡Bienvenida a la isla, %(name)s!"
