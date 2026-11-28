@@ -37,6 +37,8 @@
     "dm_refused": "{{name}} does not take private messages from you.",
     "no_user": "Nobody called \"{{name}}\" was found.",
     "friend_self": "You cannot add yourself as a friend.",
+    "friend_self_male": "You cannot add yourself as a friend.",
+    "friend_self_female": "You cannot add yourself as a friend.",
     "friend_already": "You and {{name}} are already friends.",
     "bad_privacy": "That setting does not exist.",
     "bad_room": "That room does not exist."

@@ -12,6 +12,7 @@ import type { ChatLine } from "./model";
 import { ChatView } from "./ChatView";
 import { shortWhen } from "./dates";
 import { PRIVACY, type Person, type Privacy, type SocialSend, type SocialStore } from "./social";
+import { userGender } from "../i18n/gender";
 
 export type { SocialSend };
 type Tab = "public" | "friends" | "messages" | "settings";
@@ -86,7 +87,7 @@ export function SocialPanel({ store, t, send }: Props) {
 
   const attention = store.attention();
   const dmUnread = store.unreadMessages();
-  const error = store.error ? t(chatErrorKey(store.error.code), store.error.params) : null;
+  const error = store.error ? t(chatErrorKey(store.error.code), { ...store.error.params, context: userGender() }) : null;
 
   if (!open) {
     return (

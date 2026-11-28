@@ -11,6 +11,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.i18n import set_language as django_set_language
 
+from common.gender import gendered
+
 from . import devmode
 from .forms import ProfileForm, SignUpForm
 from .keybindings import KeybindingsError, validate_keybindings
@@ -25,6 +27,7 @@ def signup(request: HttpRequest) -> HttpResponse:
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, gendered("Welcome to the island, %(name)s!", user) % {"name": user.public_name})
         return redirect(settings.LOGIN_REDIRECT_URL)
     return render(request, "accounts/signup.html", {"form": form})
 

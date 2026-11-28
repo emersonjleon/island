@@ -62,6 +62,19 @@ class ParsePoTests(unittest.TestCase):
         self.assertIn("'C'", out[0])
         self.assertIn("'B'", out[1])
 
+    def test_msgctxt(self) -> None:
+        po = ('msgid "Ready"\nmsgstr "Listo"\n\nmsgctxt "feminine"\nmsgid "Ready"\nmsgstr "Lista"\n\n'
+              'msgctxt "masculine"\nmsgid "Ready"\nmsgstr ""\n')
+        entries = ic.parse_po(po)
+        self.assertEqual([e.msgctxt for e in entries], ["", "feminine", "masculine"])
+        self.assertEqual(entries[1].msgstrs, ("Lista",))
+        problems = ic.problems_in_catalogue(entries, "es")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("masculine", problems[0])
+        out = ic.stale_catalogue(entries[:2], entries)
+        self.assertEqual(len(out), 1)
+        self.assertIn("(masculine)", out[0])
+
 
 class RepoTests(unittest.TestCase):
     def test_repository_catalogues_are_complete(self) -> None:

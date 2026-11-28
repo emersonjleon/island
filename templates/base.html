@@ -1,5 +1,5 @@
 {% load i18n static %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}"{% if user.gender %} data-gender="{{ user.gender }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -47,6 +47,7 @@
     <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
   {% endif %}
   <main class="{% block main_class %}page{% endblock %}">{% block content %}{% endblock %}</main>
+  <script src="{% static 'js/password-toggle.js' %}" data-show="{% translate 'Show password' %}" data-hide="{% translate 'Hide password' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

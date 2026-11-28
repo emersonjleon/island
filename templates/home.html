@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n gender static %}
 {% block content %}
 <div class="hero">
   <div>
     <h1>{% translate "Ages of the Island" %}</h1>
+    {% if user.is_authenticated %}<p class="welcome" data-welcome>{% gendered "Welcome back, %(name)s!" user name=user.public_name %}</p>{% endif %}
     <p class="lead">{% blocktranslate trimmed %}
       Settle an island in real time. The clock rolls the dice for everyone, and your
       settlements collect what the land gives.

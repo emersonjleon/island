@@ -106,6 +106,14 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); tex
   background: var(--bg); color: var(--fg); font: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
 .stacked input:focus, .stacked select:focus, .lobby-actions select:focus { outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(23, 96, 127, 0.18); }
+.password-field { position: relative; display: flex; }
+.password-field input { flex: 1; min-width: 0; padding-right: 44px; }
+.password-field .password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px;
+  padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); box-shadow: none; }
+.password-field .password-toggle:hover { color: var(--accent); background: rgba(23, 96, 127, 0.08); filter: none; }
+.password-field .password-toggle:active { transform: translateY(-50%); }
+.password-field .password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.welcome { font-size: 1.15rem; font-weight: 600; margin: 0 0 6px; }
 .stacked .helptext, .stacked .helptext ul { color: var(--muted); font-size: 0.85rem; }
 .stacked .helptext ul { margin: 2px 0 0; padding-left: 1.2em; }
 .errorlist { color: var(--error); margin: 0; padding-left: 1.2em; }

@@ -50,6 +50,8 @@
   "largest_population_none": "目前没有人拥有最多人口",
   "game_over": "{{who}} 赢得了游戏",
   "game_over_you": "你赢得了游戏",
+  "game_over_you_male": "你赢得了游戏",
+  "game_over_you_female": "你赢得了游戏",
   "game_over_none": "游戏结束，没有获胜者",
   "reason": {
     "builder_left": "拓荒者离开了",

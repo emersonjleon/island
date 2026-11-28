@@ -25,6 +25,7 @@ import { othersOffers, playerTradesOn } from "../state/tradeboard";
 import { advanceBlock, ageStep, agePlayer, agesOn, populationHolder, unlockAge } from "../state/ages";
 import { buySettlerBlock, gatherNumbers, settlerLimit, settlersStay } from "../state/settlers";
 import { TradeBoard } from "./TradeBoard";
+import { userGender } from "../i18n/gender";
 import {
   MANY_PLAYERS, RESOURCES, canAfford, checkTrade, costOf, countdownShare, errorText, formatRes, handTotal, logLine,
   rollInterval, victoryTarget, visibleScoreSeats, type LogLine,
@@ -733,7 +734,7 @@ function GameOver({ store, t, lobbyUrl, now, onHide }: HudProps & { onHide(): vo
         </svg>
         <h2 id="game-over-title">{t("hud:over.title")}</h2>
         <p class="winner">
-          {!winner ? t("hud:over.noWinner") : winner.seat === store.seat ? t("hud:over.youWin") : t("hud:over.winner", { name: winner.name })}
+          {!winner ? t("hud:over.noWinner") : winner.seat === store.seat ? t("hud:over.youWin", { context: userGender() }) : t("hud:over.winner", { name: winner.name })}
         </p>
         {s.end_reason === "resign" && <p class="over-reason">{t("hud:over.byResign")}</p>}
         <StatsPanel store={store} t={t} now={now} />

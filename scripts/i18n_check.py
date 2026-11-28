@@ -35,10 +35,11 @@ class Entry:
     msgid_plural: str
     msgstrs: tuple[str, ...]
     fuzzy: bool
+    msgctxt: str = ""
 
     @property
-    def key(self) -> tuple[str, str]:
-        return self.msgid, self.msgid_plural
+    def key(self) -> tuple[str, str, str]:
+        return self.msgctxt, self.msgid, self.msgid_plural
 
 
 def _unquote(line: str) -> str:
@@ -46,7 +47,7 @@ def _unquote(line: str) -> str:
 
 
 def parse_po(text: str) -> list[Entry]:
-    """A small .po reader: msgctxt is not used in this project and obsolete entries are skipped."""
+    """A small .po reader. Obsolete entries are skipped; msgctxt is kept (gendered texts use it)."""
     entries: list[Entry] = []
     fields: dict[str, list[str]] = {}
     current: str | None = None
@@ -56,7 +57,8 @@ def parse_po(text: str) -> list[Entry]:
         nonlocal fields, current, fuzzy
         if "msgid" in fields:
             strs = tuple("".join(v) for k, v in sorted(fields.items()) if k.startswith("msgstr"))
-            entries.append(Entry("".join(fields["msgid"]), "".join(fields.get("msgid_plural", [])), strs, fuzzy))
+            entries.append(Entry("".join(fields["msgid"]), "".join(fields.get("msgid_plural", [])), strs, fuzzy,
+                                 "".join(fields.get("msgctxt", []))))
         fields, current, fuzzy = {}, None, False
 
     for raw in text.splitlines():
@@ -74,7 +76,7 @@ def parse_po(text: str) -> list[Entry]:
                 fields[current].append(_unquote(line))
         else:
             name, _, rest = line.partition(" ")
-            if name == "msgid" and "msgid" in fields:
+            if name in ("msgid", "msgctxt") and "msgid" in fields:
                 flush()
             current = name
             fields[current] = [_unquote(rest)]
@@ -82,21 +84,28 @@ def parse_po(text: str) -> list[Entry]:
     return [e for e in entries if e.msgid]          # drop the header entry
 
 
+def _label(e: Entry) -> str:
+    return f"{e.msgid!r} ({e.msgctxt})" if e.msgctxt else repr(e.msgid)
+
+
 def problems_in_catalogue(entries: list[Entry], lang: str) -> list[str]:
     out = []
     for e in entries:
         if e.fuzzy:
-            out.append(f"{lang}: fuzzy translation for {e.msgid!r}")
+            out.append(f"{lang}: fuzzy translation for {_label(e)}")
         elif not all(e.msgstrs) or not e.msgstrs:
-            out.append(f"{lang}: missing translation for {e.msgid!r}")
+            out.append(f"{lang}: missing translation for {_label(e)}")
     return out
 
 
 def stale_catalogue(committed: list[Entry], extracted: list[Entry]) -> list[str]:
     old = {e.key for e in committed}
     new = {e.key for e in extracted}
-    return ([f"not in the committed catalogue (run makemessages): {m[0]!r}" for m in sorted(new - old)]
-            + [f"no longer used (run makemessages --no-obsolete): {m[0]!r}" for m in sorted(old - new)])
+    def label(key: tuple[str, str, str]) -> str:
+        return f"{key[1]!r} ({key[0]})" if key[0] else repr(key[1])
+
+    return ([f"not in the committed catalogue (run makemessages): {label(m)}" for m in sorted(new - old)]
+            + [f"no longer used (run makemessages --no-obsolete): {label(m)}" for m in sorted(old - new)])
 
 
 def lobby_codes_without_message(root: Path = ROOT) -> list[str]:

@@ -98,6 +98,8 @@
     "title": "游戏结束",
     "winner": "{{name}} 获胜！",
     "youWin": "你赢了！",
+    "youWin_male": "你赢了！",
+    "youWin_female": "你赢了！",
     "noWinner": "没有获胜者",
     "back": "返回大厅",
     "byResign": "其他玩家都认输了",
