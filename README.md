@@ -1,6 +1,6 @@
 # Ages of the Island
 
-An online strategy game: Settlers of Catan ideas played in real time, like Age of Empires. A server clock rolls the dice, settlers walk the island to found the first settlements, and everything is customizable. Built with Django.
+An online strategy game about settling a hexagonal island, played in real time: there are no turns. A server clock rolls the dice, settlers walk the island to found the first settlements, and everything is customizable. Built with Django.
 
 - Game design: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)
 - Stage 1 technical plan: [docs/STAGE1_PLAN.md](docs/STAGE1_PLAN.md)

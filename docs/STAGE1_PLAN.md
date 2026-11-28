@@ -331,7 +331,7 @@ Server operational values (snapshot frequency, rate limits, lease TTL) are Djang
 
 ## 6. Board, coordinates, generator and pathfinding
 
-**Coordinates.** Hexes are pointy-top (the familiar Catan rows) in axial coordinates `(q, r)`. The six neighbours are E(+1,0), W(−1,0), NE(+1,−1), NW(0,−1), SE(0,+1) and SW(−1,+1).
+**Coordinates.** Hexes are pointy-top (rows of hexes offset by half a hex) in axial coordinates `(q, r)`. The six neighbours are E(+1,0), W(−1,0), NE(+1,−1), NW(0,−1), SE(0,+1) and SW(−1,+1).
 
 - **Vertices** are canonically `(q, r, N|S)`, the top or bottom corner of a hex. Every other corner maps onto one of these:
   - NE(q,r) = S(q+1, r−1)
@@ -576,4 +576,4 @@ The ownership rule: each package owns the listed files exclusively. Shared regis
 - **Generator feasibility.** The 6/8 rule and harbor spacing can be impossible on odd configurations. Mitigation: retry with restarts, plus validation in the lobby before start.
 - **Keyboard movement on a three-neighbour vertex graph.** Some key directions have no good neighbour. Mitigation: a 90° tolerance, plus the click-to-walk pathfinding as the main control.
 - **Event volume with many settlers or large boards.** Per-edge step events are small (about 100 bytes, roughly one per second per walking settler), so this is fine for stage 1. Batch per loop iteration.
-- **Trademark and IP.** Game mechanics are not protected, but avoid the "Catan" name, its art and its card designs in the shipped game and repo.
+- **Trademark and IP.** Game mechanics are not protected, but avoid the names, art, card titles and look of existing commercial board games in the shipped game and repo. See "Original names" in `docs/GAME_DESIGN.md`.

@@ -19,6 +19,12 @@ export const PIER_LIGHT = 0xa8733f;
 export const ROPE = 0xd8b77a;
 export const RIBBON_DARK = 0xb08a4a;
 export const HIGHLIGHT = 0xffe066;
+export const RAIDER_CLOAK = 0x4a2a3a;
+export const RAIDER_TRIM = 0xe8d6b0;
+export const RAIDER_FACE = 0x140c10;
+export const RAIDER_TORCH = 0x5a3a20;
+export const RAIDER_FLAME = 0xf08a24;
+export const RAIDER_FLAME_CORE = 0xffe08a;
 
 export const TERRAIN: Record<Terrain, number> = {
   forest: 0x3f8f45,

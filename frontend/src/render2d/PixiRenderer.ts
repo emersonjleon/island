@@ -468,10 +468,25 @@ export class PixiRenderer implements Renderer {
       const c = geo.hex[s.robber]!;
       const x = c.x * UNIT + UNIT * 0.42;
       const y = c.y * UNIT;
-      r.ellipse(x + 2, y + UNIT * 0.2, UNIT * 0.13, UNIT * 0.04).fill({ color: P.SHADOW, alpha: 0.4 });
-      r.poly([x - UNIT * 0.11, y + UNIT * 0.19, x - UNIT * 0.06, y - UNIT * 0.04, x + UNIT * 0.06, y - UNIT * 0.04, x + UNIT * 0.11, y + UNIT * 0.19])
-        .circle(x, y - UNIT * 0.1, UNIT * 0.075).fill(0x2a2a2e).stroke({ width: 1.5, color: 0xe8e2d0 });
+      this.raider(r, x, y);
     }
+  }
+
+  /** The raider: a hooded, cloaked figure holding a lit torch. */
+  private raider(r: Graphics, x: number, y: number): void {
+    const u = UNIT;
+    r.ellipse(x + 2, y + u * 0.2, u * 0.15, u * 0.045).fill({ color: P.SHADOW, alpha: 0.4 });
+    // Torch behind the right shoulder: handle, then flame.
+    r.moveTo(x + u * 0.08, y + u * 0.12).lineTo(x + u * 0.16, y - u * 0.13)
+      .stroke({ width: 3, color: P.RAIDER_TORCH, cap: "round" });
+    r.ellipse(x + u * 0.165, y - u * 0.18, u * 0.045, u * 0.065).fill(P.RAIDER_FLAME);
+    r.ellipse(x + u * 0.165, y - u * 0.165, u * 0.022, u * 0.035).fill(P.RAIDER_FLAME_CORE);
+    // Cloak flaring out at the hem, with a pointed hood.
+    r.poly([x - u * 0.13, y + u * 0.19, x - u * 0.07, y - u * 0.02, x - u * 0.06, y - u * 0.12, x, y - u * 0.21,
+      x + u * 0.06, y - u * 0.12, x + u * 0.07, y - u * 0.02, x + u * 0.13, y + u * 0.19])
+      .fill(P.RAIDER_CLOAK).stroke({ width: 1.5, color: P.RAIDER_TRIM });
+    // Shadowed face inside the hood.
+    r.ellipse(x, y - u * 0.1, u * 0.035, u * 0.028).fill(P.RAIDER_FACE);
   }
 
   private road(g: Graphics, edge: number, colour: number, alpha: number): void {

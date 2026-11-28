@@ -31,11 +31,11 @@ EXPERIMENTAL_INFO = {
     "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 14 points.")),
     "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 17 points.")),
     "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points.")),
-    "ages_settlers": (_("Settlers with ages"), _("Settlers stay on the island; they gather from the Age of the Sea and keep the robber away from the Golden Age. 14 points.")),
+    "ages_settlers": (_("Settlers with ages"), _("Settlers stay on the island; they gather from the Age of the Sea and keep the raider away from the Golden Age. 14 points.")),
     "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points.")),
-    "settlers": (_("Settlers"), _("Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the robber away.")),
+    "settlers": (_("Settlers"), _("Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the raider away.")),
     "explorer": (_("Explorer"), _("Settlers, and the island is hidden: you see only the land you have explored.")),
-    "friendly": (_("Friendly robber"), _("The classic island, but the robber leaves alone anyone with fewer than 3 points, and what it takes goes back to the bank.")),
+    "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 3 points, and what it takes goes back to the bank.")),
 }
 
 
@@ -111,7 +111,7 @@ GROUPS = [
     ("pace", _("Pace")),
     ("economy", _("Bank and trade")),
     ("pieces", _("Pieces per player")),
-    ("robber", _("Robber")),
+    ("robber", _("Raider")),
     ("victory", _("Victory")),
 ]
 
@@ -139,7 +139,7 @@ KNOBS = [
     Knob("roads", ("pieces", "roads"), "pieces", _("Roads"), 0, 200),
     Knob("settlements", ("pieces", "settlements"), "pieces", _("Settlements"), 1, 100),
     Knob("cities", ("pieces", "cities"), "pieces", _("Cities"), 0, 100),
-    Knob("robber", ("robber", "enabled"), "robber", _("Robber on a 7"), boolean=True),
+    Knob("robber", ("robber", "enabled"), "robber", _("Raider on a 7"), boolean=True),
     Knob("card_limit", ("robber", "card_limit"), "robber", _("Safe hand size on a 7"), 0, 100,
          help=_("Players holding more cards than this lose some on a 7.")),
     Knob("steal_pct", ("robber", "steal_pct"), "robber", _("Share of the hand lost on a 7 (%)"), 0, 100),
@@ -180,15 +180,15 @@ STATS = [
     (_("Roads / settlements / cities"), ("roads", "settlements", "cities")),
     (_("Seconds to build a road / settlement / city"), ("road_time", "settlement_time", "city_time")),
     (_("Bank trade (cards for 1)"), ("bank_ratio",)),
-    (_("Robber on a 7"), ("robber",)),
+    (_("Raider on a 7"), ("robber",)),
     (_("Ages (Age of the Sea, Golden Age)"), ("ages",)),
-    (_("Points for Longest Road / Largest Army / Largest Population"),
+    (_("Points for Royal Road / Biggest Militia / Largest Population"),
      ("longest_road_points", "largest_army_points", "largest_population_points")),
     (_("Settlers stay after the first settlements"), ("settlers_stay",)),
     (_("Hidden island to explore"), ("hidden_island",)),
-    (_("Fish that buy off the robber (0 = off)"), ("fish_ransom",)),
-    (_("Points before the robber can rob you (0 = always)"), ("friendly_robber",)),
-    (_("The robber may enter fishing grounds"), ("robber_fishing",)),
+    (_("Fish that buy off the raider (0 = off)"), ("fish_ransom",)),
+    (_("Points before the raider can rob you (0 = always)"), ("friendly_robber",)),
+    (_("The raider may enter fishing grounds"), ("robber_fishing",)),
 ]
 
 

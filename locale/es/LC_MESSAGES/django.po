@@ -298,8 +298,8 @@ msgid "Pieces per player"
 msgstr "Piezas por jugador"
 
 #: lobby/presets.py:89
-msgid "Robber"
-msgstr "Ladrón"
+msgid "Raider"
+msgstr "Saqueador"
 
 #: lobby/presets.py:90
 msgid "Victory"
@@ -374,8 +374,8 @@ msgid "Cities"
 msgstr "Ciudades"
 
 #: lobby/presets.py:117 lobby/presets.py:136
-msgid "Robber on a 7"
-msgstr "Ladrón con el 7"
+msgid "Raider on a 7"
+msgstr "Saqueador con el 7"
 
 #: lobby/presets.py:118
 msgid "Safe hand size on a 7"
@@ -645,8 +645,8 @@ msgid "Building"
 msgstr "Construir"
 
 #: templates/how_to_play.html:13 templates/how_to_play.html:71
-msgid "The robber"
-msgstr "El ladrón"
+msgid "The raider"
+msgstr "El saqueador"
 
 #: templates/how_to_play.html:13 templates/how_to_play.html:80
 msgid "Trading"
@@ -723,10 +723,10 @@ msgstr ""
 #: templates/how_to_play.html:38
 msgid ""
 "While a player is still building their starting settlements and roads, the "
-"robber never steals from them."
+"raider never steals from them."
 msgstr ""
 "Mientras un jugador sigue construyendo sus poblados y caminos iniciales, el "
-"ladrón nunca le roba."
+"saqueador nunca le roba."
 
 #: templates/how_to_play.html:43
 #, python-format
@@ -800,13 +800,13 @@ msgstr ""
 #: templates/how_to_play.html:72
 #, python-format
 msgid ""
-"When the dice show a 7 nothing is produced. The robber takes %(pct)s%% of "
-"the resources of everyone holding more than %(limit)s, then moves by itself "
-"to a neighbouring hex. The hex where it stands produces nothing."
+"When the dice show a 7 nothing is produced. The raider takes %(pct)s%% of the"
+" resources of everyone holding more than %(limit)s, then moves by itself to a"
+" neighbouring hex. The hex where it stands produces nothing."
 msgstr ""
-"Cuando los dados suman 7 no se produce nada. El ladrón se lleva el %(pct)s%% "
-"de los recursos de cada jugador con más de %(limit)s y luego se mueve solo a "
-"un hexágono vecino. El hexágono donde está no produce."
+"Cuando los dados suman 7 no se produce nada. El saqueador se lleva el "
+"%(pct)s%% de los recursos de cada jugador con más de %(limit)s y luego se "
+"mueve solo a un hexágono vecino. El hexágono donde está no produce."
 
 #: templates/how_to_play.html:76
 msgid "Tip: spend or trade your resources before a 7 comes."
@@ -835,39 +835,37 @@ msgstr ""
 #: templates/how_to_play.html:93
 #, python-format
 msgid ""
-"<strong>Knight</strong>: move the robber up to %(dist)s hexes and steal a "
+"<strong>Soldier</strong>: move the raider up to %(dist)s hexes and steal a "
 "resource from a player there."
 msgstr ""
-"<strong>Caballero</strong>: mueve al ladrón hasta %(dist)s hexágonos y roba "
+"<strong>Soldado</strong>: mueve al saqueador hasta %(dist)s hexágonos y roba "
 "un recurso a un jugador de allí."
 
 #: templates/how_to_play.html:96
-msgid "<strong>Road building</strong>: two free roads."
-msgstr "<strong>Construcción de caminos</strong>: dos caminos gratis."
+msgid "<strong>Road crew</strong>: two free roads."
+msgstr "<strong>Cuadrilla de caminos</strong>: dos caminos gratis."
 
 #: templates/how_to_play.html:97
-msgid ""
-"<strong>Year of plenty</strong>: two resources of your choice from the bank."
-msgstr ""
-"<strong>Año de abundancia</strong>: dos recursos a tu elección del banco."
+msgid "<strong>Bonanza</strong>: two resources of your choice from the bank."
+msgstr "<strong>Bonanza</strong>: dos recursos a tu elección del banco."
 
 #: templates/how_to_play.html:98
-msgid "<strong>Monopoly</strong>: all of one resource from every player."
-msgstr "<strong>Monopolio</strong>: todo un recurso de todos los jugadores."
+msgid "<strong>Hoard</strong>: all of one resource from every player."
+msgstr "<strong>Acopio</strong>: todo un recurso de todos los jugadores."
 
 #: templates/how_to_play.html:99
-msgid "<strong>Victory point</strong>: one point when used."
-msgstr "<strong>Punto de victoria</strong>: un punto al usarlo."
+msgid "<strong>Monument</strong>: one point when used."
+msgstr "<strong>Monumento</strong>: un punto al usarlo."
 
 #: templates/how_to_play.html:101
 #, python-format
 msgid ""
-"The longest road (at least %(road)s segments) is worth %(road_points)s "
-"points, and the largest army (at least %(army)s knights played) another "
+"The royal road (at least %(road)s segments) is worth %(road_points)s points, "
+"and the biggest militia (at least %(army)s soldiers played) another "
 "%(army_points)s."
 msgstr ""
-"El camino más largo (al menos %(road)s tramos) vale %(road_points)s puntos, "
-"y el ejército más grande (al menos %(army)s caballeros jugados) otros "
+"El Camino Real (al menos %(road)s tramos) vale %(road_points)s puntos, y la "
+"milicia más grande (al menos %(army)s soldados jugados) otros "
 "%(army_points)s."
 
 #: templates/how_to_play.html:109
@@ -1236,10 +1234,10 @@ msgstr "Alcance de la vista (hexágonos)"
 msgid "Points per building"
 msgstr "Puntos por edificio"
 
-msgid "Longest road"
+msgid "Royal road"
 msgstr "Camino más largo"
 
-msgid "Largest army"
+msgid "Biggest militia"
 msgstr "Ejército más grande"
 
 msgid "Fewest players to start"
@@ -1287,8 +1285,8 @@ msgstr "Puertos genéricos"
 msgid "Special harbors of each resource"
 msgstr "Puertos especiales de cada recurso"
 
-msgid "Where the robber starts"
-msgstr "Dónde empieza el ladrón"
+msgid "Where the raider starts"
+msgstr "Dónde empieza el saqueador"
 
 msgid "Sea around the island (hexes)"
 msgstr "Mar alrededor de la isla (hexágonos)"
@@ -1350,23 +1348,23 @@ msgstr "Redondeo de las cartas perdidas"
 msgid "Only players over the safe hand size lose cards"
 msgstr "Solo pierden cartas quienes superan la mano segura"
 
-msgid "Only players next to the robber lose cards"
-msgstr "Solo pierden cartas quienes están junto al ladrón"
+msgid "Only players next to the raider lose cards"
+msgstr "Solo pierden cartas quienes están junto al saqueador"
 
-msgid "Next to the robber: before or after it moves"
-msgstr "Junto al ladrón: antes o después de moverse"
+msgid "Next to the raider: before or after it moves"
+msgstr "Junto al saqueador: antes o después de moverse"
 
-msgid "How the robber moves on a 7"
-msgstr "Cómo se mueve el ladrón con un 7"
+msgid "How the raider moves on a 7"
+msgstr "Cómo se mueve el saqueador con un 7"
 
-msgid "The robber may enter the desert"
-msgstr "El ladrón puede entrar al desierto"
+msgid "The raider may enter the desert"
+msgstr "El saqueador puede entrar al desierto"
 
-msgid "Hexes a knight moves the robber"
-msgstr "Hexágonos que un caballero mueve al ladrón"
+msgid "Hexes a soldier moves the raider"
+msgstr "Hexágonos que un soldado mueve al saqueador"
 
-msgid "Cards a knight steals"
-msgstr "Cartas que roba un caballero"
+msgid "Cards a soldier steals"
+msgstr "Cartas que roba un soldado"
 
 msgid "Seconds a settler takes per road length"
 msgstr "Segundos que tarda un colono por tramo de camino"
@@ -1398,8 +1396,8 @@ msgstr "Ofertas de comercio"
 msgid "Shortest road that wins the award"
 msgstr "Camino más corto que gana el premio"
 
-msgid "Fewest knights that win the award"
-msgstr "Mínimo de caballeros que gana el premio"
+msgid "Fewest soldiers that win the award"
+msgstr "Mínimo de soldados que gana el premio"
 
 msgid "Harbor trade"
 msgstr "Comercio en puertos"
@@ -1431,17 +1429,17 @@ msgstr "Segundos entre desarrollos"
 msgid "Used when the waiting time is in seconds."
 msgstr "Se usa cuando la espera es en segundos."
 
-msgid "Victory point developments must be played"
-msgstr "Los desarrollos de punto de victoria deben jugarse"
+msgid "Monuments must be played"
+msgstr "Los monumentos deben jugarse"
 
-msgid "Points of a victory point development"
-msgstr "Puntos de un desarrollo de punto de victoria"
+msgid "Points of a monument"
+msgstr "Puntos de un monumento"
 
-msgid "Roads from a road building"
-msgstr "Caminos de una construcción de caminos"
+msgid "Roads from a road crew"
+msgstr "Caminos de una cuadrilla de caminos"
 
-msgid "Resources from a year of plenty"
-msgstr "Recursos de un año de abundancia"
+msgid "Resources from a bonanza"
+msgstr "Recursos de una bonanza"
 
 msgid "Random"
 msgstr "Al azar"
@@ -1554,20 +1552,20 @@ msgstr "Mineral"
 msgid "Fish"
 msgstr "Pescado"
 
-msgid "Knight"
-msgstr "Caballero"
+msgid "Soldier"
+msgstr "Soldado"
 
-msgid "Victory point"
-msgstr "Punto de victoria"
+msgid "Monument"
+msgstr "Monumento"
 
-msgid "Road building"
-msgstr "Construcción de caminos"
+msgid "Road crew"
+msgstr "Cuadrilla de caminos"
 
-msgid "Year of plenty"
-msgstr "Año de abundancia"
+msgid "Bonanza"
+msgstr "Bonanza"
 
-msgid "Monopoly"
-msgstr "Monopolio"
+msgid "Hoard"
+msgstr "Acopio"
 
 msgid "Enter a whole number."
 msgstr "Escribe un número entero."
@@ -2007,11 +2005,12 @@ msgstr "Un colono quieto toma una carta de cada hexágono que toca cuando sale s
 msgid "Cards a settler gathers per hex"
 msgstr "Cartas que recoge un colono por hexágono"
 
-msgid "Settlers guard against the robber"
-msgstr "Los colonos protegen del ladrón"
+msgid "Settlers guard against the raider"
+msgstr "Los colonos protegen del saqueador"
 
-msgid "The robber cannot move onto a hex with a settler on one of its corners."
-msgstr "El ladrón no puede ir a un hexágono con un colono en una de sus esquinas."
+msgid "The raider cannot move onto a hex with a settler on one of its corners."
+msgstr ""
+"El saqueador no puede ir a un hexágono con un colono en una de sus esquinas."
 
 msgid "Explorer"
 msgstr "Explorador"
@@ -2019,8 +2018,8 @@ msgstr "Explorador"
 msgid "Price of a settler"
 msgstr "Precio de un colono"
 
-msgid "Fish that buy off the robber"
-msgstr "Peces que calman al ladrón"
+msgid "Fish that buy off the raider"
+msgstr "Peces que calman al saqueador"
 
 msgid "A player holding this many fish loses only that fish on a 7 (0 = off). Meant for the Age of the Sea."
 msgstr "Quien tenga esta cantidad de peces pierde solo esos peces con un 7 (0 = desactivado). Pensado para la edad del Mar."
@@ -2028,8 +2027,14 @@ msgstr "Quien tenga esta cantidad de peces pierde solo esos peces con un 7 (0 = 
 msgid "A very big island for 7 or more players, and a long game."
 msgstr "Una isla muy grande para 7 o más jugadores, y una partida larga."
 
-msgid "Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the robber away."
-msgstr "Los colonos se quedan después de los primeros poblados: cada construcción necesita uno en el lugar. Compra más, déjalos recolectar con 3, 11 y 2 o 12, y úsalos para alejar al ladrón."
+msgid ""
+"Settlers stay after the first settlements: every building needs one on the "
+"spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep "
+"the raider away."
+msgstr ""
+"Los colonos se quedan después de los primeros poblados: cada construcción "
+"necesita uno en el lugar. Compra más, déjalos recolectar con 3, 11 y 2 o 12, "
+"y úsalos para alejar al saqueador."
 
 msgid "Settlers, and the island is hidden: you see only the land you have explored."
 msgstr "Colonos, y la isla está oculta: solo ves la tierra que has explorado."
@@ -2046,8 +2051,8 @@ msgstr "Colonos permitidos por ciudad"
 msgid "With both at 0, only the cap above counts."
 msgstr "Con ambos en 0, solo cuenta el tope de arriba."
 
-msgid "Friendly robber: points needed to be robbed"
-msgstr "Ladrón amistoso: puntos necesarios para que te roben"
+msgid "Friendly raider: points needed to be robbed"
+msgstr "Saqueador amistoso: puntos necesarios para que te roben"
 
 msgid "Players with fewer points are never robbed (0 = off)."
 msgstr "A quien tenga menos puntos nunca le roban (0 = desactivado)."
@@ -2058,8 +2063,8 @@ msgstr "Las cartas robadas vuelven al banco"
 msgid "Off: they leave the game."
 msgstr "Si está apagado, salen del juego."
 
-msgid "The robber may enter fishing grounds"
-msgstr "El ladrón puede entrar en las zonas de pesca"
+msgid "The raider may enter fishing grounds"
+msgstr "El saqueador puede entrar en las zonas de pesca"
 
 
 msgid "Ages"
@@ -2149,17 +2154,17 @@ msgstr "Edad Dorada (III): cartas extra por poblado en cada tirada"
 msgid "Golden Age (III): extra cards per city on each roll"
 msgstr "Edad Dorada (III): cartas extra por ciudad en cada tirada"
 
-msgid "Age from which fish buy off the robber"
-msgstr "Edad desde la que el pescado compra al ladrón"
+msgid "Age from which fish buy off the raider"
+msgstr "Edad desde la que el pescado compra al saqueador"
 
-msgid "Uses the robber's fish ransom setting."
-msgstr "Usa el ajuste de rescate con pescado del ladrón."
+msgid "Uses the raider's fish ransom setting."
+msgstr "Usa el ajuste de rescate con pescado del saqueador."
 
 msgid "Age from which settlers gather"
 msgstr "Edad desde la que los colonos recogen"
 
-msgid "Age from which settlers keep the robber away"
-msgstr "Edad desde la que los colonos alejan al ladrón"
+msgid "Age from which settlers keep the raider away"
+msgstr "Edad desde la que los colonos alejan al saqueador"
 
 msgid "The big island for 5 or 6 players, with ages. 17 points."
 msgstr "La isla grande para 5 o 6 jugadores, con edades. 17 puntos."
@@ -2167,17 +2172,21 @@ msgstr "La isla grande para 5 o 6 jugadores, con edades. 17 puntos."
 msgid "Settlers with ages"
 msgstr "Colonos con edades"
 
-msgid "Settlers stay on the island; they gather from the Age of the Sea and keep the robber away from the Golden Age. 14 points."
-msgstr "Los colonos se quedan en la isla; recogen desde la Edad del Mar y alejan al ladrón desde la Edad Dorada. 14 puntos."
+msgid ""
+"Settlers stay on the island; they gather from the Age of the Sea and keep the"
+" raider away from the Golden Age. 14 points."
+msgstr ""
+"Los colonos se quedan en la isla; recogen desde la Edad del Mar y alejan al "
+"saqueador desde la Edad Dorada. 14 puntos."
 
 msgid "Quick ages"
 msgstr "Edades rápidas"
 
-msgid "Fish that buy off the robber (0 = off)"
-msgstr "Pescado que compra al ladrón (0 = no)"
+msgid "Fish that buy off the raider (0 = off)"
+msgstr "Pescado que compra al saqueador (0 = no)"
 
-msgid "Friendly robber"
-msgstr "Ladrón amistoso"
+msgid "Friendly raider"
+msgstr "Saqueador amistoso"
 
 msgid "Hidden island to explore"
 msgstr "Isla oculta para explorar"
@@ -2185,7 +2194,7 @@ msgstr "Isla oculta para explorar"
 msgid "Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points."
 msgstr "Colonos y edades en una isla oculta: explora para encontrar tierra y zonas de pesca. 14 puntos."
 
-msgid "Points for Longest Road / Largest Army / Largest Population"
+msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "Puntos por Camino más largo / Gran ejército / Mayor población"
 
 msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 14 points."
@@ -2194,8 +2203,12 @@ msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del 
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "Edades (Edad del Mar, Edad Dorada)"
 
-msgid "The classic island, but the robber leaves alone anyone with fewer than 3 points, and what it takes goes back to the bank."
-msgstr "La isla clásica, pero el ladrón no molesta a quien tiene menos de 3 puntos, y lo que roba vuelve al banco."
+msgid ""
+"The classic island, but the raider leaves alone anyone with fewer than 3 "
+"points, and what it takes goes back to the bank."
+msgstr ""
+"La isla clásica, pero el saqueador no molesta a quien tiene menos de 3 "
+"puntos, y lo que roba vuelve al banco."
 
 msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points."
 msgstr "Dados y construcciones rápidos con edades: la Edad del Mar no pide ciudad y la investigación es más corta. 10 puntos."
@@ -2203,8 +2216,8 @@ msgstr "Dados y construcciones rápidos con edades: la Edad del Mar no pide ciud
 msgid "Explorers of the ages"
 msgstr "Exploradores de las edades"
 
-msgid "Points before the robber can rob you (0 = always)"
-msgstr "Puntos para que el ladrón te pueda robar (0 = siempre)"
+msgid "Points before the raider can rob you (0 = always)"
+msgstr "Puntos para que el saqueador te pueda robar (0 = siempre)"
 
 msgid "Settlers stay after the first settlements"
 msgstr "Los colonos se quedan después de los primeros poblados"
@@ -2279,8 +2292,14 @@ msgid_plural "+%(n)s points"
 msgstr[0] "+%(n)s punto"
 msgstr[1] "+%(n)s puntos"
 
-msgid "Every age gives +%(fish)s fish for each of your buildings on a fishing ground when it produces, and lets you keep %(limit)s more resource safe from the robber on a 7."
-msgstr "Cada edad da +%(fish)s pescado por cada edificio tuyo en una zona de pesca cuando produce, y te deja guardar %(limit)s recurso más a salvo del ladrón con el 7."
+msgid ""
+"Every age gives +%(fish)s fish for each of your buildings on a fishing ground"
+" when it produces, and lets you keep %(limit)s more resource safe from the "
+"raider on a 7."
+msgstr ""
+"Cada edad da +%(fish)s pescado por cada edificio tuyo en una zona de pesca "
+"cuando produce, y te deja guardar %(limit)s recurso más a salvo del saqueador"
+" con el 7."
 
 msgid "You build faster: %(p2)s%% of the normal time in the Age of the Sea and %(p3)s%% in the Golden Age."
 msgstr "Construyes más rápido: %(p2)s%% del tiempo normal en la Edad del Mar y %(p3)s%% en la Edad Dorada."
@@ -2288,8 +2307,12 @@ msgstr "Construyes más rápido: %(p2)s%% del tiempo normal en la Edad del Mar y
 msgid "The megacity can only be built from age %(age)s on."
 msgstr "La metrópolis solo se puede construir desde la edad %(age)s."
 
-msgid "From age %(age)s on, a player holding at least %(n)s fish pays the robber those %(n)s fish instead of losing other resources."
-msgstr "Desde la edad %(age)s, quien tenga al menos %(n)s pescados le paga al ladrón esos %(n)s pescados en vez de perder otros recursos."
+msgid ""
+"From age %(age)s on, a player holding at least %(n)s fish pays the raider "
+"those %(n)s fish instead of losing other resources."
+msgstr ""
+"Desde la edad %(age)s, quien tenga al menos %(n)s pescados le paga al "
+"saqueador esos %(n)s pescados en vez de perder otros recursos."
 
 msgid "You can cancel a research: part of the cost comes back, as with a building."
 msgstr "Puedes cancelar una investigación: recuperas parte del costo, como con un edificio."
@@ -2315,14 +2338,19 @@ msgstr "Compra más colonos por %(cost)s. Puedes tener %(per)s por poblado y %(c
 msgid "A settler at rest gathers from the hexes around it when its number is rolled: your first settler on the first number, the second on the next, and so on (%(rolls)s)."
 msgstr "Un colono quieto recolecta de los hexágonos que lo rodean cuando sale su número: tu primer colono con el primer número, el segundo con el siguiente, y así (%(rolls)s)."
 
-msgid "The robber cannot move onto a hex with one of your settlers on a corner."
-msgstr "El ladrón no puede ir a un hexágono con uno de tus colonos en una esquina."
+msgid ""
+"The raider cannot move onto a hex with one of your settlers on a corner."
+msgstr ""
+"El saqueador no puede ir a un hexágono con uno de tus colonos en una esquina."
 
 msgid "Settlers walk faster on your own roads."
 msgstr "Los colonos caminan más rápido por tus propios caminos."
 
-msgid "Settlers gather from age %(g)s on and keep the robber away from age %(b)s on."
-msgstr "Los colonos recolectan desde la edad %(g)s y alejan al ladrón desde la edad %(b)s."
+msgid ""
+"Settlers gather from age %(g)s on and keep the raider away from age %(b)s on."
+msgstr ""
+"Los colonos recolectan desde la edad %(g)s y alejan al saqueador desde la "
+"edad %(b)s."
 
 msgid "A hidden island: a light line surrounds the land in sight; land seen before is behind a veil of mist."
 msgstr "Una isla oculta: una línea clara rodea la tierra a la vista; la tierra vista antes queda tras un velo de niebla."
@@ -2351,8 +2379,12 @@ msgstr "Los números se ven por defecto. Con números ocultos, solo ves los núm
 msgid "When the game ends, the mist lifts for everyone."
 msgstr "Al terminar la partida, la niebla se levanta para todos."
 
-msgid "<strong>Friendly robber</strong>: the robber leaves alone anyone with fewer than %(n)s points, and what it takes goes back to the bank."
-msgstr "<strong>Ladrón amistoso</strong>: el ladrón deja en paz a quien tenga menos de %(n)s puntos, y lo que roba vuelve al banco."
+msgid ""
+"<strong>Friendly raider</strong>: the raider leaves alone anyone with fewer "
+"than %(n)s points, and what it takes goes back to the bank."
+msgstr ""
+"<strong>Saqueador amistoso</strong>: el saqueador deja en paz a quien tenga "
+"menos de %(n)s puntos, y lo que roba vuelve al banco."
 
 msgid "<strong>Fast and big games</strong>: Blitz rolls the dice more often; Big and Huge islands are for more players."
 msgstr "<strong>Partidas rápidas y grandes</strong>: Blitz tira los dados más seguido; las islas Grande y Enorme son para más jugadores."
@@ -2363,11 +2395,22 @@ msgstr "<strong>Personalizada</strong>: parte de cualquier tipo de partida y cam
 msgid "Largest Population: settlers needed"
 msgstr "Mayor población: colonos necesarios"
 
-msgid "<strong>Largest population</strong>: %(points)s points for whoever has the most settlers (at least %(min)s). It works like the longest road: a tie keeps it where it is. It is played in every game with settlers, with or without ages."
-msgstr "<strong>Mayor población</strong>: %(points)s puntos para quien tenga más colonos (al menos %(min)s). Funciona como el camino más largo: con un empate se queda donde está. Se juega en toda partida con colonos, con o sin edades."
+msgid ""
+"<strong>Largest population</strong>: %(points)s points for whoever has the "
+"most settlers (at least %(min)s). It works like the royal road: a tie keeps "
+"it where it is. It is played in every game with settlers, with or without "
+"ages."
+msgstr ""
+"<strong>Mayor población</strong>: %(points)s puntos para quien tenga más "
+"colonos (al menos %(min)s). Funciona como el Camino Real: con un empate se "
+"queda donde está. Se juega en toda partida con colonos, con o sin edades."
 
-msgid "An award, like the Longest Road, for the player with the most settlers. Only in games where settlers stay after setup."
-msgstr "Un premio, como el Camino más largo, para quien tenga más colonos. Solo en partidas donde los colonos se quedan tras la colocación."
+msgid ""
+"An award, like the Royal Road, for the player with the most settlers. Only in"
+" games where settlers stay after setup."
+msgstr ""
+"Un premio, como el Camino más largo, para quien tenga más colonos. Solo en "
+"partidas donde los colonos se quedan tras la colocación."
 
 msgid "Know the classic game? <a href=\"%(url)s\">Read about the variations</a>: ages, settlers and the hidden island."
 msgstr "¿Ya conoces el juego clásico? <a href=\"%(url)s\">Lee sobre las variaciones</a>: edades, colonos y la isla oculta."
@@ -2387,17 +2430,17 @@ msgstr "Desarrollos del Mar (nivel II) en el mazo"
 msgid "Golden developments (tier III) in the deck"
 msgstr "Desarrollos Dorados (nivel III) en el mazo"
 
-msgid "Hexes a veteran knight moves the robber"
-msgstr "Hexágonos que un caballero veterano mueve el ladrón"
+msgid "Hexes a veteran soldier moves the raider"
+msgstr "Hexágonos que un soldado veterano mueve el saqueador"
 
-msgid "Hexes an elite knight moves the robber"
-msgstr "Hexágonos que un caballero de élite mueve el ladrón"
+msgid "Hexes an elite soldier moves the raider"
+msgstr "Hexágonos que un soldado de élite mueve el saqueador"
 
-msgid "Cards a veteran or elite knight steals"
-msgstr "Cartas que roba un caballero veterano o de élite"
+msgid "Cards a veteran or elite soldier steals"
+msgstr "Cartas que roba un soldado veterano o de élite"
 
-msgid "Cards it steals from a player over the robber's limit"
-msgstr "Cartas que roba a quien pasa el límite del ladrón"
+msgid "Cards it steals from a player over the raider's limit"
+msgstr "Cartas que roba a quien pasa el límite del saqueador"
 
 msgid "Rolls a fishing fleet lasts"
 msgstr "Tiradas que dura una flota pesquera"
@@ -2435,8 +2478,8 @@ msgstr "Cartas que un arquitecto descuenta de una ciudad o metrópolis"
 msgid "Cards each player ahead gives with a tribute"
 msgstr "Cartas que da cada jugador adelante con un tributo"
 
-msgid "Veteran knight"
-msgstr "Caballero veterano"
+msgid "Veteran soldier"
+msgstr "Soldado veterano"
 
 msgid "Fishing fleet"
 msgstr "Flota pesquera"
@@ -2450,8 +2493,8 @@ msgstr "Calzada"
 msgid "Bountiful harvest"
 msgstr "Cosecha abundante"
 
-msgid "Elite knight"
-msgstr "Caballero de élite"
+msgid "Elite soldier"
+msgstr "Soldado de élite"
 
 msgid "Architect"
 msgstr "Arquitecto"
@@ -2462,8 +2505,19 @@ msgstr "Gran mercado"
 msgid "Tribute"
 msgstr "Tributo"
 
-msgid "Each age opens a new deck of developments: in the Age of the Sea, developments of the Sea (%(c2)s) with a veteran knight, fishing fleet, merchant, causeway and bountiful harvest; in the Golden Age, golden developments (%(c3)s) with an elite knight, architect, great market and tribute. The fleet, the markets and the architect last a few rolls, and everyone sees them."
-msgstr "Cada edad abre un mazo nuevo de desarrollos: en la Edad del Mar, los desarrollos del Mar (%(c2)s), con caballero veterano, flota pesquera, mercader, calzada y cosecha abundante; en la Edad Dorada, los desarrollos Dorados (%(c3)s), con caballero de élite, arquitecto, gran mercado y tributo. La flota, los mercados y el arquitecto duran unas tiradas, y todos los ven."
+msgid ""
+"Each age opens a new deck of developments: in the Age of the Sea, "
+"developments of the Sea (%(c2)s) with a veteran soldier, fishing fleet, "
+"merchant, causeway and bountiful harvest; in the Golden Age, golden "
+"developments (%(c3)s) with an elite soldier, architect, great market and "
+"tribute. The fleet, the markets and the architect last a few rolls, and "
+"everyone sees them."
+msgstr ""
+"Cada edad abre un mazo nuevo de desarrollos: en la Edad del Mar, los "
+"desarrollos del Mar (%(c2)s), con soldado veterano, flota pesquera, mercader,"
+" calzada y cosecha abundante; en la Edad Dorada, los desarrollos Dorados "
+"(%(c3)s), con soldado de élite, arquitecto, gran mercado y tributo. La flota,"
+" los mercados y el arquitecto duran unas tiradas, y todos los ven."
 
 #: templates/how_to_play.html
 msgid "A city replaces one of your settlements."
