@@ -129,6 +129,10 @@ describe("texts", () => {
     expect(formatRes(t, { ore: 1, lumber: 2 })).toBe("2 lumber, 1 ore");
     expect(formatRes(tEs, { grain: 3 })).toBe("3 de trigo");
     expect(logLine(t, { k: "dice_rolled", sum: 8 }, name, 0)!.text).toBe("Rolled 8");
+    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 4 }, name, 0)!.text).toBe("The robber moved");
+    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("The robber stayed where it was");
+    expect(logLine(tEs, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("El ladrón se quedó en su sitio");
+    expect(logLine(t, { k: "robber_moved", from_hex: null, to_hex: null }, name, 0)!.text).toBe("The robber moved");
     expect(logLine(t, { k: "built", seat: 1, kind: "city" }, name, 0)!.text).toBe("ben built a city");
     expect(logLine(t, { k: "built", seat: 0, kind: "road" }, name, 0)!.text).toBe("You built a road");
     expect(logLine(t, { k: "produced", roll: 6, gains: { "0": { wool: 1 }, "1": { ore: 2 } } }, name, 0)!.text).toBe("You got 1 wool");

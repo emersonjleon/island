@@ -4,6 +4,7 @@
   "produced_you": "You got {{res}}",
   "produced_none": "Nobody produced anything",
   "robber_moved": "The robber moved",
+  "robber_stayed": "The robber stayed where it was",
   "robber_stole": "{{who}} lost {{res}} to the robber",
   "robber_stole_you": "You lost {{res}} to the robber",
   "built": "{{who}} built a {{kind}}",

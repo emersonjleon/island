@@ -108,7 +108,10 @@ export function logLine(
       const mine = viewer === null ? undefined : ((ev.gains ?? {}) as Record<string, ResMap>)[String(viewer)];
       return mine && handTotal(mine) > 0 ? { text: t("events:settlers_gathered_you", { res: formatRes(t, mine) }), seat: viewer } : null;
     }
-    case "robber_moved": return { text: t("events:robber_moved"), seat: null };
+    case "robber_moved": {
+      const stayed = ev.from_hex !== null && ev.from_hex !== undefined && ev.from_hex === ev.to_hex;
+      return { text: t(stayed ? "events:robber_stayed" : "events:robber_moved"), seat: null };
+    }
     case "robber_stole": {
       const lost = ev.lost as ResMap | undefined;
       return { text: tw("robber_stole", { who, res: lost ? formatRes(t, lost) : "" }), seat };

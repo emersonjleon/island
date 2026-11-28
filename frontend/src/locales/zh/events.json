@@ -4,6 +4,7 @@
   "produced_you": "你获得了 {{res}}",
   "produced_none": "没有人获得产出",
   "robber_moved": "强盗移动了",
+  "robber_stayed": "强盗留在原地",
   "robber_stole": "{{who}} 被强盗抢走了 {{res}}",
   "robber_stole_you": "你被强盗抢走了 {{res}}",
   "built": "{{who}} 建造了{{kind}}",

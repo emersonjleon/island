@@ -4,6 +4,7 @@
   "produced_you": "Recibiste {{res}}",
   "produced_none": "Nadie produjo nada",
   "robber_moved": "El ladrón se movió",
+  "robber_stayed": "El ladrón se quedó en su sitio",
   "robber_stole": "{{who}} perdió {{res}} por el ladrón",
   "robber_stole_you": "Perdiste {{res}} por el ladrón",
   "built": "{{who}} construyó: {{kind}}",
