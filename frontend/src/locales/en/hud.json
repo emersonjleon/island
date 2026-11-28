@@ -98,6 +98,8 @@
     "title": "Game over",
     "winner": "{{name}} wins!",
     "youWin": "You win!",
+    "youWin_male": "You win!",
+    "youWin_female": "You win!",
     "noWinner": "No winner",
     "back": "Back to the lobby",
     "byResign": "The other players resigned",

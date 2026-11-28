@@ -8,6 +8,7 @@ import "./chat.css";
 import { chatErrorKey } from "./i18n";
 import type { ChatLine, ChatLog } from "./model";
 import { ChatText, ChatView } from "./ChatView";
+import { userGender } from "../i18n/gender";
 
 export interface GameChat {
   log: ChatLog;
@@ -107,7 +108,7 @@ export function ChatPanel({ chat, t, touch }: { chat: GameChat; t: TFunction; to
         <button type="button" class="chat-close" onClick={close} aria-label={t("chat:close")} title={t("chat:close")}>✕</button>
       </header>
       <ChatView log={log} t={t} send={chat.send} quick autoFocus={!touch}
-                error={log.error ? t(chatErrorKey(log.error.code), log.error.params) : null} />
+                error={log.error ? t(chatErrorKey(log.error.code), { ...log.error.params, context: userGender() }) : null} />
     </section>
   );
 }

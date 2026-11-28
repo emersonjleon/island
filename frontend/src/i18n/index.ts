@@ -25,3 +25,6 @@ export async function initI18n(lng: Language): Promise<i18n> {
   });
   return i18next;
 }
+
+
+export { userGender, type GenderContext } from "./gender";
