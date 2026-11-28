@@ -2383,3 +2383,17 @@ msgstr "欢迎来到小岛，%(name)s！"
 msgctxt "feminine"
 msgid "Welcome to the island, %(name)s!"
 msgstr "欢迎来到小岛，%(name)s！"
+
+#: accounts/models.py
+msgid "premium until"
+msgstr "高级会员到期日"
+
+#: accounts/admin.py
+msgid "Premium"
+msgstr "高级会员"
+
+#: lobby/messages.py
+msgid ""
+"Custom games, games for more than 4 players and these game types need "
+"premium."
+msgstr "自定义游戏、超过 4 名玩家的游戏以及这些游戏类型需要高级会员。"

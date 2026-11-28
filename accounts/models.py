@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
@@ -30,10 +31,19 @@ class User(AbstractUser):
     keybindings = models.JSONField(_("key bindings"), default=dict, blank=True)
     # Client preferences such as {"renderer": "2d", "palette": "default"}.
     ui_prefs = models.JSONField(_("interface preferences"), default=dict, blank=True)
+    # Premium until this day, included (empty: not premium). Given by hand in the admin for now.
+    premium_until = models.DateField(_("premium until"), null=True, blank=True)
 
     @property
     def public_name(self) -> str:
         return self.display_name or self.username
+
+    @property
+    def is_premium(self) -> bool:
+        """May host premium games (see settings.PREMIUM_FOR_ALL and lobby.premium)."""
+        if settings.PREMIUM_FOR_ALL:
+            return True
+        return self.premium_until is not None and self.premium_until >= timezone.localdate()
 
     @property
     def is_developer(self) -> bool:

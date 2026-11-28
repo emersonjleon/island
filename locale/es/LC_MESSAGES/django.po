@@ -2544,3 +2544,19 @@ msgstr "¡Bienvenido a la isla, %(name)s!"
 msgctxt "feminine"
 msgid "Welcome to the island, %(name)s!"
 msgstr "¡Bienvenida a la isla, %(name)s!"
+
+#: accounts/models.py
+msgid "premium until"
+msgstr "premium hasta"
+
+#: accounts/admin.py
+msgid "Premium"
+msgstr "Premium"
+
+#: lobby/messages.py
+msgid ""
+"Custom games, games for more than 4 players and these game types need "
+"premium."
+msgstr ""
+"Las partidas personalizadas, las de más de 4 jugadores y estos tipos de "
+"partida necesitan premium."
