@@ -15,7 +15,7 @@ hidden island, have their own page.
 <nav class="toc" aria-label="{% translate 'Contents' %}">
   <a href="#goal">{% translate "Goal" %}</a> · <a href="#start">{% translate "The start" %}</a> ·
   <a href="#dice">{% translate "Dice and resources" %}</a> · <a href="#build">{% translate "Building" %}</a> ·
-  <a href="#robber">{% translate "The robber" %}</a> · <a href="#trade">{% translate "Trading" %}</a> ·
+  <a href="#raider">{% translate "The raider" %}</a> · <a href="#trade">{% translate "Trading" %}</a> ·
   <a href="#cards">{% translate "Developments and awards" %}</a> · <a href="#controls">{% translate "Controls" %}</a> ·
   <a href="#tips">{% translate "Tips" %}</a>
 </nav>
@@ -44,7 +44,7 @@ hidden island, have their own page.
     <li>{% translate "Each of your first two settlements gives you one resource from every hex around it." %}</li>
     <li>{% translate "If someone finishes building on that corner first, your build is cancelled and refunded. Be quick!" %}</li>
   </ol>
-  <p class="muted">{% translate "While a player is still building their starting settlements and roads, the robber never steals from them." %}</p>
+  <p class="muted">{% translate "While a player is still building their starting settlements and roads, the raider never steals from them." %}</p>
 </section>
 
 <section id="dice">
@@ -81,14 +81,14 @@ hidden island, have their own page.
 </section>
 
 <section id="robber">
-  <h2>{% translate "The robber" %}</h2>
+  <h2>{% translate "The raider" %}</h2>
   <p>{% blocktranslate trimmed with limit=s.robber.card_limit pct=s.robber.steal_pct %}
-    When the dice show a 7 nothing is produced. The robber takes {{ pct }}% of the resources of everyone holding
+    When the dice show a 7 nothing is produced. The raider takes {{ pct }}% of the resources of everyone holding
     more than {{ limit }}, then moves by itself to a neighbouring hex. The hex where it stands produces nothing.
   {% endblocktranslate %}</p>
   {% if s.robber.stay_pct %}
   <p>{% blocktranslate trimmed with stay=s.robber.stay_pct %}
-    On each 7 there is a {{ stay }}% chance that the robber stays where it is instead of moving.
+    On each 7 there is a {{ stay }}% chance that the raider stays where it is instead of moving.
   {% endblocktranslate %}</p>
   {% endif %}
   <p class="muted">{% translate "Tip: spend or trade your resources before a 7 comes." %}</p>
@@ -109,16 +109,16 @@ hidden island, have their own page.
   {% endblocktranslate %}</p>
   <ul>
     <li>{% blocktranslate trimmed with dist=s.robber.knight_max_distance %}
-      <strong>Knight</strong>: move the robber up to {{ dist }} hexes and steal a resource from a player there.
+      <strong>Soldier</strong>: move the raider up to {{ dist }} hexes and steal a resource from a player there.
     {% endblocktranslate %}</li>
-    <li>{% translate "<strong>Road building</strong>: two free roads." %}</li>
-    <li>{% translate "<strong>Year of plenty</strong>: two resources of your choice from the bank." %}</li>
-    <li>{% translate "<strong>Monopoly</strong>: all of one resource from every player." %}</li>
-    <li>{% translate "<strong>Victory point</strong>: one point when used." %}</li>
+    <li>{% translate "<strong>Road crew</strong>: two free roads." %}</li>
+    <li>{% translate "<strong>Bonanza</strong>: two resources of your choice from the bank." %}</li>
+    <li>{% translate "<strong>Hoard</strong>: all of one resource from every player." %}</li>
+    <li>{% translate "<strong>Monument</strong>: one point when used." %}</li>
   </ul>
   <p>{% blocktranslate trimmed with road=s.victory.longest_road.min road_points=s.victory.longest_road.points army=s.victory.largest_army.min army_points=s.victory.largest_army.points %}
-    The longest road (at least {{ road }} segments) is worth {{ road_points }} points, and the largest army
-    (at least {{ army }} knights played) another {{ army_points }}.
+    The royal road (at least {{ road }} segments) is worth {{ road_points }} points, and the biggest militia
+    (at least {{ army }} soldiers played) another {{ army_points }}.
   {% endblocktranslate %}</p>
 </section>
 

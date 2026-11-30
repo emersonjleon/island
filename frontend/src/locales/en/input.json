@@ -7,7 +7,7 @@
     "megacity": "Build megacity"
   },
   "mode": {
-    "robber": "Move the robber",
+    "robber": "Move the raider",
     "robberHelp": "Click or tap a highlighted hex, Esc to cancel",
     "road": "Build a road",
     "settlement": "Build a settlement",

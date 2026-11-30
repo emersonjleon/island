@@ -129,10 +129,10 @@ describe("texts", () => {
     expect(formatRes(t, { ore: 1, lumber: 2 })).toBe("2 lumber, 1 ore");
     expect(formatRes(tEs, { grain: 3 })).toBe("3 de trigo");
     expect(logLine(t, { k: "dice_rolled", sum: 8 }, name, 0)!.text).toBe("Rolled 8");
-    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 4 }, name, 0)!.text).toBe("The robber moved");
-    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("The robber stayed where it was");
-    expect(logLine(tEs, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("El ladrón se quedó en su sitio");
-    expect(logLine(t, { k: "robber_moved", from_hex: null, to_hex: null }, name, 0)!.text).toBe("The robber moved");
+    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 4 }, name, 0)!.text).toBe("The raider moved");
+    expect(logLine(t, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("The raider stayed where it was");
+    expect(logLine(tEs, { k: "robber_moved", from_hex: 3, to_hex: 3 }, name, 0)!.text).toBe("El saqueador se quedó en su sitio");
+    expect(logLine(t, { k: "robber_moved", from_hex: null, to_hex: null }, name, 0)!.text).toBe("The raider moved");
     expect(logLine(t, { k: "built", seat: 1, kind: "city" }, name, 0)!.text).toBe("ben built a city");
     expect(logLine(t, { k: "built", seat: 0, kind: "road" }, name, 0)!.text).toBe("You built a road");
     expect(logLine(t, { k: "produced", roll: 6, gains: { "0": { wool: 1 }, "1": { ore: 2 } } }, name, 0)!.text).toBe("You got 1 wool");
@@ -150,18 +150,18 @@ describe("texts", () => {
     expect(logLine(t, { k: "game_over", winner: 0, points: {} }, name, 0)!.text).toBe("You won the game");
     const lr = (seat: number | null, previous: number | null) =>
       logLine(t, { k: "longest_road", seat, previous, lengths: { "0": 3, "1": 6 } }, name, 0);
-    expect(lr(1, null)!.text).toBe("ben has the Longest Road (6 roads)");
-    expect(lr(0, 1)!.text).toBe("You have the Longest Road (3 roads)");
-    expect(lr(null, 1)!.text).toBe("Nobody holds the Longest Road now");
+    expect(lr(1, null)!.text).toBe("ben has the Royal Road (6 roads)");
+    expect(lr(0, 1)!.text).toBe("You have the Royal Road (3 roads)");
+    expect(lr(null, 1)!.text).toBe("Nobody holds the Royal Road now");
     expect(lr(1, 1)).toBeNull();
-    expect(logLine(t, { k: "dev_card_bought", seat: 0, card: "knight", deck_left: 3 }, name, 0)!.text).toBe("You bought a development: Knight");
+    expect(logLine(t, { k: "dev_card_bought", seat: 0, card: "knight", deck_left: 3 }, name, 0)!.text).toBe("You bought a development: Soldier");
     expect(logLine(t, { k: "dev_card_bought", seat: 1, deck_left: 3 }, name, 0)!.text).toBe("ben bought a development");
     expect(logLine(t, { k: "dev_card_played", seat: 1, card: "knight", hex: 3, victim: 0, stolen: 1 }, name, 0)!.text)
-      .toBe("ben played a knight and robbed you");
+      .toBe("ben played a soldier and robbed you");
     expect(logLine(t, { k: "dev_card_played", seat: 0, card: "monopoly", resource: "ore", taken: { "1": 3 } }, name, 0)!.text)
-      .toBe("You took every ore (3) with a monopoly");
+      .toBe("You took every ore (3) with a hoard");
     expect(logLine(t, { k: "largest_army", seat: 1, previous: 0, knights: { "1": 4 } }, name, 0)!.text)
-      .toBe("ben has the Largest Army (4 knights)");
+      .toBe("ben has the Biggest Militia (4 soldiers)");
     expect(logLine(t, { k: "offer_posted", seat: 1, offer: 2, give: { brick: 2 }, get: { ore: 1 } }, name, 0)!.text)
       .toBe("ben offers 2 brick for 1 ore");
     expect(logLine(t, { k: "offer_closed", seat: 1, offer: 2, reason: "accepted", by: 0, give: { brick: 2 }, get: { ore: 1 } },

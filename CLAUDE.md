@@ -1,6 +1,6 @@
 # Ages of the Island — notes for coding agents
 
-Real-time Catan-style game. Design: `docs/GAME_DESIGN.md`. Architecture and work packages (WP0–WP18): `docs/STAGE1_PLAN.md`. Read both before changing code.
+Real-time island-settling strategy game. Design: `docs/GAME_DESIGN.md`. Architecture and work packages (WP0–WP18): `docs/STAGE1_PLAN.md`. Read both before changing code.
 
 ## Engine rules (`engine/`)
 - Pure Python 3.13. Only allowed third-party import: `pydantic` (v2). No Django, Channels, `random`, `time`, `datetime`, threads or I/O. A test enforces this.

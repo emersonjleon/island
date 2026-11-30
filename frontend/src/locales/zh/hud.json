@@ -76,10 +76,10 @@
     "cards": "{{count}} 份资源",
     "you": "（你）",
     "road": "道路 {{count}}",
-    "longest_road": "最长道路",
+    "longest_road": "皇家大道",
     "dev": "{{count}} 张发展卡",
-    "knights": "{{count}} 名骑士",
-    "largest_army": "最大军队",
+    "knights": "{{count}} 名士兵",
+    "largest_army": "最强民兵",
     "largest_population": "最多人口",
     "resigned": "已认输",
     "show_all": "显示全部 {{count}} 人",
@@ -158,33 +158,33 @@
     "pickMonopoly": "选择要从所有人那里拿走的资源",
     "victimTitle": "你要抢夺谁？",
     "kind": {
-      "knight": "骑士",
-      "victory_point": "胜利分",
-      "road_building": "道路建设",
-      "year_of_plenty": "丰收之年",
-      "monopoly": "垄断",
-      "veteran_knight": "老兵骑士",
+      "knight": "士兵",
+      "victory_point": "纪念碑",
+      "road_building": "筑路队",
+      "year_of_plenty": "意外之财",
+      "monopoly": "囤积",
+      "veteran_knight": "老兵",
       "fishing_fleet": "捕鱼船队",
       "merchant": "商人",
       "causeway": "堤道",
       "bountiful_harvest": "大丰收",
-      "elite_knight": "精英骑士",
+      "elite_knight": "精英士兵",
       "architect": "建筑师",
       "great_market": "大市场",
       "tribute": "进贡"
     },
     "help": {
-      "knight": "把强盗移动最多 3 格并偷取一份资源",
+      "knight": "把掠夺者移动最多 3 格并偷取一份资源",
       "victory_point": "打出时得 1 分",
       "road_building": "免费修建 2 条道路",
       "year_of_plenty": "从银行拿取 2 份资源",
       "monopoly": "从每位玩家那里拿走一种资源",
-      "veteran_knight": "将强盗移动至多 {{reach}} 格；偷 1 张牌，若对方超过强盗上限则偷 2 张",
+      "veteran_knight": "将掠夺者移动至多 {{reach}} 格；偷 1 张牌，若对方超过掠夺者上限则偷 2 张",
       "fishing_fleet": "接下来 {{rolls}} 次掷骰，渔场产出时每座建筑多得 {{fish}} 条鱼",
       "merchant": "接下来 {{rolls}} 次掷骰，任何资源都可按 {{ratio}}:1 与银行兑换",
       "causeway": "免费建造 {{count}} 条道路",
       "bountiful_harvest": "从银行拿取 {{count}} 张资源，最多 {{fish}} 条鱼",
-      "elite_knight": "将强盗移动至多 {{reach}} 格；偷 1 张牌，若对方超过强盗上限则偷 2 张",
+      "elite_knight": "将掠夺者移动至多 {{reach}} 格；偷 1 张牌，若对方超过掠夺者上限则偷 2 张",
       "architect": "{{rolls}} 次掷骰内，你的下一座城市或大都市少花 {{count}} 张牌",
       "great_market": "接下来 {{rolls}} 次掷骰，任何资源都可按 {{ratio}}:1 与银行兑换",
       "tribute": "每位分数比你高的玩家随机给你 {{count}} 张牌"
@@ -193,7 +193,7 @@
     "menuHelp": "购买和使用发展卡",
     "button": "发展卡",
     "buyTitle": "购买发展卡",
-    "buyHelp": "随机一张卡：骑士、道路建设、丰收之年、垄断或胜利分",
+    "buyHelp": "随机一张卡：士兵、筑路队、意外之财、囤积或纪念碑",
     "deckLeft_one": "牌堆还剩 {{count}} 张",
     "deckLeft_other": "牌堆还剩 {{count}} 张",
     "buyNow": "购买",
@@ -205,9 +205,9 @@
       "3": "黄金发展卡"
     },
     "tierHelp": {
-      "1": "骑士、道路建设、丰收、垄断或胜利点",
-      "2": "老兵骑士、捕鱼船队、商人、堤道、大丰收或胜利点",
-      "3": "精英骑士、建筑师、大市场、进贡或胜利点"
+      "1": "士兵、筑路队、意外之财、囤积或纪念碑",
+      "2": "老兵、捕鱼船队、商人、堤道、大丰收或纪念碑",
+      "3": "精英士兵、建筑师、大市场、进贡或纪念碑"
     },
     "tierLocked": "第{{n}}时代起",
     "pickHarvest": "选择从银行拿取的 {{count}} 张资源（最多 {{fish}} 条鱼）",
@@ -235,11 +235,11 @@
       "settlement": "村庄",
       "city": "城市",
       "megacity": "大都市",
-      "longest_road": "最长道路",
-      "largest_army": "最大军队",
+      "longest_road": "皇家大道",
+      "largest_army": "最强民兵",
       "largest_population": "最多人口",
       "ages": "时代",
-      "victory_point": "胜利分"
+      "victory_point": "纪念碑"
     },
     "part": {
       "settlement_one": "{{count}} 座村庄（{{points}}）",
@@ -248,16 +248,16 @@
       "city_other": "{{count}} 座城市（{{points}}）",
       "megacity_one": "{{count}} 座大都市（{{points}}）",
       "megacity_other": "{{count}} 座大都市（{{points}}）",
-      "longest_road_one": "最长道路（{{points}}）",
-      "longest_road_other": "最长道路（{{points}}）",
-      "largest_army_one": "最大军队（{{points}}）",
-      "largest_army_other": "最大军队（{{points}}）",
+      "longest_road_one": "皇家大道（{{points}}）",
+      "longest_road_other": "皇家大道（{{points}}）",
+      "largest_army_one": "最强民兵（{{points}}）",
+      "largest_army_other": "最强民兵（{{points}}）",
       "largest_population_one": "最多人口（{{points}}）",
       "largest_population_other": "最多人口（{{points}}）",
       "ages_one": "{{count}} 个时代（{{points}}）",
       "ages_other": "{{count}} 个时代（{{points}}）",
-      "victory_point_one": "{{count}} 张胜利分发展卡（{{points}}）",
-      "victory_point_other": "{{count}} 张胜利分发展卡（{{points}}）"
+      "victory_point_one": "{{count}} 张纪念碑（{{points}}）",
+      "victory_point_other": "{{count}} 张纪念碑（{{points}}）"
     }
   },
   "resign": {
@@ -290,9 +290,9 @@
       "settle": "一座村庄花费 {{settlement}}，值 1 分。6 和 8 上的位置产出最频繁。",
       "city": "把村庄升级为城市（{{city}}）：产出翻倍，值 2 分。",
       "trade": "某种资源太多了？与银行用 {{ratio}} 份同种资源换任意一份其他资源，在港口还能更划算。也可以在交易板上向其他玩家发布报价。",
-      "robber": "掷出 7 时没有产出，强盗会拿走每位持有超过 {{limit}} 份资源的玩家一半的资源。在 7 之前花掉它们！",
-      "cards": "发展卡（{{card}}）提供骑士、免费道路、资源或隐藏分数。",
-      "goal": "第一个达到 {{target}} 分的玩家获胜。最长道路和最大军队可获得额外分数。"
+      "robber": "掷出 7 时没有产出，掠夺者会拿走每位持有超过 {{limit}} 份资源的玩家一半的资源。在 7 之前花掉它们！",
+      "cards": "发展卡（{{card}}）提供士兵、免费道路、资源或隐藏分数。",
+      "goal": "第一个达到 {{target}} 分的玩家获胜。皇家大道和最强民兵可获得额外分数。"
     }
   },
   "help": {
@@ -302,9 +302,9 @@
     "dice": "没有回合。时钟每 {{seconds}} 秒为所有人掷两颗骰子；带有该数字的六边形会给周围的村庄和城市提供资源。",
     "setup": "开始时，你的拓荒者在岛上行走，免费建造你的前 2 座村庄和 2 条道路。仍在进行准备的玩家不会被抢夺。",
     "build": "花费：道路 {{road}} · 村庄 {{settlement}} · 城市 {{city}}。建筑需要几秒钟才能完工。",
-    "robber": "掷出 7 时没有产出，强盗会拿走持有超过 {{limit}} 份资源的玩家一半的资源，然后移动到相邻的六边形，强盗停留期间该六边形不产出。",
+    "robber": "掷出 7 时没有产出，掠夺者会拿走持有超过 {{limit}} 份资源的玩家一半的资源，然后移动到相邻的六边形，掠夺者停留期间该六边形不产出。",
     "trade": "与银行以 {{ratio}}:1 交易，在你有村庄的港口可以 3:1 或 2:1 交易。玩家之间在交易板上交易：发布报价，任何人都可以接受。",
-    "cards": "发展卡花费 {{card}}：骑士可以移动强盗并偷取资源，其他卡提供道路、资源或分数。",
+    "cards": "发展卡花费 {{card}}：士兵可以移动掠夺者并偷取资源，其他卡提供道路、资源或分数。",
     "controls": "操作",
     "keys": "WASD 或方向键走动 · 右键：走动或建造 · R 道路 · E 村庄 · C 城市 · M 大都市 · T 交易 · Shift+WASD 镜头。",
     "touch": "轻触地图走动或建造 · 拖动移动地图 · 双指缩放 · 下方按钮用于建造和交易。",
@@ -313,7 +313,7 @@
     "v": {
       "ages": "时代：各自升级到海洋时代（{{age2}}）和黄金时代（{{age3}}），获得分数、更快的建造等。时代按钮在建造按钮下方。",
       "settlers": "开拓者整局留在岛上：每次建造都需要你的一名开拓者在该位置。用“开拓者”按钮购买更多；静止时会在其数字掷出时采集。",
-      "population": "最多人口：开拓者最多者得 {{population}} 分，规则同最长道路。",
+      "population": "最多人口：开拓者最多者得 {{population}} 分，规则同皇家大道。",
       "fog": "隐藏岛屿：浅色线围住你现在看到的范围；之前见过的土地蒙着一层薄纱。",
       "numbers": "隐藏数字：你只能看到自己发现的数字，即你的建筑旁或开拓者所在处的数字。"
     }

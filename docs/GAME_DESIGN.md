@@ -4,18 +4,18 @@ Copy of the design doc (Claude Docs: https://claude.ai/artifact/2s1s47uJvTgW79Cp
 
 ## Vision
 
-Ages of the Island is Settlers of Catan played in real time: a server clock rolls the dice on a fixed interval, and every player builds at the same moment instead of waiting for a turn. Every game opens with settlers: characters each player walks around the island, like villagers in Age of Empires, to build their first two settlements. A planned variation keeps them for all building. There is no combat in the first version.
+Ages of the Island is a hex-island trading and building game played in real time: a server clock rolls the dice on a fixed interval, and every player builds at the same moment instead of waiting for a turn. Every game opens with settlers: characters each player walks around the island, to build their first two settlements. A planned variation keeps them for all building. There is no combat in the first version.
 
 Design pillars:
 
-- **Catan first.** The default preset uses the base game's board, costs, cards and scoring. Changes are only those needed for real-time play.
+- **Classic first.** The default preset uses the classic hex-island board, costs, cards and scoring. Changes are only those needed for real-time play.
 - **Everything is a setting.** Every number in this doc is a variable, and the value shown is only its default. Rules, timings, visibility and controls are lobby options. Settings can be saved as named presets.
 - **Server decides.** The server owns the clock, the dice and the game state. Clients only send intentions (move here, build this).
 - **Two views, one game.** A fast 2D view and a three.js 3D view draw the same state, and each player picks one.
 
 ## Classic foundation (base game rules)
 
-The default preset copies the Catan base game for 3–4 players. Each value below is the default for a lobby setting.
+The default preset is the classic hex-island game for 3–4 players. Each value below is the default for a lobby setting.
 
 **Board.** The standard board has 19 land hexes surrounded by sea. Bigger boards are available from the first version and scale every count below:
 
@@ -80,9 +80,9 @@ The default preset copies the Catan base game for 3–4 players. Each value belo
 
 ## Real-time adaptation
 
-Turns are replaced by a clock that rolls two dice every 20 seconds by default. One roll stands in for one Catan turn. A 4-player game of about 60 rolls then lasts about 20 minutes plus setup. Each change below keeps the base rule's intent and is a lobby setting.
+Turns are replaced by a clock that rolls two dice every 20 seconds by default. One roll stands in for one turn of a turn-based game. A 4-player game of about 60 rolls then lasts about 20 minutes plus setup. Each change below keeps the base rule's intent and is a lobby setting.
 
-| Catan rule | Real-time version (default) | Options |
+| Turn-based rule | Real-time version (default) | Options |
 | --- | --- | --- |
 | Players take turns | Everyone acts at once; the dice roll on a timer | Interval 5–120 s; pause on demand if all agree |
 | Active player rolls | Server rolls; a countdown ring shows the next roll | Two dice, or a 36-card dice deck for even odds |
@@ -149,7 +149,7 @@ Touch screens get tap to select, tap to move and long-press for the build menu. 
 
 ## Visibility options
 
-Visibility has two kinds of settings. Game rules are set by the host and are the same for everyone. Display preferences are chosen by each player. The classic preset shows the whole board and hides only what Catan hides.
+Visibility has two kinds of settings. Game rules are set by the host and are the same for everyone. Display preferences are chosen by each player. The classic preset shows the whole board and hides only what a turn-based table game hides.
 
 **Map visibility (game rule).**
 
@@ -187,7 +187,7 @@ Every number in this doc is a customizable variable, and the code never hard-cod
 
 | Preset | Purpose | Key settings |
 | --- | --- | --- |
-| Classic (default) | Base Catan, played in real time | Settlers walk to build the first 2 settlements from starting materials, then everything connects to your roads; open map, or Growing sight on large islands; 15 s rolls; 10 points |
+| Classic (default) | The classic hex-island game, played in real time | Settlers walk to build the first 2 settlements from starting materials, then everything connects to your roads; open map, or Growing sight on large islands; 15 s rolls; 10 points |
 | Settlers (variation) | Characters walk to build | As Classic, but a settler must stand on the site to build |
 | Explorer (variation) | Discovery and scouting | Explored fog, hidden numbers, settlers, 20 s rolls |
 | Blitz | Short games | 10 s rolls, 7 points |
@@ -222,6 +222,23 @@ Version 1 is the Classic preset, fully playable online in the 2D view by 2–4 p
 | 3. Customization and variations | All lobby settings, presets, share codes, large islands with Growing sight, Settlers variation, Explored and Live fog |
 | 4. 3D view | three.js renderer on the same game state, camera controls |
 | Later | island shapes, map editor, computer players, ships, combat ("ages"), ranked games, gamepad |
+
+## Original names
+
+Game mechanics are free to use, but names, card titles and art of commercial board games are not. Players only ever see our own names. Internal codes (settings keys, protocol fields, event and card codes) keep their old short names so saved settings and the protocol stay stable.
+
+| Internal code | English | Spanish | Chinese |
+|---|---|---|---|
+| `robber` | Raider (cloaked bandit with a scarf, a sack and a knife, beside the number) | Saqueador | 掠夺者 |
+| `knight`, `veteran_knight`, `elite_knight` | Soldier, Veteran soldier, Elite soldier | Soldado, Soldado veterano, Soldado de élite | 士兵、老兵、精英士兵 |
+| `road_building` | Road crew | Cuadrilla de caminos | 筑路队 |
+| `year_of_plenty` | Bonanza | Bonanza | 意外之财 |
+| `monopoly` | Hoard | Acopio | 囤积 |
+| `victory_point` | Monument | Monumento | 纪念碑 |
+| `longest_road` | Royal Road | Camino Real | 皇家大道 |
+| `largest_army` | Biggest Militia | Gran Milicia | 最强民兵 |
+
+New user-facing text uses these names.
 
 ## Decisions
 
