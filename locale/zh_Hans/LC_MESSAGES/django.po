@@ -2308,6 +2308,18 @@ msgstr "每个时代都会开放一副新的发展卡：海洋时代有海洋发
 msgid "A city replaces one of your settlements."
 msgstr "城市取代你的一座村庄。"
 
+#: lobby/setting_labels.py lobby/presets.py
+msgid "Chance the robber stays put on a 7 (%)"
+msgstr "掷出 7 时强盗留在原地的概率（%）"
+
+#: lobby/setting_labels.py
+msgid "On each 7 the robber may stay on its hex instead of moving to a neighbour."
+msgstr "每次掷出 7 时，强盗可能留在原来的地块上，而不是移动到相邻地块。"
+
+#: templates/how_to_play.html
+#, python-format
+msgid "On each 7 there is a %(stay)s%% chance that the robber stays where it is instead of moving."
+msgstr "每次掷出 7 时，强盗有 %(stay)s%% 的概率留在原地而不移动。"
 # Gendered texts and the form of address (common/gender.py, accounts)
 msgid "Neutral (no gender)"
 msgstr "中性（不指定性别）"

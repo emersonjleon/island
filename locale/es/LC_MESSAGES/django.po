@@ -2469,6 +2469,18 @@ msgstr "Cada edad abre un mazo nuevo de desarrollos: en la Edad del Mar, los des
 msgid "A city replaces one of your settlements."
 msgstr "Una ciudad reemplaza a uno de tus poblados."
 
+#: lobby/setting_labels.py lobby/presets.py
+msgid "Chance the robber stays put on a 7 (%)"
+msgstr "Probabilidad de que el ladrón se quede quieto con el 7 (%)"
+
+#: lobby/setting_labels.py
+msgid "On each 7 the robber may stay on its hex instead of moving to a neighbour."
+msgstr "Con cada 7 el ladrón puede quedarse en su hexágono en lugar de moverse a uno vecino."
+
+#: templates/how_to_play.html
+#, python-format
+msgid "On each 7 there is a %(stay)s%% chance that the robber stays where it is instead of moving."
+msgstr "Con cada 7 hay un %(stay)s%% de probabilidad de que el ladrón se quede donde está en lugar de moverse."
 # Gendered texts and the form of address (common/gender.py, accounts)
 msgid "Neutral (no gender)"
 msgstr "Neutro (sin género)"

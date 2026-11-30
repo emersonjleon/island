@@ -1832,6 +1832,16 @@
           "stage": 1,
           "title": "Spare Setup Ms"
         },
+        "stay_pct": {
+          "default": 25,
+          "description": "Chance (int %) that the robber stays where it is on a 7 instead of moving (Emerson, Nov 28, 2026).",
+          "label": "settings.robber.stay_pct",
+          "maximum": 100,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Stay Pct",
+          "type": "integer"
+        },
         "steal_pct": {
           "default": 50,
           "label": "settings.robber.steal_pct",

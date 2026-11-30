@@ -347,6 +347,8 @@ class RobberSettings(_Group):
     adjacency_timing: AdjacencyTiming = setting(AdjacencyTiming.BEFORE_MOVE, label="settings.robber.adjacency_timing")
     stolen_to_bank: bool = setting(True, label="settings.robber.stolen_to_bank", stage=3)
     move_on_seven: MoveOnSeven = setting(MoveOnSeven.RANDOM_NEIGHBOUR, label="settings.robber.move_on_seven")
+    stay_pct: int = setting(25, label="settings.robber.stay_pct", ge=0, le=100)
+    """Chance (int %) that the robber stays where it is on a 7 instead of moving (Emerson, Nov 28, 2026)."""
     may_enter_fishing: bool = setting(False, label="settings.robber.may_enter_fishing", stage=3)
     may_enter_desert: bool = setting(True, label="settings.robber.may_enter_desert")
     knight_max_distance: int = setting(3, label="settings.robber.knight_max_distance", stage=2, ge=1, le=20)

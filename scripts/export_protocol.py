@@ -47,6 +47,7 @@ RESIGN_AT_ROLL = 50
 FOG_SETTINGS = {"visibility": {"map": "live_fog", "hidden_numbers": True},
                 "settlers": {"leave_after_setup": False, "gather": True, "block_robber": True}}   # a second, short game
 FOG_ROLLS = 10
+MAIN_SETTINGS = {"robber": {"stay_pct": 0}}   # keeps the main fixture game (and its robberies) as it was
 AGES_SETTINGS = {"ages": {"enabled": True, "age2": {"requires": {"cities": 0}, "time_ms": 1000},
                           "age3": {"requires": {"cities": 0}}},
                  "settlers": {"leave_after_setup": False}}   # a third, short game for the age events
@@ -101,7 +102,7 @@ def codes() -> dict[str, Any]:
 # ---------------------------------------------------------------- fixtures
 def fixtures() -> dict[str, Any]:
     batches: list[list[Any]] = []
-    sim = Simulation(make_settings(), make_seats(FIXTURE_SEATS), FIXTURE_SEED,
+    sim = Simulation(make_settings(MAIN_SETTINGS), make_seats(FIXTURE_SEATS), FIXTURE_SEED,
                      [make_bot("greedy", i, FIXTURE_SEED * 1000 + i) for i in range(FIXTURE_SEATS)],
                      board=standard_board(), on_events=batches.append)
     mid: dict[str, Any] | None = None

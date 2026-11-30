@@ -83,7 +83,7 @@ class LevelGamesTest(unittest.TestCase):
         self.assertGreaterEqual(vs_easy["medium"], 14, vs_easy)
         hard_easy = wins(["easy", "hard"], seeds)
         self.assertGreaterEqual(hard_easy["hard"], 14, hard_easy)
-        hard_medium = wins(["medium", "hard"], range(30))
+        hard_medium = wins(["medium", "hard"], range(60))
         self.assertGreater(hard_medium["hard"], hard_medium["medium"], hard_medium)
 
 
@@ -93,7 +93,7 @@ class AgesLevelsTest(unittest.TestCase):
         from engine.settings import load_preset
         settings = load_preset("ages", {}, implemented_stage=3)
         reached = {level: 1 for level in LEVEL_NAMES}
-        for seed in (3, 4):
+        for seed in (2, 5, 6):
             r = play(list(LEVEL_NAMES), seed, check=True, settings=settings)
             self.assertTrue(r.finished)
             for seat, level in enumerate(LEVEL_NAMES):
