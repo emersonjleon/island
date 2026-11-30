@@ -90,7 +90,7 @@ class BuyTierTest(unittest.TestCase):
             set_hand(s, 0, **TIER2)
             ev = self.buy(s, 0, 2)
             self.assertEqual(next(e for e in ev if isinstance(e, DevCardBought)).card, DevCardKind.MERCHANT)
-        self.assertEqual(sum(devcards.deck_left(s, 1).values()), sum(s.settings.dev_cards.deck.values()))
+        self.assertEqual(sum(devcards.deck_left(s, 1).values()), sum(devcards.tier_deck(s, 1).values()))
 
     def test_view_counts_cards_per_tier(self) -> None:
         s = fresh()
@@ -102,6 +102,29 @@ class BuyTierTest(unittest.TestCase):
         self.assertEqual(set(view["decks_left"]), {"1", "2", "3"})
         plain = make_state(stage=3, clock=False)
         self.assertNotIn("decks_left", devcards.state_view(plain, 0))
+
+
+class TierOneVictoryPointsTest(unittest.TestCase):
+    """With advanced developments on, most victory point cards move from tier I to tiers II and III."""
+
+    def test_tier1_deck_holds_fewer_victory_points_with_tiers(self) -> None:
+        s = fresh()
+        cfg = s.settings.dev_cards
+        deck = devcards.tier_deck(s, 1)
+        self.assertEqual(deck[DevCardKind.VICTORY_POINT], cfg.tier1_vp_cards)
+        self.assertEqual(deck[DevCardKind.KNIGHT], cfg.deck[DevCardKind.KNIGHT])
+        self.assertEqual(devcards.deck_left(s, 1)[DevCardKind.VICTORY_POINT.value], cfg.tier1_vp_cards)
+        self.assertGreater(cfg.deck_tier2[DevCardKind.VICTORY_POINT] + cfg.deck_tier3[DevCardKind.VICTORY_POINT],
+                           cfg.deck[DevCardKind.VICTORY_POINT])
+
+    def test_full_deck_without_tiers_or_ages(self) -> None:
+        for s in (fresh({"ages": {"dev_tiers": False}}),
+                  make_state(n=3, overrides={"ages": {"enabled": False}}, stage=3, clock=False)):
+            self.assertEqual(devcards.tier_deck(s, 1), dict(s.settings.dev_cards.deck))
+
+    def test_setting_changes_the_count(self) -> None:
+        s = fresh({"dev_cards": {"tier1_vp_cards": 0}})
+        self.assertEqual(devcards.tier_deck(s, 1)[DevCardKind.VICTORY_POINT], 0)
 
 
 class EffectTest(unittest.TestCase):

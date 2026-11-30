@@ -169,7 +169,7 @@ en el futuro:
    gastadas en promedio. Una ciudad da un punto por 5 cartas. Los niveles altos
    no bajan de esas 15 cartas por punto.
 
-### Nivel II: desarrollos del Mar (18 cartas)
+### Nivel II: desarrollos del Mar (20 cartas)
 
 El mazo del mar y del comercio: acelera la economía, con poco ataque y pocos puntos.
 
@@ -180,13 +180,13 @@ El mazo del mar y del comercio: acelera la economía, con poco ataque y pocos pu
 | **Mercader** | 3 | Durante las 3 tiradas siguientes, comercias con el banco a 2:1 en cualquier recurso. | Cuando tienes mucho de un recurso y te falta otro. | Dura poco; los demás ven que está activo. |
 | **Calzada** | 2 | 3 caminos gratis, con el tiempo normal de construcción (la construcción de caminos da 2). | Para correr hacia un lugar libre o pelear el Camino más largo. | Llegar primero; las reglas normales de los caminos. |
 | **Cosecha abundante** | 2 | Tomas 3 recursos del banco, a lo sumo 1 de ellos pescado (el año de abundancia da 2). | Para completar un costo justo. | Si el banco no tiene, no se da. |
-| **Punto de victoria** | 2 | 1 punto, al jugarla. | Siempre. | — |
+| **Punto de victoria** | 4 | 1 punto, al jugarla. | Siempre. | — |
 
-Proporciones: 6 caballeros de 18 (33 %; hoy son 14 de 25, el 56 %) y 2 puntos de
-18 (11 %). Eso es un punto cada 36 cartas gastadas: nadie compra el nivel II para
-buscar puntos, sino por su economía.
+Proporciones: 6 caballeros de 20 (30 %; hoy son 14 de 25, el 56 %) y 4 puntos de
+20 (20 %). Eso es un punto cada 20 cartas gastadas (antes 2 de 18, uno cada 36; ver
+"Puntos de victoria por nivel").
 
-### Nivel III: desarrollos Dorados (13 cartas)
+### Nivel III: desarrollos Dorados (15 cartas)
 
 El mazo del final de la partida. Da herramientas para cerrar la partida, pero
 también una para alcanzar al líder.
@@ -197,11 +197,11 @@ también una para alcanzar al líder.
 | **Arquitecto** | 2 | En las 5 tiradas siguientes, tu próxima ciudad o megaciudad cuesta 2 cartas menos (eliges cuáles, sin contar el pescado). Se construye con el tiempo normal. | Antes de una megaciudad. | Si otro termina antes en ese lugar, el descuento se pierde con la obra. |
 | **Gran mercado** | 2 | Durante las 5 tiradas siguientes, comercias con el banco a 2:1 en cualquier recurso. | Para convertir una gran producción en megaciudades. | Los demás ven que está activo. |
 | **Tributo** | 2 | Cada jugador con más puntos que tú te da 3 cartas al azar (o las que tenga, si tiene menos). | Cuando vas atrás. Si vas primero, no hace nada. | Gastar las cartas antes; ir atrás de quien lo juega. |
-| **Punto de victoria** | 3 | 1 punto, al jugarla. | Siempre. | — |
+| **Punto de victoria** | 5 | 1 punto, al jugarla. | Siempre. | — |
 
-Proporciones: 3 puntos de 13 (23 %). A 5 cartas cada compra, sale un punto cada
-22 cartas, menos que en el nivel I (15). El nivel III se compra por sus efectos y
-no para buscar puntos.
+Proporciones: 5 puntos de 15 (33 %). A 5 cartas cada compra, sale un punto cada
+15 cartas, como en el nivel I sin edades (antes 3 de 13, uno cada 22; ver "Puntos de
+victoria por nivel").
 
 **Por qué el Tributo.** El riesgo más grande de las edades es la bola de nieve:
 quien llega primero a la Dorada produce más y suma puntos. El Tributo es la única
@@ -250,6 +250,38 @@ Todo es configurable en Personalizada:
 | Gran mercado: 2:1 con el banco y 1:1 en puertos de un recurso | 2:1 con el banco en todo, 5 tiradas | El 1:1 casi no se ve en el juego y era difícil de explicar |
 | Monopolio real (dos monopolios a la vez) | Quitado; en su lugar, el Tributo (3 cartas de cada jugador que va adelante) | Al final de la partida dejaba sin nada a todos a la vez; el Tributo solo toca a quien va adelante |
 | Puntos: 3 de 20 (II) y 5 de 15 (III) | 2 de 18 y 3 de 13 | El final se volvía una compra de cartas para buscar puntos |
+
+### Puntos de victoria por nivel (Emerson, 30 nov 2026)
+
+Con edades y desarrollos mejorados, la mayoría de los puntos de victoria pasan de
+las cartas de nivel I a las de nivel II y III: el mazo I tiene 2 cartas de punto
+(`dev_cards.tier1_vp_cards`, en vez de las 5 de `dev_cards.deck`), el II tiene 4 y
+el III tiene 5. Sin edades, o con `ages.dev_tiers` apagado, el mazo I sigue con 5.
+Así los puntos de las cartas premian subir de edad. Un punto sale cada 33 cartas
+gastadas en el nivel I, cada 20 en el II y cada 15 en el III (regla 5).
+
+Partidas de bots difíciles, 4 jugadores, 150 por fila. "Lado de las edades" es el
+porcentaje que ganan los asientos que suben de edad cuando los otros dos las ignoran.
+Las partidas a 30 puntos usan Grande con edades con 48 hexágonos, 8 poblados, 6
+ciudades, 6 megaciudades y 25 caminos (la meta máxima sube de 20 a 40).
+
+| Meta | Mazos I / II / III | Tiradas | Lado de las edades |
+| --- | --- | --- | --- |
+| 14 (Edades) | 5 / 2 / 3 (antes) | 112 | 51 % |
+| 14 (Edades) | **2 / 4 / 5** | 119 | 57 % |
+| 14 (Edades) | 1 / 4 / 6 | 125 | 64 % |
+| 20 (Grande con edades) | 5 / 2 / 3 (antes) | 131 | 65 % |
+| 20 (Grande con edades) | **2 / 4 / 5** | 134 | 70 % |
+| 30 (isla de 48) | 5 / 2 / 3 (antes) | 135 | 63 % |
+| 30 (isla de 48) | **2 / 4 / 5** | 140 | 89 % |
+
+En la meta de 14 el reparto elegido deja al lado de las edades en el 57 %, dentro
+del 50–65 % buscado, y alarga la partida un 6 %. A 20 y 30 puntos las edades ya
+pesaban mucho antes del cambio, y con él quien las ignora casi no gana (11 % a 30
+puntos). Para metas tan largas conviene un mazo I con más puntos (por ejemplo 4).
+Los bots casi no compran cartas de nivel II y III porque guardan el pescado para la
+edad siguiente, así que los puntos del nivel I bajan mucho más de lo que suben los
+de los niveles altos (a 30 puntos, de 12 cartas de punto por partida a 7).
 
 ### Cómo se comprueba
 

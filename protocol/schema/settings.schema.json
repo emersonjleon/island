@@ -1053,7 +1053,7 @@
             "fishing_fleet": 3,
             "merchant": 3,
             "veteran_knight": 6,
-            "victory_point": 2
+            "victory_point": 4
           },
           "label": "settings.dev_cards.deck_tier2",
           "propertyNames": {
@@ -1074,7 +1074,7 @@
             "elite_knight": 4,
             "great_market": 2,
             "tribute": 2,
-            "victory_point": 3
+            "victory_point": 5
           },
           "label": "settings.dev_cards.deck_tier3",
           "propertyNames": {
@@ -1203,6 +1203,16 @@
           "minimum": 0,
           "stage": 1,
           "title": "Strong Knight Steal",
+          "type": "integer"
+        },
+        "tier1_vp_cards": {
+          "default": 2,
+          "description": "Victory point cards in the first-tier deck (in place of the count in ``deck``) while\nadvanced developments are on: with ages, most victory points move to tiers II and III.",
+          "label": "settings.dev_cards.tier1_vp_cards",
+          "maximum": 100,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Tier1 Vp Cards",
           "type": "integer"
         },
         "tribute_cards": {
@@ -2337,7 +2347,7 @@
         "target": {
           "default": 10,
           "label": "settings.victory.target",
-          "maximum": 20,
+          "maximum": 40,
           "minimum": 5,
           "stage": 1,
           "title": "Target",

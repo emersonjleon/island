@@ -212,6 +212,7 @@ LABELS = {
     "dev_cards.year_of_plenty_cards": (_("Resources from a bonanza"), ""),
     "dev_cards.deck_tier2": (_("Developments of the Sea (tier II) in the deck"), ""),
     "dev_cards.deck_tier3": (_("Golden developments (tier III) in the deck"), ""),
+    "dev_cards.tier1_vp_cards": (_("Victory point cards in the tier I deck with ages"), ""),
     "dev_cards.veteran_max_distance": (_("Hexes a veteran soldier moves the raider"), ""),
     "dev_cards.elite_max_distance": (_("Hexes an elite soldier moves the raider"), ""),
     "dev_cards.strong_knight_steal": (_("Cards a veteran or elite soldier steals"), ""),

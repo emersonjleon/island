@@ -108,9 +108,15 @@ def tiers_enabled(state: GameState) -> bool:
 
 
 def tier_deck(state: GameState, tier: int) -> dict[DevCardKind, int]:
-    """The full deck of ``tier`` (``dev_cards.deck`` for tier 1)."""
+    """The full deck of ``tier`` (``dev_cards.deck`` for tier 1). With advanced developments
+    on, tier 1 holds ``dev_cards.tier1_vp_cards`` victory point cards instead."""
     cfg = state.settings.dev_cards
-    return dict(cfg.deck if tier == 1 else cfg.deck_tier2 if tier == 2 else cfg.deck_tier3)
+    if tier == 1:
+        deck = dict(cfg.deck)
+        if tiers_enabled(state):
+            deck[VP] = cfg.tier1_vp_cards
+        return deck
+    return dict(cfg.deck_tier2 if tier == 2 else cfg.deck_tier3)
 
 
 def tier_cost(state: GameState, tier: int) -> dict[Resource, int]:

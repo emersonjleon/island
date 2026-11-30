@@ -55,7 +55,7 @@ class DefaultsTest(unittest.TestCase):
 
     def test_bounds(self) -> None:
         for raw in ({"clock": {"roll_interval_ms": 4999}}, {"board": {"land_hexes": 6}},
-                    {"board": {"land_hexes": 251}}, {"victory": {"target": 21}},
+                    {"board": {"land_hexes": 251}}, {"victory": {"target": 41}},
                     {"robber": {"steal_pct": 101}}, {"economy": {"costs": {"road": {"brick": -1}}}},
                     {"economy": {"costs": {"road": {"gold": 1}}}}):
             with self.subTest(raw=raw), self.assertRaises(ValidationError):
