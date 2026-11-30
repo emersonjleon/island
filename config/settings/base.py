@@ -134,3 +134,11 @@ DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost")
 DEVELOPER_USERNAMES: list[str] = [
     u.strip().lower() for u in env("DEVELOPER_USERNAMES", "emersonleon,emer2").split(",") if u.strip()
 ]
+
+# Premium mode (docs/AGES_DESIGN.md, "Modo premium"). While PREMIUM_FOR_ALL is on,
+# everyone is premium and nothing changes for anyone; turn it off (PREMIUM_FOR_ALL=0)
+# to switch the mode on without touching code. Free hosts may create the free game
+# types with at most PREMIUM_FREE_MAX_PLAYERS seats and no changed rules.
+PREMIUM_FOR_ALL = env_bool("PREMIUM_FOR_ALL", True)
+PREMIUM_FREE_PRESETS: tuple[str, ...] = ("classic", "blitz")
+PREMIUM_FREE_MAX_PLAYERS = 4
