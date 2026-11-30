@@ -19,12 +19,16 @@ export const PIER_LIGHT = 0xa8733f;
 export const ROPE = 0xd8b77a;
 export const RIBBON_DARK = 0xb08a4a;
 export const HIGHLIGHT = 0xffe066;
-export const RAIDER_CLOAK = 0x4a2a3a;
-export const RAIDER_TRIM = 0xe8d6b0;
-export const RAIDER_FACE = 0x140c10;
-export const RAIDER_TORCH = 0x5a3a20;
-export const RAIDER_FLAME = 0xf08a24;
-export const RAIDER_FLAME_CORE = 0xffe08a;
+export const RAIDER_CLOAK = 0x2b2f2a;
+export const RAIDER_HOOD = 0x23271f;
+export const RAIDER_OUTLINE = 0x0e100e;
+export const RAIDER_SKIN = 0xb98a62;
+export const RAIDER_SCARF = 0x6b1414;
+export const RAIDER_EYES = 0x0b0b0b;
+export const RAIDER_SACK = 0x9c7a4c;
+export const RAIDER_LEATHER = 0x4a2e1a;
+export const RAIDER_BLADE = 0xc8ccd0;
+export const RAIDER_BLADE_EDGE = 0x55585c;
 
 export const TERRAIN: Record<Terrain, number> = {
   forest: 0x3f8f45,

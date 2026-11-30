@@ -466,27 +466,44 @@ export class PixiRenderer implements Renderer {
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
       const c = geo.hex[s.robber]!;
-      const x = c.x * UNIT + UNIT * 0.42;
-      const y = c.y * UNIT;
+      // Beside the number, covering part of its token.
+      const x = c.x * UNIT + UNIT * 0.2;
+      const y = c.y * UNIT + UNIT * 0.04;
       this.raider(r, x, y);
     }
   }
 
-  /** The raider: a hooded, cloaked figure holding a lit torch. */
+  /** The raider: a cloaked bandit with a scarf over the face, a stolen sack and a knife. */
   private raider(r: Graphics, x: number, y: number): void {
     const u = UNIT;
-    r.ellipse(x + 2, y + u * 0.2, u * 0.15, u * 0.045).fill({ color: P.SHADOW, alpha: 0.4 });
-    // Torch behind the right shoulder: handle, then flame.
-    r.moveTo(x + u * 0.08, y + u * 0.12).lineTo(x + u * 0.16, y - u * 0.13)
-      .stroke({ width: 3, color: P.RAIDER_TORCH, cap: "round" });
-    r.ellipse(x + u * 0.165, y - u * 0.18, u * 0.045, u * 0.065).fill(P.RAIDER_FLAME);
-    r.ellipse(x + u * 0.165, y - u * 0.165, u * 0.022, u * 0.035).fill(P.RAIDER_FLAME_CORE);
-    // Cloak flaring out at the hem, with a pointed hood.
-    r.poly([x - u * 0.13, y + u * 0.19, x - u * 0.07, y - u * 0.02, x - u * 0.06, y - u * 0.12, x, y - u * 0.21,
-      x + u * 0.06, y - u * 0.12, x + u * 0.07, y - u * 0.02, x + u * 0.13, y + u * 0.19])
-      .fill(P.RAIDER_CLOAK).stroke({ width: 1.5, color: P.RAIDER_TRIM });
-    // Shadowed face inside the hood.
-    r.ellipse(x, y - u * 0.1, u * 0.035, u * 0.028).fill(P.RAIDER_FACE);
+    r.ellipse(x + u * 0.02, y + u * 0.2, u * 0.15, u * 0.05).fill({ color: P.SHADOW, alpha: 0.45 });
+    // The stolen sack behind the left shoulder.
+    r.ellipse(x - u * 0.1, y - u * 0.06, u * 0.075, u * 0.085).fill(P.RAIDER_SACK).stroke({ width: 1, color: P.RAIDER_LEATHER });
+    r.moveTo(x - u * 0.13, y - u * 0.12).lineTo(x - u * 0.07, y).stroke({ width: 1, color: P.RAIDER_LEATHER });
+    // Cloak, with a few folds and a lit edge.
+    r.poly([x - u * 0.12, y + u * 0.2, x - u * 0.075, y - u * 0.03, x - u * 0.055, y - u * 0.1,
+      x + u * 0.055, y - u * 0.1, x + u * 0.075, y - u * 0.03, x + u * 0.12, y + u * 0.2])
+      .fill(P.RAIDER_CLOAK).stroke({ width: 1.5, color: P.RAIDER_OUTLINE, join: "round" });
+    for (const [a, b, c, d] of [[-0.04, 0, -0.06, 0.19], [0, 0.02, 0, 0.19], [0.04, 0, 0.06, 0.19]] as const) {
+      r.moveTo(x + u * a, y + u * b).lineTo(x + u * c, y + u * d).stroke({ width: 0.8, color: 0x000000, alpha: 0.55 });
+    }
+    r.moveTo(x - u * 0.065, y - u * 0.02).lineTo(x - u * 0.1, y + u * 0.18).stroke({ width: 0.8, color: 0xffffff, alpha: 0.12 });
+    // Belt and knife.
+    r.poly([x - u * 0.085, y + u * 0.06, x + u * 0.085, y + u * 0.06, x + u * 0.088, y + u * 0.08, x - u * 0.088, y + u * 0.08])
+      .fill(P.RAIDER_LEATHER);
+    r.poly([x + u * 0.04, y + u * 0.07, x + u * 0.05, y + u * 0.07, x + u * 0.055, y + u * 0.15, x + u * 0.045, y + u * 0.16])
+      .fill(P.RAIDER_BLADE).stroke({ width: 0.5, color: P.RAIDER_BLADE_EDGE });
+    r.rect(x + u * 0.035, y + u * 0.065, u * 0.025, u * 0.01).fill(P.RAIDER_LEATHER);
+    // Hood, face, scarf, and eyes under frowning brows.
+    r.circle(x, y - u * 0.13, u * 0.065).fill(P.RAIDER_HOOD).stroke({ width: 1.2, color: P.RAIDER_OUTLINE });
+    r.ellipse(x, y - u * 0.125, u * 0.04, u * 0.042).fill(P.RAIDER_SKIN);
+    r.poly([x - u * 0.045, y - u * 0.12, x + u * 0.045, y - u * 0.12, x + u * 0.04, y - u * 0.085, x - u * 0.04, y - u * 0.085])
+      .fill(P.RAIDER_SCARF);
+    for (const s of [-1, 1]) {
+      r.ellipse(x + s * u * 0.016, y - u * 0.138, u * 0.009, u * 0.006).fill(P.RAIDER_EYES);
+      r.poly([x + s * u * 0.03, y - u * 0.152, x + s * u * 0.005, y - u * 0.146, x + s * u * 0.005, y - u * 0.142,
+        x + s * u * 0.03, y - u * 0.147]).fill(P.RAIDER_EYES);
+    }
   }
 
   private road(g: Graphics, edge: number, colour: number, alpha: number): void {

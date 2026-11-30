@@ -229,7 +229,7 @@ Game mechanics are free to use, but names, card titles and art of commercial boa
 
 | Internal code | English | Spanish | Chinese |
 |---|---|---|---|
-| `robber` | Raider (hooded figure with a torch) | Saqueador | 掠夺者 |
+| `robber` | Raider (cloaked bandit with a scarf, a sack and a knife, beside the number) | Saqueador | 掠夺者 |
 | `knight`, `veteran_knight`, `elite_knight` | Soldier, Veteran soldier, Elite soldier | Soldado, Soldado veterano, Soldado de élite | 士兵、老兵、精英士兵 |
 | `road_building` | Road crew | Cuadrilla de caminos | 筑路队 |
 | `year_of_plenty` | Bonanza | Bonanza | 意外之财 |
