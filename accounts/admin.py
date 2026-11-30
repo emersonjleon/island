@@ -10,5 +10,6 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = (
         *BaseUserAdmin.fieldsets,
         (_("Game"), {"fields": ("display_name", "preferred_language", "keybindings", "ui_prefs")}),
+        (_("Premium"), {"fields": ("premium_until",)}),
     )
-    list_display = ("username", "display_name", "email", "preferred_language", "is_staff")
+    list_display = ("username", "display_name", "email", "preferred_language", "premium_until", "is_staff")

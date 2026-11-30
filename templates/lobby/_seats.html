@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n gender %}
 <p class="status" data-status="{{ game.status }}">{% translate "Status:" %} <strong>{{ game.get_status_display }}</strong></p>
 <table class="seats">
   <thead><tr><th>{% translate "Colour" %}</th><th>{% translate "Player" %}</th><th>{% translate "Ready" %}</th>{% if is_host and game.is_open %}<th></th>{% endif %}</tr></thead>
@@ -7,7 +7,7 @@
     <tr{% if seat == me %} class="me"{% endif %}>
       <td><span class="swatch swatch-{{ seat.colour }}"></span> {{ seat.get_colour_display }}</td>
       <td>{% if seat.is_bot %}{{ seat.bot_name }} <span class="badge bot">{% blocktranslate with level=seat.get_bot_level_display %}bot · {{ level }}{% endblocktranslate %}</span>{% else %}{{ seat.user.public_name }}{% if seat.user_id == game.host_id %} <span class="badge">{% translate "host" %}</span>{% endif %}{% endif %}</td>
-      <td>{% if seat.user_id == game.host_id %}–{% elif seat.ready %}{% translate "Ready" %}{% else %}{% translate "Not ready" %}{% endif %}</td>
+      <td>{% if seat.user_id == game.host_id %}–{% elif seat.ready %}{% gendered "Ready" seat.user %}{% else %}{% gendered "Not ready" seat.user %}{% endif %}</td>
       {% if is_host and game.is_open %}<td>{% if seat.is_bot %}
         <form method="post" action="{% url 'lobby:remove_bot' game.code %}" class="inline" data-quick>{% csrf_token %}
           <input type="hidden" name="player" value="{{ seat.pk }}">
@@ -27,7 +27,7 @@
     {% if not is_host %}
     <form method="post" action="{% url 'lobby:ready' game.code %}">{% csrf_token %}
       <input type="hidden" name="ready" value="{% if me.ready %}0{% else %}1{% endif %}">
-      <button type="submit">{% if me.ready %}{% translate "Not ready" %}{% else %}{% translate "I'm ready" %}{% endif %}</button>
+      <button type="submit">{% if me.ready %}{% gendered "Not ready" user %}{% else %}{% gendered "I'm ready" user %}{% endif %}</button>
     </form>
     {% endif %}
     {% if free_colours %}

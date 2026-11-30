@@ -2338,3 +2338,109 @@ msgstr ""
 #: templates/how_to_play.html
 msgid "A city replaces one of your settlements."
 msgstr "城市取代你的一座村庄。"
+
+#: lobby/setting_labels.py lobby/presets.py
+msgid "Chance the raider stays put on a 7 (%)"
+msgstr "掷出 7 时掠夺者留在原地的概率（%）"
+
+#: lobby/setting_labels.py
+msgid ""
+"On each 7 the raider may stay on its hex instead of moving to a neighbour."
+msgstr "每次掷出 7 时，掠夺者可能留在原来的地块上，而不是移动到相邻地块。"
+
+#: templates/how_to_play.html
+#, python-format
+msgid ""
+"On each 7 there is a %(stay)s%% chance that the raider stays where it is "
+"instead of moving."
+msgstr "每次掷出 7 时，掠夺者有 %(stay)s%% 的概率留在原地而不移动。"
+
+# Gendered texts and the form of address (common/gender.py, accounts)
+msgid "Neutral (no gender)"
+msgstr "中性（不指定性别）"
+
+msgid "Masculine"
+msgstr "男性"
+
+msgid "Feminine"
+msgstr "女性"
+
+msgid "form of address"
+msgstr "称呼方式"
+
+msgid "For texts that change with gender in some languages, such as Spanish «Bienvenido» or «Bienvenida»."
+msgstr "用于在某些语言中随性别变化的文字，例如西班牙语的 «Bienvenido» 或 «Bienvenida»。"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Hide password"
+msgstr "隐藏密码"
+
+msgctxt "masculine"
+msgid "I'm ready"
+msgstr "我准备好了"
+
+msgctxt "feminine"
+msgid "I'm ready"
+msgstr "我准备好了"
+
+msgctxt "masculine"
+msgid "Ready"
+msgstr "已准备"
+
+msgctxt "feminine"
+msgid "Ready"
+msgstr "已准备"
+
+msgctxt "masculine"
+msgid "Not ready"
+msgstr "未准备"
+
+msgctxt "feminine"
+msgid "Not ready"
+msgstr "未准备"
+
+msgctxt "masculine"
+msgid "You are watching as a spectator."
+msgstr "你正在以观战者身份观看。"
+
+msgctxt "feminine"
+msgid "You are watching as a spectator."
+msgstr "你正在以观战者身份观看。"
+
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgctxt "masculine"
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgctxt "feminine"
+msgid "Welcome back, %(name)s!"
+msgstr "欢迎回来，%(name)s！"
+
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"
+
+msgctxt "masculine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"
+
+msgctxt "feminine"
+msgid "Welcome to the island, %(name)s!"
+msgstr "欢迎来到小岛，%(name)s！"
+
+#: accounts/models.py
+msgid "premium until"
+msgstr "高级会员到期日"
+
+#: accounts/admin.py
+msgid "Premium"
+msgstr "高级会员"
+
+#: lobby/messages.py
+msgid ""
+"Custom games, games for more than 4 players and these game types need "
+"premium."
+msgstr "自定义游戏、超过 4 名玩家的游戏以及这些游戏类型需要高级会员。"

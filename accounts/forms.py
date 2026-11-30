@@ -8,7 +8,7 @@ from .models import User
 class SignUpForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "email", "display_name", "preferred_language")
+        fields = ("username", "email", "display_name", "preferred_language", "gender")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -21,4 +21,4 @@ class SignUpForm(UserCreationForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ("display_name", "email", "preferred_language")
+        fields = ("display_name", "email", "preferred_language", "gender")

@@ -15,6 +15,7 @@ from engine.settings import (
     CURRENT_SCHEMA_VERSION, GameSettings, SeatOrder, UnknownPresetError, load_preset, merge_overrides,
 )
 
+from . import premium
 from .models import BOT_LEVELS, BOT_NAMES, COLOUR_VALUES, SAVED_NAME_LENGTH, Game, GamePlayer, GameStatus, SavedSettings
 
 SEED_BITS = 63
@@ -108,12 +109,19 @@ def max_players(game: Game) -> int:
     return load_preset(game.preset, game.overrides).players.max
 
 
+def _require_premium(host, preset: str, overrides: dict[str, Any]) -> None:
+    """Custom games, big tables and premium game types need a premium host (lobby.premium)."""
+    if not premium.can_create(host, preset, overrides):
+        raise LobbyError("lobby.premium_required")
+
+
 # ------------------------------------------------------------------ actions
 @transaction.atomic
 def create_game(host, preset: str, overrides: dict[str, Any]) -> Game:
     # Test deployments (e2e/settings.py) can force settings on every new game, e.g. a
     # short game with plenty of resources. Empty in normal settings.
     forced = getattr(django_settings, "LOBBY_FORCED_OVERRIDES", None)
+    _require_premium(host, preset, overrides)
     if forced:
         overrides = merge_overrides(overrides, forced)
     build_settings(preset, overrides)
@@ -291,6 +299,7 @@ def change_settings(game: Game, user, preset: str, overrides: dict[str, Any]) ->
     _require_open(game)
     if game.host_id != user.pk:
         raise LobbyError("lobby.not_host")
+    _require_premium(user, preset, overrides)
     forced = getattr(django_settings, "LOBBY_FORCED_OVERRIDES", None)
     if forced:
         overrides = merge_overrides(overrides, forced)

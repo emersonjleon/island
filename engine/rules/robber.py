@@ -22,8 +22,9 @@ and ``settings.robber.enabled``. Nothing is produced on that roll.
    neighbouring hex chosen from :func:`legal_neighbours` (land hexes; deserts only
    with ``may_enter_desert``; fishing grounds only with ``may_enter_fishing``; other
    sea never; with ``settlers.block_robber`` no hex with a settler on a corner).
-   With no legal neighbour it stays. ``RobberMoved`` is emitted in both
-   cases (``from_hex == to_hex`` when it stayed). Other ``move_on_seven`` values
+   With no legal neighbour it stays. Before moving, with ``stay_pct`` > 0 it stays put
+   with that chance (one ``rng.randbelow(100)`` draw, skipped at 0 and 100 %).
+   ``RobberMoved`` is emitted in every case (``from_hex == to_hex`` when it stayed). Other ``move_on_seven`` values
    (stage 3) leave the robber where it is and emit nothing.
 
 Event order (before_move): ``RobberStole``, ``Hand`` per target, then ``RobberMoved``.
@@ -42,7 +43,7 @@ from engine.settings.enums import (
 )
 from engine.state import GameState
 
-__all__ = ["is_spared", "legal_neighbours", "move_random", "on_seven", "steal_count", "steal_random", "targets"]
+__all__ = ["is_spared", "legal_neighbours", "move_on_seven", "move_random", "stays_put", "on_seven", "steal_count", "steal_random", "targets"]
 
 
 def _adjacent_seats(state: GameState, hex_id: int | None) -> set[int]:
@@ -171,6 +172,26 @@ def move_random(state: GameState, now_ms: int) -> list[Event]:
     return [RobberMoved(at=now_ms, from_hex=start, to_hex=dest)]
 
 
+def stays_put(state: GameState) -> bool:
+    """Draw whether the robber stays where it is on this 7 (``stay_pct`` %)."""
+    pct = state.settings.robber.stay_pct
+    if pct <= 0:
+        return False
+    if pct >= 100:
+        return True
+    return state.rng.randbelow(100) < pct
+
+
+def move_on_seven(state: GameState, now_ms: int) -> list[Event]:
+    """The robber's move on a 7: it stays put with ``stay_pct`` % chance, else moves at random."""
+    start = state.robber_hex
+    if start is None:
+        return []
+    if stays_put(state):
+        return [RobberMoved(at=now_ms, from_hex=start, to_hex=start)]
+    return move_random(state, now_ms)
+
+
 def on_seven(state: GameState, now_ms: int) -> list[Event]:
     """Steal from the targets and move the robber (see the module docstring)."""
     rs = state.settings.robber
@@ -178,9 +199,9 @@ def on_seven(state: GameState, now_ms: int) -> list[Event]:
         return []
     moves = rs.move_on_seven is MoveOnSeven.RANDOM_NEIGHBOUR
     if rs.adjacency_timing is AdjacencyTiming.AFTER_MOVE:
-        events = move_random(state, now_ms) if moves else []
+        events = move_on_seven(state, now_ms) if moves else []
         return events + _steal_from_targets(state, state.robber_hex, now_ms)
     events = _steal_from_targets(state, state.robber_hex, now_ms)
     if moves:
-        events += move_random(state, now_ms)
+        events += move_on_seven(state, now_ms)
     return events

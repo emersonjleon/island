@@ -22,6 +22,7 @@ from engine.tests.test_dice import (
 
 V_DESERT = 47     # vertex of the desert (hex 9) and hexes 8, 13
 V_FAR = 16        # far from the desert (hexes 0, 19, 23)
+STAY_OFF = {"robber": {"stay_pct": 0}}   # movement tests: the robber always moves
 
 
 class RobberTest(unittest.TestCase):
@@ -189,7 +190,7 @@ class RobberTest(unittest.TestCase):
 
     def test_adjacency_judged_before_the_move(self) -> None:
         for seed in range(10):
-            s = make_state(seed=seed, overrides={"robber": {"require_adjacent": True}})
+            s = make_state(seed=seed, overrides={"robber": {"require_adjacent": True, "stay_pct": 0}})
             place(s, 0, V_DESERT)
             set_hand(s, 0, grain=10)
             events = robber.on_seven(s, 0)
@@ -237,7 +238,7 @@ class RobberTest(unittest.TestCase):
     def test_moves_to_random_land_neighbour(self) -> None:
         reached: set[int] = set()
         for seed in range(40):
-            s = make_state(seed=seed)
+            s = make_state(seed=seed, overrides=STAY_OFF)
             s.robber_hex = 0
             events = robber.on_seven(s, 0)
             self.assertEqual(events, [RobberMoved(at=0, from_hex=0, to_hex=s.robber_hex)])
@@ -247,7 +248,7 @@ class RobberTest(unittest.TestCase):
     def test_from_desert_reaches_all_neighbours(self) -> None:
         reached = set()
         for seed in range(60):
-            s = make_state(seed=seed)
+            s = make_state(seed=seed, overrides=STAY_OFF)
             robber.on_seven(s, 0)
             reached.add(s.robber_hex)
         self.assertEqual(reached, {13, 14, 10, 5, 4, 8})
@@ -255,11 +256,51 @@ class RobberTest(unittest.TestCase):
     def test_may_enter_fishing(self) -> None:
         reached = set()
         for seed in range(60):
-            s = make_state(seed=seed, overrides={"robber": {"may_enter_fishing": True}}, stage=3)
+            s = make_state(seed=seed, overrides={"robber": {"may_enter_fishing": True, "stay_pct": 0}}, stage=3)
             s.robber_hex = 0
             robber.on_seven(s, 0)
             reached.add(s.robber_hex)
         self.assertEqual(reached, {1, 3, 4, 19})
+
+    # -------------------------------------------------------------- staying put
+    def test_default_stay_pct_is_25(self) -> None:
+        self.assertEqual(make_state().settings.robber.stay_pct, 25)
+
+    def test_stay_pct_100_always_stays(self) -> None:
+        for seed in range(20):
+            s = make_state(seed=seed, overrides={"robber": {"stay_pct": 100}})
+            events = robber.on_seven(s, 0)
+            self.assertEqual(s.robber_hex, 9)
+            self.assertEqual(events, [RobberMoved(at=0, from_hex=9, to_hex=9)])
+
+    def test_stay_pct_0_never_stays(self) -> None:
+        for seed in range(60):
+            s = make_state(seed=seed, overrides=STAY_OFF)
+            robber.on_seven(s, 0)
+            self.assertNotEqual(s.robber_hex, 9)
+
+    def test_stay_pct_is_roughly_the_share_of_sevens_that_stay(self) -> None:
+        stayed = 0
+        for seed in range(400):
+            s = make_state(seed=seed)
+            events = robber.on_seven(s, 0)
+            moved = of_kind(events, RobberMoved)
+            self.assertEqual(len(moved), 1)
+            stayed += moved[0].from_hex == moved[0].to_hex
+        self.assertTrue(70 <= stayed <= 130, stayed)    # 25 % of 400 = 100
+
+    def test_stay_draw_is_deterministic(self) -> None:
+        a = [make_state(seed=seed) for seed in range(30)]
+        b = [make_state(seed=seed) for seed in range(30)]
+        for x, y in zip(a, b):
+            self.assertEqual(robber.on_seven(x, 0), robber.on_seven(y, 0))
+
+    def test_stays_put_draws_nothing_at_0_or_100(self) -> None:
+        for pct in (0, 100):
+            s = make_state(overrides={"robber": {"stay_pct": pct}})
+            before = s.rng.state
+            robber.stays_put(s)
+            self.assertEqual(s.rng.state, before)
 
     def test_may_not_enter_desert(self) -> None:
         s = make_state(overrides={"robber": {"may_enter_desert": False}})

@@ -143,6 +143,7 @@ KNOBS = [
     Knob("card_limit", ("robber", "card_limit"), "robber", _("Safe hand size on a 7"), 0, 100,
          help=_("Players holding more cards than this lose some on a 7.")),
     Knob("steal_pct", ("robber", "steal_pct"), "robber", _("Share of the hand lost on a 7 (%)"), 0, 100),
+    Knob("stay_pct", ("robber", "stay_pct"), "robber", _("Chance the raider stays put on a 7 (%)"), 0, 100),
     Knob("spare_setup", ("robber", "spare_setup"), "robber",
          _("Spare players still placing their first settlements"), boolean=True),
     Knob("target", ("victory", "target"), "victory", _("Points to win"), 5, 20),

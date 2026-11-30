@@ -36,7 +36,9 @@
     "dm_friends_only": "Con «Solo amigos» solo puedes escribir en privado a tus amigos.",
     "dm_refused": "{{name}} no acepta mensajes privados tuyos.",
     "no_user": "No encontramos a nadie llamado «{{name}}».",
-    "friend_self": "No puedes agregarte a ti mismo como amigo.",
+    "friend_self": "No puedes agregar tu propia cuenta a tus amigos.",
+    "friend_self_male": "No puedes agregarte a ti mismo como amigo.",
+    "friend_self_female": "No puedes agregarte a ti misma como amiga.",
     "friend_already": "{{name}} y tú ya son amigos.",
     "bad_privacy": "Ese ajuste no existe.",
     "bad_room": "Esa sala no existe."

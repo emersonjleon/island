@@ -4,6 +4,7 @@
   "produced_you": "You got {{res}}",
   "produced_none": "Nobody produced anything",
   "robber_moved": "The raider moved",
+  "robber_stayed": "The raider stayed where it was",
   "robber_stole": "{{who}} lost {{res}} to the raider",
   "robber_stole_you": "You lost {{res}} to the raider",
   "built": "{{who}} built a {{kind}}",
@@ -50,6 +51,8 @@
   "largest_population_none": "Nobody holds the Largest Population now",
   "game_over": "{{who}} won the game",
   "game_over_you": "You won the game",
+  "game_over_you_male": "You won the game",
+  "game_over_you_female": "You won the game",
   "game_over_none": "The game ended with no winner",
   "reason": {
     "builder_left": "the settler walked away",

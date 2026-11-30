@@ -148,6 +148,8 @@ LABELS = {
     "robber.require_adjacent": (_("Only players next to the raider lose cards"), ""),
     "robber.adjacency_timing": (_("Next to the raider: before or after it moves"), ""),
     "robber.move_on_seven": (_("How the raider moves on a 7"), ""),
+    "robber.stay_pct": (_("Chance the raider stays put on a 7 (%)"),
+                        _("On each 7 the raider may stay on its hex instead of moving to a neighbour.")),
     "robber.may_enter_desert": (_("The raider may enter the desert"), ""),
     "robber.knight_max_distance": (_("Hexes a soldier moves the raider"), ""),
     "robber.knight_steal": (_("Cards a soldier steals"), ""),

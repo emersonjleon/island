@@ -447,6 +447,14 @@ desde un código de Personalizada, o con más de 4 jugadores, pide premium.
   "Premium" y, si el usuario no lo es, quedan deshabilitadas con una explicación.
 - El administrador de Django permite dar premium a un usuario a mano. Pagos y
   suscripciones quedan para después.
+
+*Hecho (28 nov 2026), sin activar:* `User.premium_until` e `is_premium`, los
+ajustes `PREMIUM_FOR_ALL` (encendido), `PREMIUM_FREE_PRESETS` (Clásica y Rápida) y
+`PREMIUM_FREE_MAX_PLAYERS` (4), `lobby.premium.needs_premium` / `can_create`, y la
+regla en `services.create_game` (crear, Jugar ya, desde código, Jugar de nuevo) y
+`services.change_settings` con el error `lobby.premium_required`. El campo se edita
+en el admin. Falta: las invitaciones (fijas y sueltas) y la etiqueta "Premium" en
+la pantalla de crear partida, que solo hacen falta al activar el modo.
 - Los bots no cuentan: una mesa de 4 con bots sigue siendo gratis.
 
 Esto es un paquete de trabajo propio, independiente de las edades (WP31 abajo).

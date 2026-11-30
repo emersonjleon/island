@@ -4,6 +4,7 @@
   "produced_you": "Recibiste {{res}}",
   "produced_none": "Nadie produjo nada",
   "robber_moved": "El saqueador se movió",
+  "robber_stayed": "El saqueador se quedó en su sitio",
   "robber_stole": "{{who}} perdió {{res}} por el saqueador",
   "robber_stole_you": "Perdiste {{res}} por el saqueador",
   "built": "{{who}} construyó: {{kind}}",
@@ -50,6 +51,8 @@
   "largest_population_none": "Nadie tiene la Mayor población ahora",
   "game_over": "{{who}} ganó la partida",
   "game_over_you": "Ganaste la partida",
+  "game_over_you_male": "¡Ganaste la partida, campeón!",
+  "game_over_you_female": "¡Ganaste la partida, campeona!",
   "game_over_none": "La partida terminó sin ganador",
   "reason": {
     "builder_left": "el colono se fue",
