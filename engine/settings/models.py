@@ -451,7 +451,7 @@ class BuildingPointsSettings(_Group):
 
 
 class VictorySettings(_Group):
-    target: int = setting(10, label="settings.victory.target", ge=5, le=20)
+    target: int = setting(10, label="settings.victory.target", ge=5, le=40)
     building_points: BuildingPointsSettings = setting(label="settings.victory.building_points",
                                                       factory=BuildingPointsSettings)
     longest_road: LongestRoadSettings = setting(label="settings.victory.longest_road", stage=2,
@@ -569,12 +569,15 @@ class DevCardSettings(_Group):
     # ages on and ``ages.dev_tiers``, up to the buyer's age. Each tier has its own deck.
     deck_tier2: dict[DevCardKind, Annotated[int, Field(ge=0, le=100)]] = setting(
         {DevCardKind.VETERAN_KNIGHT: 6, DevCardKind.FISHING_FLEET: 3, DevCardKind.MERCHANT: 3,
-         DevCardKind.CAUSEWAY: 2, DevCardKind.BOUNTIFUL_HARVEST: 2, DevCardKind.VICTORY_POINT: 2},
+         DevCardKind.CAUSEWAY: 2, DevCardKind.BOUNTIFUL_HARVEST: 2, DevCardKind.VICTORY_POINT: 4},
         label="settings.dev_cards.deck_tier2")
     deck_tier3: dict[DevCardKind, Annotated[int, Field(ge=0, le=100)]] = setting(
         {DevCardKind.ELITE_KNIGHT: 4, DevCardKind.ARCHITECT: 2, DevCardKind.GREAT_MARKET: 2,
-         DevCardKind.TRIBUTE: 2, DevCardKind.VICTORY_POINT: 3},
+         DevCardKind.TRIBUTE: 2, DevCardKind.VICTORY_POINT: 5},
         label="settings.dev_cards.deck_tier3")
+    tier1_vp_cards: int = setting(2, label="settings.dev_cards.tier1_vp_cards", ge=0, le=100)
+    """Victory point cards in the first-tier deck (in place of the count in ``deck``) while
+    advanced developments are on: with ages, most victory points move to tiers II and III."""
     veteran_max_distance: int = setting(4, label="settings.dev_cards.veteran_max_distance", ge=1, le=20)
     elite_max_distance: int = setting(5, label="settings.dev_cards.elite_max_distance", ge=1, le=20)
     strong_knight_steal: int = setting(1, label="settings.dev_cards.strong_knight_steal", ge=0, le=20)
