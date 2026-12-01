@@ -16,7 +16,10 @@ from engine.settings import (
 )
 
 from . import premium
-from .models import BOT_LEVELS, BOT_NAMES, COLOUR_VALUES, SAVED_NAME_LENGTH, Game, GamePlayer, GameStatus, SavedSettings
+from .models import (
+    BOT_LEVELS, BOT_NAMES, COLOUR_VALUES, SAVED_NAME_LENGTH, Game, GamePlayer, GameStatus, GuestInvite, PremiumGuest,
+    SavedSettings,
+)
 
 SEED_BITS = 63
 
@@ -139,6 +142,9 @@ def join_game(game: Game, user) -> GamePlayer:
         return existing
     if game.players.count() >= max_players(game):
         raise LobbyError("lobby.full")
+    refused = premium.check_join(game, user)
+    if refused:
+        raise LobbyError(refused)
     seat = GamePlayer.objects.create(game=game, user=user, colour=_free_colour(game))
     broadcast_changed(game)
     return seat
@@ -331,6 +337,40 @@ def delete_saved(user, saved_id: int) -> None:
     deleted, _rows = SavedSettings.objects.filter(owner=user, pk=saved_id).delete()
     if not deleted:
         raise LobbyError("lobby.no_such_saved")
+
+
+# ------------------------------------------------------------------ premium guests
+def add_fixed_guest(host, guest) -> PremiumGuest:
+    """A premium host lets ``guest`` into all their premium games (at most PREMIUM_FIXED_GUESTS)."""
+    if not host.is_premium:
+        raise LobbyError("lobby.premium_required")
+    if guest.pk == host.pk:
+        raise LobbyError("lobby.premium_guest_self")
+    existing = PremiumGuest.objects.filter(host=host, guest=guest).first()
+    if existing:
+        return existing
+    if PremiumGuest.objects.filter(host=host).count() >= django_settings.PREMIUM_FIXED_GUESTS:
+        raise LobbyError("lobby.premium_guests_full", max=django_settings.PREMIUM_FIXED_GUESTS)
+    return PremiumGuest.objects.create(host=host, guest=guest)
+
+
+def remove_fixed_guest(host, guest) -> None:
+    PremiumGuest.objects.filter(host=host, guest=guest).delete()
+
+
+@transaction.atomic
+def invite_guest(game: Game, host, guest) -> GuestInvite:
+    """The host invites ``guest`` into this open game with a single invite (spent when they sit down)."""
+    game = _locked(game)
+    _require_open(game)
+    if game.host_id != host.pk:
+        raise LobbyError("lobby.not_host")
+    invite = GuestInvite.objects.filter(game=game, guest=guest).first()
+    if invite:
+        return invite
+    if premium.invites_left(host) <= 0:
+        raise LobbyError("lobby.premium_no_invites_left")
+    return GuestInvite.objects.create(host=host, guest=guest, game=game)
 
 
 # ------------------------------------------------------------------ play again

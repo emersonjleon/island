@@ -19,6 +19,10 @@ ERROR_MESSAGES = {
     "lobby.saved_needs_name": _("Give the settings a name."),
     "lobby.saved_too_many": _("You have too many saved settings. Delete one first."),
     "lobby.no_such_saved": _("Those saved settings no longer exist."),
+    "lobby.premium_invite_required": _("This is a premium game: only players the host invited can join."),
+    "lobby.premium_no_invites_left": _("The host has no invites left this month."),
+    "lobby.premium_guests_full": _("You already have the most fixed guests. Remove one first."),
+    "lobby.premium_guest_self": _("You cannot be your own guest."),
     "lobby.premium_required": _("Custom games, games for more than 4 players and these game types need premium."),
 }
 

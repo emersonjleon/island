@@ -142,3 +142,9 @@ DEVELOPER_USERNAMES: list[str] = [
 PREMIUM_FOR_ALL = env_bool("PREMIUM_FOR_ALL", True)
 PREMIUM_FREE_PRESETS: tuple[str, ...] = ("classic", "blitz")
 PREMIUM_FREE_MAX_PLAYERS = 4
+# A free player joins a premium game only invited by its host: each premium host has
+# up to PREMIUM_FIXED_GUESTS people who may join all their games, plus
+# PREMIUM_MONTHLY_INVITES single invites per calendar month (spent when the guest takes
+# the seat; given back if that game is cancelled before it starts).
+PREMIUM_FIXED_GUESTS = 3
+PREMIUM_MONTHLY_INVITES = 15
