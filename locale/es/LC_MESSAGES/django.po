@@ -2634,3 +2634,19 @@ msgid ""
 msgstr ""
 "Las partidas personalizadas, las de más de 4 jugadores y estos tipos de "
 "partida necesitan premium."
+
+#: lobby/messages.py
+msgid "This is a premium game: only players the host invited can join."
+msgstr "Es una partida premium: solo pueden entrar los jugadores que invitó el anfitrión."
+
+#: lobby/messages.py
+msgid "The host has no invites left this month."
+msgstr "Al anfitrión no le quedan invitaciones este mes."
+
+#: lobby/messages.py
+msgid "You already have the most fixed guests. Remove one first."
+msgstr "Ya tienes el máximo de invitados fijos. Quita uno primero."
+
+#: lobby/messages.py
+msgid "You cannot be your own guest."
+msgstr "No puedes ser tu propio invitado."

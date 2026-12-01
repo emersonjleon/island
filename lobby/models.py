@@ -175,3 +175,39 @@ class SavedSettings(models.Model):
     @property
     def preset_label(self):
         return preset_label(self.preset)
+
+
+class PremiumGuest(models.Model):
+    """Premium mode: someone a premium host lets into all their premium games (``PREMIUM_FIXED_GUESTS``)."""
+
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="premium_guests")
+    guest = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="premium_hosts")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [models.UniqueConstraint(fields=["host", "guest"], name="lobby_premium_guest_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.host_id}->{self.guest_id}"
+
+
+class GuestInvite(models.Model):
+    """Premium mode: a single invite into one premium game (``PREMIUM_MONTHLY_INVITES`` a month).
+
+    ``used_at`` is set when the guest takes the seat; that spends the invite in that month,
+    unless the game is cancelled (aborted) before it starts.
+    """
+
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guest_invites_sent")
+    guest = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guest_invites")
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="guest_invites")
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [models.UniqueConstraint(fields=["game", "guest"], name="lobby_guest_invite_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.game_id}:{self.guest_id}"

@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from lobby import premium, services
-from lobby.models import Game
+from lobby.models import Game, GuestInvite, PremiumGuest
 from lobby.services import LobbyError
 
 
@@ -75,3 +75,80 @@ class PremiumOnTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Game.objects.exists())
         self.assertContains(response, "need premium")
+
+
+@override_settings(PREMIUM_FOR_ALL=False, PREMIUM_FIXED_GUESTS=2, PREMIUM_MONTHLY_INVITES=2)
+class GuestTests(TestCase):
+    def setUp(self):
+        self.host = user("host", 30)
+        self.free = user("free")
+        self.game = services.create_game(self.host, "expanded", {"players": {"max": 6}})
+
+    def refused(self, fn, *args) -> str:
+        with self.assertRaises(LobbyError) as caught:
+            fn(*args)
+        return caught.exception.code
+
+    def test_free_player_needs_an_invite_for_premium_games(self):
+        self.assertEqual(self.refused(services.join_game, self.game, self.free), "lobby.premium_invite_required")
+        free_game = services.create_game(self.host, "classic", {"players": {"max": 4}})
+        services.join_game(free_game, self.free)             # free games need no invite
+        services.join_game(self.game, user("paid", 1))      # premium players need none either
+
+    def test_fixed_guest_joins_every_game_without_spending(self):
+        services.add_fixed_guest(self.host, self.free)
+        services.join_game(self.game, self.free)
+        self.assertEqual(premium.invites_left(self.host), 2)
+
+    def test_fixed_guest_limits(self):
+        services.add_fixed_guest(self.host, user("g1"))
+        services.add_fixed_guest(self.host, user("g2"))
+        self.assertEqual(self.refused(services.add_fixed_guest, self.host, self.free), "lobby.premium_guests_full")
+        self.assertEqual(self.refused(services.add_fixed_guest, self.host, self.host), "lobby.premium_guest_self")
+        self.assertEqual(self.refused(services.add_fixed_guest, self.free, self.host), "lobby.premium_required")
+        services.remove_fixed_guest(self.host, PremiumGuest.objects.first().guest)
+        services.add_fixed_guest(self.host, self.free)
+
+    def test_single_invite_is_spent_on_sitting_down_once(self):
+        services.invite_guest(self.game, self.host, self.free)
+        self.assertEqual(premium.invites_left(self.host), 2)        # not spent by sending it
+        services.join_game(self.game, self.free)
+        self.assertEqual(premium.invites_left(self.host), 1)
+        services.leave_game(self.game, self.free)
+        services.join_game(self.game, self.free)                    # coming back costs nothing more
+        self.assertEqual(premium.invites_left(self.host), 1)
+
+    def test_invites_run_out_and_come_back_when_the_game_is_cancelled(self):
+        for name in ("a", "b"):
+            guest = user(name)
+            services.invite_guest(self.game, self.host, guest)
+            services.join_game(self.game, guest)
+        self.assertEqual(premium.invites_left(self.host), 0)
+        self.assertEqual(self.refused(services.invite_guest, self.game, self.host, self.free),
+                         "lobby.premium_no_invites_left")
+        services.cancel_game(self.game, self.host)
+        self.assertEqual(premium.invites_left(self.host), 2)
+
+    def test_an_invite_sent_earlier_needs_one_left_to_be_used(self):
+        other = services.create_game(self.host, "expanded", {"players": {"max": 6}})
+        services.invite_guest(other, self.host, self.free)
+        for name in ("a", "b"):
+            guest = user(name)
+            services.invite_guest(self.game, self.host, guest)
+            services.join_game(self.game, guest)
+        self.assertEqual(self.refused(services.join_game, other, self.free), "lobby.premium_no_invites_left")
+
+    def test_months_start_over(self):
+        services.invite_guest(self.game, self.host, self.free)
+        services.join_game(self.game, self.free)
+        GuestInvite.objects.update(used_at=timezone.now() - datetime.timedelta(days=40))
+        self.assertEqual(premium.invites_left(self.host), 2)
+
+    def test_only_the_host_invites(self):
+        self.assertEqual(self.refused(services.invite_guest, self.game, self.free, user("x")), "lobby.not_host")
+
+
+class GuestsWhilePremiumForAllTests(TestCase):
+    def test_anyone_joins_anything(self):
+        game = services.create_game(user("host"), "huge", {"players": {"max": 8}})
+        services.join_game(game, user("free"))

@@ -455,6 +455,18 @@ regla en `services.create_game` (crear, Jugar ya, desde código, Jugar de nuevo)
 `services.change_settings` con el error `lobby.premium_required`. El campo se edita
 en el admin. Falta: las invitaciones (fijas y sueltas) y la etiqueta "Premium" en
 la pantalla de crear partida, que solo hacen falta al activar el modo.
+
+*Hecho (1 dic 2026), sin activar:* modelos `lobby.PremiumGuest` y
+`lobby.GuestInvite` (también en el admin), ajustes `PREMIUM_FIXED_GUESTS = 3` y
+`PREMIUM_MONTHLY_INVITES = 15`, servicios `add_fixed_guest`, `remove_fixed_guest` e
+`invite_guest`, y la regla en `join_game` (`premium.check_join`): un jugador gratis
+entra a una partida premium si es invitado fijo del anfitrión, o con una
+invitación suelta para esa partida, que se gasta al ocupar el asiento (volver tras
+salir no gasta otra) y se devuelve si la partida se cancela. Errores
+`lobby.premium_invite_required`, `lobby.premium_no_invites_left`,
+`lobby.premium_guests_full` y `lobby.premium_guest_self`. Falta la pantalla:
+mandar la invitación desde la sala con la lista de amigos, la lista de invitados
+fijos en el perfil y el contador, que se muestran al activar el modo.
 - Los bots no cuentan: una mesa de 4 con bots sigue siendo gratis.
 
 Esto es un paquete de trabajo propio, independiente de las edades (WP31 abajo).

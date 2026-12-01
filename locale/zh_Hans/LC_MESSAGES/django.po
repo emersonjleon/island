@@ -2444,3 +2444,19 @@ msgid ""
 "Custom games, games for more than 4 players and these game types need "
 "premium."
 msgstr "自定义游戏、超过 4 名玩家的游戏以及这些游戏类型需要高级会员。"
+
+#: lobby/messages.py
+msgid "This is a premium game: only players the host invited can join."
+msgstr "这是高级游戏：只有房主邀请的玩家才能加入。"
+
+#: lobby/messages.py
+msgid "The host has no invites left this month."
+msgstr "房主本月已没有剩余邀请。"
+
+#: lobby/messages.py
+msgid "You already have the most fixed guests. Remove one first."
+msgstr "你的固定嘉宾已达上限。请先移除一位。"
+
+#: lobby/messages.py
+msgid "You cannot be your own guest."
+msgstr "你不能成为自己的嘉宾。"
