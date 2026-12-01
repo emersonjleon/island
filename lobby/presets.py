@@ -146,7 +146,7 @@ KNOBS = [
     Knob("stay_pct", ("robber", "stay_pct"), "robber", _("Chance the raider stays put on a 7 (%)"), 0, 100),
     Knob("spare_setup", ("robber", "spare_setup"), "robber",
          _("Spare players still placing their first settlements"), boolean=True),
-    Knob("target", ("victory", "target"), "victory", _("Points to win"), 5, 20),
+    Knob("target", ("victory", "target"), "victory", _("Points to win"), 5, 40),
 ]
 KNOBS_BY_NAME = {k.name: k for k in KNOBS}
 

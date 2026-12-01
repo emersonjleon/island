@@ -2250,6 +2250,9 @@ msgstr "牌堆中的海洋发展卡（II级）"
 msgid "Golden developments (tier III) in the deck"
 msgstr "牌堆中的黄金发展卡（III级）"
 
+msgid "Victory point cards in the tier I deck with ages"
+msgstr "有时代时I级牌堆中的胜利点卡"
+
 msgid "Hexes a veteran soldier moves the raider"
 msgstr "老兵移动掠夺者的格数"
 

@@ -124,7 +124,7 @@ def _dev_cards(state: GameState) -> list[str]:
         if str(tier) in view.get("decks", {}) and {k: n for k, n in whole.items() if n} != {k: n for k, n in want_t.items() if n}:
             out.append(f"dev_cards.tier{tier}: {whole} != {want_t}")
     decks = 1 + int(view.get("refills", 0))
-    want = {k.value: n * decks for k, n in state.settings.dev_cards.deck.items()}
+    want = {k.value: n * decks for k, n in devcards.tier_deck(state, 1).items()}
     if {k: n for k, n in count.items() if n} != {k: n for k, n in want.items() if n}:
         out.append(f"dev_cards.total: {count} != {want}")
     return out

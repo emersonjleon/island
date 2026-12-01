@@ -2430,6 +2430,9 @@ msgstr "Desarrollos del Mar (nivel II) en el mazo"
 msgid "Golden developments (tier III) in the deck"
 msgstr "Desarrollos Dorados (nivel III) en el mazo"
 
+msgid "Victory point cards in the tier I deck with ages"
+msgstr "Cartas de punto de victoria en el mazo de nivel I con edades"
+
 msgid "Hexes a veteran soldier moves the raider"
 msgstr "Hexágonos que un soldado veterano mueve el saqueador"
 
