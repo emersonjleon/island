@@ -251,13 +251,13 @@ Todo es configurable en Personalizada:
 | Monopolio real (dos monopolios a la vez) | Quitado; en su lugar, el Tributo (3 cartas de cada jugador que va adelante) | Al final de la partida dejaba sin nada a todos a la vez; el Tributo solo toca a quien va adelante |
 | Puntos: 3 de 20 (II) y 5 de 15 (III) | 2 de 18 y 3 de 13 | El final se volvía una compra de cartas para buscar puntos |
 
-### Puntos de victoria por nivel (Emerson, 30 nov 2026)
+### Puntos de victoria por nivel (Emerson, 30 nov y 1 dic 2026)
 
-Con edades y desarrollos mejorados, la mayoría de los puntos de victoria pasan de
-las cartas de nivel I a las de nivel II y III: el mazo I tiene 2 cartas de punto
+Con edades y desarrollos mejorados, parte de los puntos de victoria pasan de las
+cartas de nivel I a las de nivel II y III: el mazo I tiene 3 cartas de punto
 (`dev_cards.tier1_vp_cards`, en vez de las 5 de `dev_cards.deck`), el II tiene 4 y
 el III tiene 5. Sin edades, o con `ages.dev_tiers` apagado, el mazo I sigue con 5.
-Así los puntos de las cartas premian subir de edad. Un punto sale cada 33 cartas
+Así los puntos de las cartas premian subir de edad. Un punto sale cada 23 cartas
 gastadas en el nivel I, cada 20 en el II y cada 15 en el III (regla 5).
 
 Partidas de bots difíciles, 4 jugadores, 150 por fila. "Lado de las edades" es el
@@ -268,20 +268,22 @@ ciudades, 6 megaciudades y 25 caminos (la meta máxima sube de 20 a 40).
 | Meta | Mazos I / II / III | Tiradas | Lado de las edades |
 | --- | --- | --- | --- |
 | 14 (Edades) | 5 / 2 / 3 (antes) | 112 | 51 % |
-| 14 (Edades) | **2 / 4 / 5** | 119 | 57 % |
+| 14 (Edades) | **3 / 4 / 5** | 114 | 47 % |
+| 14 (Edades) | 2 / 4 / 5 | 119 | 57 % |
 | 14 (Edades) | 1 / 4 / 6 | 125 | 64 % |
 | 20 (Grande con edades) | 5 / 2 / 3 (antes) | 131 | 65 % |
-| 20 (Grande con edades) | **2 / 4 / 5** | 134 | 70 % |
+| 20 (Grande con edades) | **3 / 4 / 5** | 136 | 65 % |
+| 20 (Grande con edades) | 2 / 4 / 5 | 134 | 70 % |
 | 30 (isla de 48) | 5 / 2 / 3 (antes) | 135 | 63 % |
-| 30 (isla de 48) | **2 / 4 / 5** | 140 | 89 % |
+| 30 (isla de 48) | **3 / 4 / 5** | 138 | 81 % |
+| 30 (isla de 48) | 2 / 4 / 5 | 140 | 89 % |
 
-En la meta de 14 el reparto elegido deja al lado de las edades en el 57 %, dentro
-del 50–65 % buscado, y alarga la partida un 6 %. A 20 y 30 puntos las edades ya
-pesaban mucho antes del cambio, y con él quien las ignora casi no gana (11 % a 30
-puntos). Para metas tan largas conviene un mazo I con más puntos (por ejemplo 4).
+Con 150 partidas, cada porcentaje tiene un margen de unos 8 puntos. El reparto
+elegido (3 / 4 / 5, decisión de Emerson del 1 dic) alarga la partida un 2–4 % y
+deja el lado de las edades como estaba a 14 y 20 puntos; a 30 puntos sube al 81 %.
 Los bots casi no compran cartas de nivel II y III porque guardan el pescado para la
-edad siguiente, así que los puntos del nivel I bajan mucho más de lo que suben los
-de los niveles altos (a 30 puntos, de 12 cartas de punto por partida a 7).
+edad siguiente, así que los puntos del nivel I bajan más de lo que suben los de los
+niveles altos.
 
 ### Cómo se comprueba
 

@@ -1206,7 +1206,7 @@
           "type": "integer"
         },
         "tier1_vp_cards": {
-          "default": 2,
+          "default": 3,
           "description": "Victory point cards in the first-tier deck (in place of the count in ``deck``) while\nadvanced developments are on: with ages, most victory points move to tiers II and III.",
           "label": "settings.dev_cards.tier1_vp_cards",
           "maximum": 100,
