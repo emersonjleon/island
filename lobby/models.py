@@ -33,6 +33,7 @@ BOT_LEVELS = [
     ("easy", _("Easy")),
     ("medium", _("Medium")),
     ("hard", _("Hard")),
+    ("extra_hard", _("Extra hard")),
 ]
 # Names given to bots in seat-adding order (the same in every language).
 BOT_NAMES = ["Ada", "Bruno", "Clara", "Diego", "Elena", "Felix", "Gala", "Hugo", "Iris", "Jonas", "Kira", "Lucas"]

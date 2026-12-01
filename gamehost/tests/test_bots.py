@@ -55,6 +55,25 @@ class BotCoreTests(TestCase):
         self.assertGreater(core.cmd_seq, 0)
         self.assertEqual({rec.seat for _n, rec in core.pending}, {bot_seat})
 
+    def _first_command_gaps(self, level, count=15):
+        game, _host = game_with_bots([level])
+        core = store.create_core(game)
+        now = 0
+        while core.cmd_seq < count and now < MAX_MS:
+            core.advance(now)
+            core.bots_act(now)
+            now += STEP_MS
+        times = [rec.at for _n, rec in core.pending]
+        return [b - a for a, b in zip(times, times[1:])]
+
+    def test_paced_bots_leave_human_gaps_between_actions(self):
+        from engine.ai.levels import LEVELS
+        gaps = self._first_command_gaps("medium")
+        self.assertGreaterEqual(min(gaps), LEVELS["medium"].action_ms, gaps)
+
+    def test_extra_hard_still_acts_in_bursts(self):
+        self.assertIn(0, self._first_command_gaps("extra_hard", count=80))
+
     def test_next_wakeup_includes_bot_decisions(self):
         game, _host = game_with_bots(["easy"])
         core = store.create_core(game)
