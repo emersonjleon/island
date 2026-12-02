@@ -19,9 +19,8 @@ class Paced:
         self.driver, self.bot, self.seat = driver, bot, bot.seat
 
     def decide(self, state):  # type: ignore[no-untyped-def]
-        if self.driver.next_ms[self.seat] > state.now_ms:
+        if not self.driver.look(self.bot, state.now_ms):
             return []
-        self.driver.next_ms[self.seat] = state.now_ms + self.bot.level.think_ms
         wishes = self.bot.decide(state)
         if wishes and self.driver.actions_per_look(self.bot) == 1:
             self.driver.acted(self.bot, state.now_ms)   # the runner cannot tell us whether it was accepted
@@ -58,13 +57,31 @@ class LevelTableTest(unittest.TestCase):
         self.assertEqual(mistakes, sorted(mistakes, reverse=True))
 
     def test_driver_staggers_and_reschedules(self) -> None:
-        bots = [make_level_bot("easy", s, s) for s in range(4)]
+        bots = [make_level_bot("hard", s, s) for s in range(4)]
+        step = LEVELS["hard"].think_ms // 4
         d = BotDriver(bots, start_ms=1000)
-        self.assertEqual(sorted(d.next_ms.values()), [1000, 2000, 3000, 4000])
+        self.assertEqual(sorted(d.next_ms.values()), [1000 + i * step for i in range(4)])
         self.assertEqual(d.next_wakeup(), 1000)
-        self.assertEqual([b.seat for b in d.due(2000)], [0, 1])
-        self.assertEqual(d.next_ms[0], 2000 + LEVELS["easy"].think_ms)
-        self.assertEqual(d.due(2000), [])
+        self.assertEqual([b.seat for b in d.due(1000 + step)], [0, 1])
+        self.assertEqual(d.next_ms[0], 1000 + step + LEVELS["hard"].think_ms)
+        self.assertEqual(d.due(1000 + step), [])
+
+    def test_easier_bots_sometimes_look_away(self) -> None:
+        for name in LEVEL_NAMES:
+            bot = make_level_bot(name, 0, 3)
+            d = BotDriver([bot])
+            looks = 0
+            for k in range(200):
+                d.next_ms[0] = k
+                looks += d.look(bot, k)
+            idle = LEVELS[name].idle_pct
+            if idle == 0:
+                self.assertEqual(looks, 200, name)
+            else:
+                self.assertLess(looks, 200, name)
+                self.assertGreater(looks, 0, name)
+        idles = [LEVELS[n].idle_pct for n in LEVEL_NAMES]
+        self.assertEqual(idles, sorted(idles, reverse=True), "easier bots are more distracted")
         self.assertFalse(BotDriver([]))
 
     def test_paced_bots_wait_between_actions(self) -> None:

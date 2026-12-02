@@ -14,10 +14,11 @@ On easy, medium and hard it then makes **one** action at a time, like a person, 
 waits ``action_ms`` plus a random part of ``action_jitter_ms`` before its next one.
 Only **extra_hard** (``batch``) still does everything it wants in the same instant.
 
-* **easy** looks every few seconds and takes its time per action, often picks a
-  random spot instead of the best one and rarely trades with the bank.
-* **medium** is the greedy bot: best-yield spots, cities before settlements,
-  trades for what it is missing.
+* **easy** looks every 6 s, lets many looks pass (distracted), waits 4–8 s between
+  actions, often picks a random spot instead of the best one and rarely trades.
+* **medium** is the greedy bot at a relaxed pace (2.5–5 s between actions, some
+  distracted looks): mostly best-yield spots, cities before settlements, and it
+  trades for what it is missing more often than not.
 * **hard** values resources it does not produce yet and harbors it can use, and
   spends cards before a seven can rob them; it acts briskly but at a human pace.
 * **extra_hard** is the same player as hard without the human pace: it looks every
@@ -62,15 +63,16 @@ class BotLevel:
     action_ms: int = 0        # after an action: the least game time before the next one
     action_jitter_ms: int = 0  # ...plus a random part of this, so the pace is not mechanical
     batch: bool = False       # send every wanted action at once instead of one per look
+    idle_pct: int = 0         # chance that a look passes without a decision (a distracted moment)
 
 
 LEVELS: dict[str, BotLevel] = {
-    "easy": BotLevel("easy", think_ms=4000, mistake_pct=50, trade_pct=25,
+    "easy": BotLevel("easy", think_ms=6000, mistake_pct=60, trade_pct=20,
                      variety_bonus=0, harbor_bonus=0, spend_before_seven=False, max_age=2, age_trades=False,
-                     max_dev_tier=1, action_ms=3000, action_jitter_ms=3000),
-    "medium": BotLevel("medium", think_ms=2500, mistake_pct=10, trade_pct=100,
+                     max_dev_tier=1, action_ms=4000, action_jitter_ms=4000, idle_pct=40),
+    "medium": BotLevel("medium", think_ms=3500, mistake_pct=25, trade_pct=60,
                        variety_bonus=0, harbor_bonus=0, spend_before_seven=False,
-                       action_ms=2000, action_jitter_ms=2000),
+                       action_ms=2500, action_jitter_ms=2500, idle_pct=20),
     "hard": BotLevel("hard", think_ms=1500, mistake_pct=0, trade_pct=100,
                      variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
                      action_ms=1200, action_jitter_ms=1200),
