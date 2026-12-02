@@ -15,6 +15,12 @@
 Finishing sets ``phase = "finished"``, ``winner``, ``finished_at = now`` and cancels
 the dice timer (``roll_timer_id`` and ``next_roll_at`` become None).
 
+* Time limit (``victory.time_limit_ms``, off when None): a ``time_limit`` timer
+  scheduled at game start fires at that game time and ends the game
+  (``reason="time"``). The leader wins: most points among the players still in;
+  on a tie, the one who reached that score first (score history), then the lowest
+  seat.
+
 Winner rule: the first player to reach the target. When several players are at or
 above the target in the same check (only possible via :func:`check_victory`), the
 one with the most points wins, ties broken by the lowest seat. Players who resigned
@@ -26,8 +32,9 @@ from __future__ import annotations
 from typing import Any
 
 from engine.events import Event, GameOver, Points
-from engine.game import SIG_BUILT, after_step, connect
+from engine.game import SIG_BUILT, TIMER_TIME_LIMIT, after_step, connect, on_new_game, timer_handler
 from engine.rules import stats
+from engine.scheduler import Timer
 from engine.settings.enums import BuildKind
 from engine.state import GameState
 
@@ -42,6 +49,9 @@ __all__ = [
     "leader_at_target",
     "on_built",
     "points_changed",
+    "schedule_time_limit",
+    "time_leader",
+    "time_up",
 ]
 
 BUILT_ORDER = 100
@@ -115,6 +125,39 @@ def on_built(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, targe
     return [points_changed(state, seat, now_ms)]
 
 
+@on_new_game()
+def schedule_time_limit(state: GameState, now_ms: int) -> list[Event]:
+    limit = state.settings.victory.time_limit_ms
+    if limit is not None:
+        state.timers.schedule(now_ms + limit, TIMER_TIME_LIMIT, {})
+    return []
+
+
+def time_leader(state: GameState) -> int | None:
+    """Who wins when time runs out: most points; ties go to who reached that score first, then the lowest seat."""
+    best = leader(state)
+    if best is None:
+        return None
+    top = state.players[best].points
+    tied = [p.seat for p in state.players if not p.resigned and p.points == top]
+    return min(tied, key=lambda seat: (_reached_at(state, seat, top), seat))
+
+
+def _reached_at(state: GameState, seat: int, points: int) -> int:
+    """Game time ``seat`` last reached ``points`` (from the score history; 0 if never recorded)."""
+    at = 0
+    for t, p in stats.timeline(state, seat):
+        if p == points:
+            at = t
+    return at
+
+
+@timer_handler(TIMER_TIME_LIMIT)
+def time_up(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
+    finish(state, time_leader(state), now_ms, reason="time")
+    return []
+
+
 @after_step(order=AFTER_STEP_ORDER)
 def check_victory(state: GameState, now_ms: int) -> list[Event]:
     if state.phase != "finished":
@@ -127,5 +170,5 @@ def check_victory(state: GameState, now_ms: int) -> list[Event]:
         return []
     ext["announced"] = True
     at = state.finished_at if state.finished_at is not None else now_ms
-    reason = "resign" if ext.get("reason") == "resign" else "target"
+    reason = ext.get("reason") if ext.get("reason") in ("resign", "time") else "target"
     return [GameOver(at=at, winner=state.winner, points={p.seat: p.points for p in state.players}, reason=reason)]

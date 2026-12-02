@@ -104,7 +104,8 @@
     "back": "Volver a la sala",
     "byResign": "Los demás jugadores se rindieron",
     "showBoard": "Ver el tablero",
-    "results": "Resultados"
+    "results": "Resultados",
+    "byTime": "Se acabó el tiempo: ganó quien iba adelante"
   },
   "keys": {
     "open": "Teclas",
@@ -344,5 +345,8 @@
     "cities_other": "{{count}} ciudades",
     "points_one": "{{count}} punto",
     "points_other": "{{count}} puntos"
+  },
+  "clock": {
+    "timeLeft": "Tiempo que le queda a la partida"
   }
 }

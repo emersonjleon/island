@@ -70,7 +70,7 @@ export interface GameStateView {
   /** Stage 2: score history and dice production per seat (as a string), where visible. */
   stats?: StatsView;
   /** Why the game ended (set once finished). */
-  end_reason?: "target" | "resign" | null;
+  end_reason?: "target" | "resign" | "time" | null;
   buildable?: BuildableSets;
   /** Stage 3: the map rule, and for players under fog the hexes seen and in sight now. */
   visibility?: { map: string; hidden_numbers: boolean; seen?: number[]; in_sight?: number[] };

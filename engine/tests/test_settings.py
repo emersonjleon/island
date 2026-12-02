@@ -211,7 +211,7 @@ class StageTest(unittest.TestCase):
         self.assertEqual(s.victory.largest_army.min, 4)
 
     def test_later_stage_field_rejected(self) -> None:
-        for raw, field in (({"victory": {"time_limit_ms": 600000}}, "victory.time_limit_ms"),
+        for raw, field in (({"clock": {"allow_vote_pause": True}}, "clock.allow_vote_pause"),
                            ({"settlers": {"build_reach_edges": 1}}, "settlers.build_reach_edges"),
                            ({"visibility": {"hidden_numbers": False, "dev_cards": "counts"},
                              "trading": {"private_offers": True}}, "trading.private_offers")):

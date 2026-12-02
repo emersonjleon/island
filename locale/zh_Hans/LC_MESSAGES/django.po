@@ -2467,3 +2467,13 @@ msgstr "你的固定嘉宾已达上限。请先移除一位。"
 #: lobby/messages.py
 msgid "You cannot be your own guest."
 msgstr "你不能成为自己的嘉宾。"
+
+#: lobby/setting_labels.py
+msgid "Game time limit (seconds)"
+msgstr "游戏时间限制（秒）"
+
+#: lobby/setting_labels.py
+msgid ""
+"Blank: no limit. When time runs out, whoever has the most points wins; on a "
+"tie, whoever got there first."
+msgstr "留空：不限时。时间到时，分数最高者获胜；平分时，先达到该分数者获胜。"

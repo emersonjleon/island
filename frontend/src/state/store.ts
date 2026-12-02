@@ -327,7 +327,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.phase = "finished";
       state.winner = ev.winner as number | null;
       state.finished_at = (ev.at as number | undefined) ?? state.now;
-      state.end_reason = ev.reason === "resign" ? "resign" : "target";
+      state.end_reason = ev.reason === "resign" || ev.reason === "time" ? ev.reason : "target";
       for (const [seat, pts] of Object.entries(ev.points as Record<string, number>)) {
         setPlayer(state, Number(seat), { points: pts });
         pushPoints(state, Number(seat), state.finished_at, pts);

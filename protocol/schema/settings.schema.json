@@ -2540,6 +2540,7 @@
     "settlers.per_city",
     "settlers.per_settlement",
     "settlers.start_count",
+    "victory.time_limit_ms",
     "visibility.hidden_numbers",
     "visibility.map=explored",
     "visibility.map=growing",
