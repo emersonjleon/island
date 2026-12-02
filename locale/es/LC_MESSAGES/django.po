@@ -223,6 +223,10 @@ msgstr "Media"
 msgid "Hard"
 msgstr "Difícil"
 
+#: lobby/models.py:36
+msgid "Extra hard"
+msgstr "Extra difícil"
+
 #: lobby/models.py:45
 msgid "Waiting for players"
 msgstr "Esperando jugadores"

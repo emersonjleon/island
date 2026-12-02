@@ -223,6 +223,10 @@ msgstr "中等"
 msgid "Hard"
 msgstr "困难"
 
+#: lobby/models.py:36
+msgid "Extra hard"
+msgstr "极难"
+
 #: lobby/models.py:45
 msgid "Waiting for players"
 msgstr "等待玩家"

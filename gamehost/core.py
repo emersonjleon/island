@@ -106,10 +106,20 @@ class GameCore:
             return out
         now = max(now, self.state.now_ms)
         for bot in self.bots.due(now):
+            # A paced bot tries its wishes in order and stops after the first one accepted
+            # (a refused click costs no time); a batch bot sends them all.
+            limit = self.bots.actions_per_look(bot)
+            done = 0
             for payload in bot.decide(self.state):
                 if self.finished:
                     return out
+                before = self.cmd_seq
                 out += self.intent(now, {"seat": bot.seat, "payload": payload})
+                if self.cmd_seq > before:
+                    done += 1
+                    if limit is not None and done >= limit:
+                        self.bots.acted(bot, now)
+                        break
         return out
 
     def _housekeeping_due(self) -> int | None:

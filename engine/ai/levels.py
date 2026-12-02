@@ -1,4 +1,4 @@
-"""Computer players at three difficulty levels.
+"""Computer players at four difficulty levels.
 
 They build on the simulation bots in :mod:`engine.sim.bots` and play through the
 same raw intents a browser sends, so the game host applies, logs and replays
@@ -9,17 +9,25 @@ A level is a :class:`BotLevel` profile. These are tuning values of the computer
 player (how fast and how well it plays), not rules of the game, so they live
 here and not in ``GameSettings``.
 
-* **easy** acts every few seconds, often picks a random spot instead of the
-  best one and rarely trades with the bank.
-* **medium** is the greedy bot: best-yield spots, cities before settlements,
-  trades for what it is missing.
-* **hard** acts quickly, values resources it does not produce yet and harbors
-  it can use, and spends cards before a seven can rob them.
+Pacing (see :mod:`engine.ai.driver`): a bot looks at the board every ``think_ms``.
+On easy, medium and hard it then makes **one** action at a time, like a person, and
+waits ``action_ms`` plus a random part of ``action_jitter_ms`` before its next one.
+Only **extra_hard** (``batch``) still does everything it wants in the same instant.
+
+* **easy** looks every 6 s, lets many looks pass (distracted), waits 4–8 s between
+  actions, often picks a random spot instead of the best one and rarely trades.
+* **medium** is the greedy bot at a relaxed pace (2.5–5 s between actions, some
+  distracted looks): mostly best-yield spots, cities before settlements, and it
+  trades for what it is missing more often than not.
+* **hard** values resources it does not produce yet and harbors it can use, and
+  spends cards before a seven can rob them; it acts briskly but at a human pace.
+* **extra_hard** is the same player as hard without the human pace: it looks every
+  0.8 s and sends all its actions at once (this was "hard" before the pacing).
 
 With ages on (docs/AGES_DESIGN.md, "Bots"): **easy** advances to the Age of the Sea
 when it can pay, never trades for it and stops there; **medium** treats each age as
-one more build and trades for what it lacks; **hard** does the same, faster. Easy
-buys only first-tier developments; medium and hard buy the advanced ones of their age
+one more build and trades for what it lacks; **hard** and **extra_hard** do the same, faster. Easy
+buys only first-tier developments; the others buy the advanced ones of their age
 when they can spare the fish.
 ``fishing_bonus`` (valuing fishing grounds at setup) is off: in bot batches it made
 the hard bot lose more often to the medium one.
@@ -41,7 +49,7 @@ PERCENT = 100
 @dataclass(frozen=True)
 class BotLevel:
     name: str
-    think_ms: int          # game time between two decisions
+    think_ms: int          # game time between two looks at the board when there was nothing to do
     mistake_pct: int       # chance that a spot is picked at random instead of scored
     trade_pct: int         # chance that a wanted bank trade is actually made
     variety_bonus: int     # extra score per resource a spot adds to the bot's production
@@ -52,16 +60,25 @@ class BotLevel:
     fishing_bonus: int = 0    # with ages on: extra spot score per fishing ground next to it
     max_dev_tier: int = 3     # advanced developments: the highest tier the bot buys
     megacity_trades: bool = False  # trade with the bank toward a megacity when one card or two are missing
+    action_ms: int = 0        # after an action: the least game time before the next one
+    action_jitter_ms: int = 0  # ...plus a random part of this, so the pace is not mechanical
+    batch: bool = False       # send every wanted action at once instead of one per look
+    idle_pct: int = 0         # chance that a look passes without a decision (a distracted moment)
 
 
 LEVELS: dict[str, BotLevel] = {
-    "easy": BotLevel("easy", think_ms=4000, mistake_pct=50, trade_pct=25,
+    "easy": BotLevel("easy", think_ms=6000, mistake_pct=60, trade_pct=20,
                      variety_bonus=0, harbor_bonus=0, spend_before_seven=False, max_age=2, age_trades=False,
-                     max_dev_tier=1),
-    "medium": BotLevel("medium", think_ms=2000, mistake_pct=10, trade_pct=100,
-                       variety_bonus=0, harbor_bonus=0, spend_before_seven=False),
-    "hard": BotLevel("hard", think_ms=800, mistake_pct=0, trade_pct=100,
-                     variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True),
+                     max_dev_tier=1, action_ms=4000, action_jitter_ms=4000, idle_pct=40),
+    "medium": BotLevel("medium", think_ms=3500, mistake_pct=25, trade_pct=60,
+                       variety_bonus=0, harbor_bonus=0, spend_before_seven=False,
+                       action_ms=2500, action_jitter_ms=2500, idle_pct=20),
+    "hard": BotLevel("hard", think_ms=1500, mistake_pct=0, trade_pct=100,
+                     variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
+                     action_ms=1200, action_jitter_ms=1200),
+    "extra_hard": BotLevel("extra_hard", think_ms=800, mistake_pct=0, trade_pct=100,
+                           variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
+                           batch=True),
 }
 LEVEL_NAMES: tuple[str, ...] = tuple(LEVELS)
 DEFAULT_LEVEL = "medium"

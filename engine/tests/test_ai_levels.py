@@ -19,10 +19,13 @@ class Paced:
         self.driver, self.bot, self.seat = driver, bot, bot.seat
 
     def decide(self, state):  # type: ignore[no-untyped-def]
-        if self.driver.next_ms[self.seat] > state.now_ms:
+        if not self.driver.look(self.bot, state.now_ms):
             return []
-        self.driver.next_ms[self.seat] = state.now_ms + self.bot.level.think_ms
-        return self.bot.decide(state)
+        wishes = self.bot.decide(state)
+        if wishes and self.driver.actions_per_look(self.bot) == 1:
+            self.driver.acted(self.bot, state.now_ms)   # the runner cannot tell us whether it was accepted
+            return wishes[:1]
+        return wishes
 
 
 def play(levels: list[str], seed: int, check: bool = False, settings=None):  # type: ignore[no-untyped-def]
@@ -46,7 +49,7 @@ def wins(levels: list[str], seeds: range) -> Counter:
 
 class LevelTableTest(unittest.TestCase):
     def test_levels(self) -> None:
-        self.assertEqual(LEVEL_NAMES, ("easy", "medium", "hard"))
+        self.assertEqual(LEVEL_NAMES, ("easy", "medium", "hard", "extra_hard"))
         self.assertIn(DEFAULT_LEVEL, LEVELS)
         think = [LEVELS[n].think_ms for n in LEVEL_NAMES]
         self.assertEqual(think, sorted(think, reverse=True), "harder bots think faster")
@@ -54,14 +57,54 @@ class LevelTableTest(unittest.TestCase):
         self.assertEqual(mistakes, sorted(mistakes, reverse=True))
 
     def test_driver_staggers_and_reschedules(self) -> None:
-        bots = [make_level_bot("easy", s, s) for s in range(4)]
+        bots = [make_level_bot("hard", s, s) for s in range(4)]
+        step = LEVELS["hard"].think_ms // 4
         d = BotDriver(bots, start_ms=1000)
-        self.assertEqual(sorted(d.next_ms.values()), [1000, 2000, 3000, 4000])
+        self.assertEqual(sorted(d.next_ms.values()), [1000 + i * step for i in range(4)])
         self.assertEqual(d.next_wakeup(), 1000)
-        self.assertEqual([b.seat for b in d.due(2000)], [0, 1])
-        self.assertEqual(d.next_ms[0], 2000 + LEVELS["easy"].think_ms)
-        self.assertEqual(d.due(2000), [])
+        self.assertEqual([b.seat for b in d.due(1000 + step)], [0, 1])
+        self.assertEqual(d.next_ms[0], 1000 + step + LEVELS["hard"].think_ms)
+        self.assertEqual(d.due(1000 + step), [])
+
+    def test_easier_bots_sometimes_look_away(self) -> None:
+        for name in LEVEL_NAMES:
+            bot = make_level_bot(name, 0, 3)
+            d = BotDriver([bot])
+            looks = 0
+            for k in range(200):
+                d.next_ms[0] = k
+                looks += d.look(bot, k)
+            idle = LEVELS[name].idle_pct
+            if idle == 0:
+                self.assertEqual(looks, 200, name)
+            else:
+                self.assertLess(looks, 200, name)
+                self.assertGreater(looks, 0, name)
+        idles = [LEVELS[n].idle_pct for n in LEVEL_NAMES]
+        self.assertEqual(idles, sorted(idles, reverse=True), "easier bots are more distracted")
         self.assertFalse(BotDriver([]))
+
+    def test_paced_bots_wait_between_actions(self) -> None:
+        for name in ("easy", "medium", "hard"):
+            lv = LEVELS[name]
+            self.assertFalse(lv.batch)
+            self.assertGreaterEqual(lv.action_ms, 1000, name)
+            bot = make_level_bot(name, 0, 7)
+            d = BotDriver([bot])
+            self.assertEqual(d.actions_per_look(bot), 1)
+            for _ in range(50):
+                d.acted(bot, 10_000)
+                self.assertGreaterEqual(d.next_ms[0], 10_000 + lv.action_ms)
+                self.assertLessEqual(d.next_ms[0], 10_000 + lv.action_ms + lv.action_jitter_ms)
+
+    def test_extra_hard_is_the_old_hard(self) -> None:
+        hard, extra = LEVELS["hard"], LEVELS["extra_hard"]
+        self.assertTrue(extra.batch)
+        self.assertEqual(extra.think_ms, 800)
+        self.assertIsNone(BotDriver.actions_per_look(make_level_bot("extra_hard", 0, 1)))
+        same = ("mistake_pct", "trade_pct", "variety_bonus", "harbor_bonus", "spend_before_seven",
+                "max_age", "age_trades", "max_dev_tier", "megacity_trades")
+        self.assertEqual([getattr(hard, f) for f in same], [getattr(extra, f) for f in same])
         self.assertIsNone(BotDriver([]).next_wakeup())
 
 
