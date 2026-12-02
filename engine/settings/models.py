@@ -575,7 +575,7 @@ class DevCardSettings(_Group):
         {DevCardKind.ELITE_KNIGHT: 4, DevCardKind.ARCHITECT: 2, DevCardKind.GREAT_MARKET: 2,
          DevCardKind.TRIBUTE: 2, DevCardKind.VICTORY_POINT: 5},
         label="settings.dev_cards.deck_tier3")
-    tier1_vp_cards: int = setting(2, label="settings.dev_cards.tier1_vp_cards", ge=0, le=100)
+    tier1_vp_cards: int = setting(3, label="settings.dev_cards.tier1_vp_cards", ge=0, le=100)
     """Victory point cards in the first-tier deck (in place of the count in ``deck``) while
     advanced developments are on: with ages, most victory points move to tiers II and III."""
     veteran_max_distance: int = setting(4, label="settings.dev_cards.veteran_max_distance", ge=1, le=20)
