@@ -2196,11 +2196,11 @@ msgstr "<strong>逐步扩展的视野</strong>：开拓者在停下的地方揭�
 msgid "<strong>Explored</strong>: your settler also reveals land as it walks."
 msgstr "<strong>已探索区域</strong>：开拓者行走时也会揭示土地。"
 
-msgid "<strong>Live fog</strong>: like Explored, with a thicker mist out of sight."
-msgstr "<strong>实时迷雾</strong>：同“已探索区域”，但视野外的迷雾更浓。"
+msgid "<strong>Live fog</strong>: like Explored, but out of sight you see nothing at all, not even what you saw there before."
+msgstr "<strong>实时迷雾</strong>：同“已探索区域”，但视野外什么都看不到，连之前在那里看到的也看不到。"
 
-msgid "Only your field of vision shows what happens now. Land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them."
-msgstr "只有你的视野显示当前发生的事情。之前见过但现在看不到的土地留在迷雾下，其他玩家的建筑和道路保持你上次看到的样子。"
+msgid "Only your field of vision shows what happens now. With Growing sight and Explored, land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them."
+msgstr "只有你的视野显示当前发生的事情。在逐步视野和已探索区域模式下，之前见过但现在看不到的土地留在迷雾下，其他玩家的建筑和道路保持你上次看到的样子。"
 
 msgid "Numbers show by default. With hidden numbers, you only see the numbers you discover yourself: next to your buildings or where your settlers stand. The ones other players find stay hidden for you."
 msgstr "默认显示数字。开启隐藏数字后，你只能看到自己发现的数字：在你的建筑旁或你的开拓者所在处。其他玩家发现的数字对你仍然隐藏。"

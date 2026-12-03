@@ -194,7 +194,7 @@ describe("Growing sight", () => {
     s.robber = a.hexes[0]!;
     store.apply({ t: "events", seq: 2, now: 5, events: [{ k: "sight", at: 5, seat: s.viewer!, in_sight: [] }] });
     expect(store.state!.settlers.map((x) => x.id)).toEqual([2]);
-    expect(store.state!.buildings).toHaveLength(1);          // remembered
+    expect(store.state!.buildings).toHaveLength(map === "live_fog" ? 0 : 1);   // remembered, except under Live fog
     expect(store.state!.robber).toBeNull();
     expect(store.state!.visibility!.in_sight).toEqual([]);
   });

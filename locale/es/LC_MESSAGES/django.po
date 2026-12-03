@@ -1960,8 +1960,8 @@ msgid_plural "%(n)s registered users"
 msgstr[0] "%(n)s usuario registrado"
 msgstr[1] "%(n)s usuarios registrados"
 
-msgid "Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. Live fog: like Explored, with a thicker mist. With all of them, what happens out of sight stays under the mist."
-msgstr "Vista creciente: cada jugador ve solo la tierra alrededor de sus propias piezas, y los colonos donde se detienen. Explorado: los colonos también ven mientras caminan. Niebla en vivo: como Explorado, con una niebla más espesa. En todas, lo que pasa fuera de la vista queda bajo la niebla."
+msgid "Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. With both, what happens out of sight stays under the mist. Live fog: like Explored, but nothing at all shows out of sight."
+msgstr "Vista creciente: cada jugador ve solo la tierra alrededor de sus propias piezas, y los colonos donde se detienen. Explorado: los colonos también ven mientras caminan. En ambas, lo que pasa fuera de la vista queda bajo la niebla. Niebla en vivo: como Explorado, pero fuera de la vista no se ve nada."
 
 msgid "Numbers hidden until you discover them"
 msgstr "Números ocultos hasta que tú los descubras"
@@ -2371,11 +2371,11 @@ msgstr "<strong>Visión creciente</strong>: tu colono revela la tierra donde se 
 msgid "<strong>Explored</strong>: your settler also reveals land as it walks."
 msgstr "<strong>Explorado</strong>: tu colono también revela la tierra mientras camina."
 
-msgid "<strong>Live fog</strong>: like Explored, with a thicker mist out of sight."
-msgstr "<strong>Niebla en vivo</strong>: como Explorado, con una niebla más espesa fuera de tu vista."
+msgid "<strong>Live fog</strong>: like Explored, but out of sight you see nothing at all, not even what you saw there before."
+msgstr "<strong>Niebla en vivo</strong>: como Explorado, pero fuera de tu vista no ves nada, ni siquiera lo que viste allí antes."
 
-msgid "Only your field of vision shows what happens now. Land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them."
-msgstr "Solo tu campo de visión muestra lo que pasa ahora. La tierra que viste antes pero no ves ahora queda bajo la niebla, con los edificios y caminos de los demás como los viste la última vez."
+msgid "Only your field of vision shows what happens now. With Growing sight and Explored, land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them."
+msgstr "Solo tu campo de visión muestra lo que pasa ahora. Con Vista creciente y Explorado, la tierra que viste antes pero no ves ahora queda bajo la niebla, con los edificios y caminos de los demás como los viste la última vez."
 
 msgid "Numbers show by default. With hidden numbers, you only see the numbers you discover yourself: next to your buildings or where your settlers stand. The ones other players find stay hidden for you."
 msgstr "Los números se ven por defecto. Con números ocultos, solo ves los números que tú descubres: junto a tus edificios o donde están tus colonos. Los que encuentran los demás siguen ocultos para ti."

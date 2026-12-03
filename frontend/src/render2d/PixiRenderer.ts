@@ -49,8 +49,12 @@ const MIST_PUFF = 3.4;
  * the field of vision is a soft, uneven bank of mist instead of a line. */
 const VEIL_PUFF = 2.3;
 const VEIL_ALPHA = 0.72;
-/** Live fog: thicker still. */
-const VEIL_ALPHA_LIVE = 0.86;
+/** Live fog: nothing shows out of sight, so the mist there is opaque. */
+const VEIL_ALPHA_LIVE = 1;
+/** Live fog: size (hex radii) of the extra puff over hexes deep in the mist. */
+const VEIL_DEEP_PUFF = 3.4;
+/** Live fog: size of the puffs pushed outwards from hexes at the edge of the field of vision. */
+const VEIL_EDGE_PUFF = 1.9;
 const VEIL_WISPS = 3;
 const VEIL_WISP_PUFF = 1.5;
 const VEIL_WISP_ALPHA = 0.5;
@@ -270,15 +274,33 @@ export class PixiRenderer implements Renderer {
     // What is on screen now fades out from where it is.
     this.veilFades = this.veilLayer.children.map((c) => ({ c: c as Container, from: c.alpha, to: 0, t0: now }));
     const bank = new Container();
-    const thick = vis?.map === "live_fog" ? VEIL_ALPHA_LIVE : VEIL_ALPHA;
+    const live = vis?.map === "live_fog";
+    const thick = live ? VEIL_ALPHA_LIVE : VEIL_ALPHA;
+    // Live fog: hexes deep in the mist (every neighbour out of sight too) get a big extra
+    // puff, so nothing shows through there; hexes at the edge keep the small soft puffs.
+    const outKeys = new Set(out.map((h) => `${h.q},${h.r}`));
+    const knownKeys = new Set(out.length ? known(board!.hexes).map((h) => `${h.q},${h.r}`) : []);
+    const deep = (q: number, r: number) =>
+      HEX_DIRS.every(([dq, dr]) => outKeys.has(`${q + dq},${r + dr}`) || !knownKeys.has(`${q + dq},${r + dr}`));
     for (const h of out) {
       const c = hexCenter(h.q, h.r);
+      if (live && deep(h.q, h.r)) bank.addChild(this.veilPuff(c.x, c.y, VEIL_DEEP_PUFF, 1));
+      else if (live) {
+        // At the edge of the field of vision: thick puffs pushed away from it, towards
+        // each side that is not in sight, so the hex and its coast are covered too.
+        for (const [dq, dr] of HEX_DIRS) {
+          const k = `${h.q + dq},${h.r + dr}`;
+          if (knownKeys.has(k) && !outKeys.has(k)) continue;
+          const n = hexCenter(h.q + dq, h.r + dr);
+          bank.addChild(this.veilPuff(c.x + (n.x - c.x) * 0.45, c.y + (n.y - c.y) * 0.45, VEIL_EDGE_PUFF, 1));
+        }
+      }
       bank.addChild(this.veilPuff(c.x, c.y, VEIL_PUFF, thick));
       for (let i = 0; i < VEIL_WISPS; i++) {
         // Smaller puffs towards the corners, jittered, so the bank of mist is uneven.
         const a = (Math.PI / 3) * (i * 2 + hexNoise(h.q, h.r, 11 + i));
         const d = 0.45 + 0.25 * hexNoise(h.q, h.r, 21 + i);
-        bank.addChild(this.veilPuff(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, VEIL_WISP_PUFF, VEIL_WISP_ALPHA));
+        bank.addChild(this.veilPuff(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, VEIL_WISP_PUFF, live ? 1 : VEIL_WISP_ALPHA));
       }
     }
     bank.alpha = first ? 1 : 0;

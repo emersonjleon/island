@@ -98,13 +98,15 @@ def _update_seat(state: GameState, seat: int, now_ms: int) -> list[Event]:
     before = set(sights.get(str(seat), ()))
     back = frozenset((now - before) & sight.seen_hexes(state, seat))
     events: list[Event] = []
-    if str(seat) not in _record(state).get("memory", {}):
-        # Games saved before every fog kept a memory: start from what the seat has seen.
+    remembers = sight.remembers(state)
+    if remembers and str(seat) not in _record(state).get("memory", {}):
+        # Games saved before Growing sight kept a memory: start from what the seat has seen.
         _remember(state, seat, set(sight.seen_hexes(state, seat)))
     rev = reveal(state, seat, now, now_ms, back)
     if rev is not None:
         events.append(rev)
-    _remember(state, seat, now)
+    if remembers:
+        _remember(state, seat, now)
     if now != before:
         sights[str(seat)] = sorted(now)
         events.append(Sight(at=now_ms, seat=seat, in_sight=sorted(now)))
