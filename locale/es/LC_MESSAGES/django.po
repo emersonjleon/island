@@ -2657,3 +2657,15 @@ msgstr "Ya tienes el máximo de invitados fijos. Quita uno primero."
 #: lobby/messages.py
 msgid "You cannot be your own guest."
 msgstr "No puedes ser tu propio invitado."
+
+#: lobby/setting_labels.py
+msgid "Game time limit (seconds)"
+msgstr "Límite de tiempo de la partida (segundos)"
+
+#: lobby/setting_labels.py
+msgid ""
+"Blank: no limit. When time runs out, whoever has the most points wins; on a "
+"tie, whoever got there first."
+msgstr ""
+"Vacío: sin límite. Al acabarse el tiempo gana quien tenga más puntos; si hay "
+"empate, quien llegó primero."

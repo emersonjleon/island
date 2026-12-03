@@ -355,12 +355,13 @@ class Resigned(Event):
 
 
 class GameOver(Event):
-    """``reason``: ``"target"`` (someone reached the victory target) or ``"resign"``
-    (too few players left after a resignation)."""
+    """``reason``: ``"target"`` (someone reached the victory target), ``"resign"``
+    (too few players left after a resignation) or ``"time"`` (the game time limit,
+    ``victory.time_limit_ms``, ran out: the leader wins)."""
     k: Literal["game_over"] = "game_over"
     winner: int | None
     points: dict[int, int]
-    reason: Literal["target", "resign"] = "target"
+    reason: Literal["target", "resign", "time"] = "target"
 
 
 class SettlersGathered(Event):

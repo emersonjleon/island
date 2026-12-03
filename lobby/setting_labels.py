@@ -189,6 +189,9 @@ LABELS = {
     "visibility.trade_offers": (_("Trade offers"), ""),
     # victory
     "victory.target": (_("Points to win"), ""),
+    "victory.time_limit_ms": (_("Game time limit (seconds)"),
+                              _("Blank: no limit. When time runs out, whoever has the most points wins; "
+                                "on a tie, whoever got there first.")),
     "victory.building_points.settlement": (_("Settlement"), ""),
     "victory.building_points.city": (_("City"), ""),
     "victory.building_points.megacity": (_("Megacity"), ""),

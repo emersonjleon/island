@@ -104,7 +104,8 @@
     "back": "返回大厅",
     "byResign": "其他玩家都认输了",
     "showBoard": "查看棋盘",
-    "results": "结果"
+    "results": "结果",
+    "byTime": "时间到：领先者获胜"
   },
   "keys": {
     "open": "按键",
@@ -344,5 +345,8 @@
     "cities_other": "{{count}} 座城市",
     "points_one": "{{count}} 分",
     "points_other": "{{count}} 分"
+  },
+  "clock": {
+    "timeLeft": "本局剩余时间"
   }
 }

@@ -24,3 +24,13 @@ describe("age locks", () => {
     expect(unlockAge({}, "megacity")).toBe(1);
   });
 });
+
+describe("time limit", () => {
+  it("counts down from the game start, only when the game has a limit", async () => {
+    const { timeLimitLeft } = await import("./Hud");
+    expect(timeLimitLeft({ victory: { time_limit_ms: 600_000 } }, 120_000)).toBe(480_000);
+    expect(timeLimitLeft({ victory: { time_limit_ms: 600_000 } }, 700_000)).toBe(0);
+    expect(timeLimitLeft({ victory: { time_limit_ms: null } }, 1)).toBeNull();
+    expect(timeLimitLeft({}, 1)).toBeNull();
+  });
+});

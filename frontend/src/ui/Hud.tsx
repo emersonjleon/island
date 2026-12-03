@@ -25,6 +25,7 @@ import { othersOffers, playerTradesOn } from "../state/tradeboard";
 import { advanceBlock, ageStep, agePlayer, agesOn, populationHolder, unlockAge } from "../state/ages";
 import { buySettlerBlock, gatherNumbers, settlerLimit, settlersStay } from "../state/settlers";
 import { TradeBoard } from "./TradeBoard";
+import { clockText } from "../state/stats";
 import { userGender } from "../i18n/gender";
 import {
   MANY_PLAYERS, RESOURCES, canAfford, checkTrade, costOf, countdownShare, errorText, formatRes, handTotal, logLine,
@@ -285,6 +286,7 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
     const n = now();
     const share = countdownShare(s.next_roll_at, n, rollInterval(store.settings));
     const secs = s.next_roll_at === null ? 0 : Math.max(0, Math.ceil((s.next_roll_at - n) / 1000));
+    const timeLeft = timeLimitLeft(store.settings, n);
     body = (
       <>
         <Ring share={share} label={String(secs)} title={t("hud:dice.next")} />
@@ -292,6 +294,11 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
           <span class="hud-dice" title={t("hud:dice.last")}>
             {s.last_roll.map((d, i) => <Die key={i} value={d} />)}
             <strong class="hud-sum">{s.last_roll.reduce((a, b) => a + b, 0)}</strong>
+          </span>
+        )}
+        {timeLeft !== null && (
+          <span class={`hud-time-left${timeLeft <= LAST_MINUTES_MS ? " soon" : ""}`} title={t("hud:clock.timeLeft")}>
+            ⏳ {clockText(timeLeft)}
           </span>
         )}
         {s.dice_history.length > 1 && (
@@ -407,6 +414,16 @@ function Log({ t, lines }: { t: TFunction; lines: LogLine[] }) {
       <ol>{lines.slice(-6).map((l, i) => <li key={lines.length - 6 + i}>{l.text}</li>)}</ol>
     </div>
   );
+}
+
+// ------------------------------------------------------------------ time limit
+const LAST_MINUTES_MS = 120_000;
+
+/** Game ms left before the time limit (``victory.time_limit_ms``, counted from the game's start), or null. */
+export function timeLimitLeft(settings: Record<string, unknown>, now: number): number | null {
+  const victory = settings["victory"] as Record<string, unknown> | undefined;
+  const limit = victory?.["time_limit_ms"];
+  return typeof limit === "number" ? Math.max(0, limit - now) : null;
 }
 
 // ------------------------------------------------------------------ hand + build
@@ -737,6 +754,7 @@ function GameOver({ store, t, lobbyUrl, now, onHide }: HudProps & { onHide(): vo
           {!winner ? t("hud:over.noWinner") : winner.seat === store.seat ? t("hud:over.youWin", { context: userGender() }) : t("hud:over.winner", { name: winner.name })}
         </p>
         {s.end_reason === "resign" && <p class="over-reason">{t("hud:over.byResign")}</p>}
+        {s.end_reason === "time" && <p class="over-reason">{t("hud:over.byTime")}</p>}
         <StatsPanel store={store} t={t} now={now} />
         <div class="over-buttons">
           <button type="button" onClick={onHide}>{t("hud:over.showBoard")}</button>

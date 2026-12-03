@@ -593,7 +593,7 @@
     },
     "GameOver": {
       "additionalProperties": false,
-      "description": "``reason``: ``\"target\"`` (someone reached the victory target) or ``\"resign\"``\n(too few players left after a resignation).",
+      "description": "``reason``: ``\"target\"`` (someone reached the victory target), ``\"resign\"``\n(too few players left after a resignation) or ``\"time\"`` (the game time limit,\n``victory.time_limit_ms``, ran out: the leader wins).",
       "properties": {
         "at": {
           "title": "At",
@@ -616,7 +616,8 @@
           "default": "target",
           "enum": [
             "target",
-            "resign"
+            "resign",
+            "time"
           ],
           "title": "Reason",
           "type": "string"

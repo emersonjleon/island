@@ -145,6 +145,10 @@ Split in two pull requests.
   time limit, scores hidden until the end, private trade offers, friendly robber,
   robber moved by the player on a 7, pause after a 7, extra dice / sides.
 - Each is unlocked when built; then `IMPLEMENTED_STAGE = 3`.
+- *Done:* friendly robber, fish ransom, robber on fishing grounds; game time limit
+  (`victory.time_limit_ms`, 2026-12-02: counted from the game's start; when it runs
+  out the leader wins, a tie going to whoever reached that score first; the clock
+  shows the time left and the results say the time ran out).
 
 ## Order and dependencies
 

@@ -104,7 +104,8 @@
     "back": "Back to the lobby",
     "byResign": "The other players resigned",
     "showBoard": "See the board",
-    "results": "Results"
+    "results": "Results",
+    "byTime": "The time ran out: the leader won"
   },
   "keys": {
     "open": "Keys",
@@ -344,5 +345,8 @@
     "cities_other": "{{count}} cities",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points"
+  },
+  "clock": {
+    "timeLeft": "Time left in the game"
   }
 }

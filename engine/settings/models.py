@@ -45,7 +45,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "settlers.largest_population",
     "economy.costs.settler", "settlers.builder_required=always",
     "robber.fish_ransom", "robber.friendly_min_points", "robber.stolen_to_bank",
-    "robber.may_enter_fishing",                                                  # WP25
+    "robber.may_enter_fishing", "victory.time_limit_ms",                         # WP25
     "ages",                                                                      # WP26
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
