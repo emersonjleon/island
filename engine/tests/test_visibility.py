@@ -8,7 +8,7 @@ from engine.settings.enums import BuildKind
 from engine.settings import load_preset
 from engine.sim.bots import make_bot
 from engine.sim.runner import Simulation
-from engine.rules.visibility import update_visibility
+from engine.rules.visibility import lift_fog, update_visibility
 from engine.events import Built
 from engine.state import Building
 from engine.tests.fixtures import make_seats, make_settings, standard_board
@@ -156,11 +156,14 @@ class HiddenNumbersTest(unittest.TestCase):
 
 
 class LiveFogTest(unittest.TestCase):
-    """Live fog: others' settlers and new buildings show only while in sight; buildings
-    and roads out of sight stay as last seen."""
+    """Any fog (Live fog here; the subclasses run the same checks for the others):
+    others' settlers and new buildings show only while in sight; buildings and roads
+    out of sight stay as last seen."""
+
+    MAP: dict[str, Any] = LIVE
 
     def setUp(self) -> None:
-        self.state, _ = new_state(LIVE)
+        self.state, _ = new_state(self.MAP)
         s = self.state
         self.sid = s.players[0].settler_ids[0]
         self.home = s.settlers[self.sid].vertex
@@ -217,8 +220,31 @@ class LiveFogTest(unittest.TestCase):
 
     def test_state_lists_hexes_in_sight(self) -> None:
         vis = views.project_state(self.state, 0)["visibility"]
-        self.assertEqual(vis["map"], "live_fog")
+        self.assertEqual(vis["map"], self.MAP["visibility"]["map"])
         self.assertEqual(set(vis["in_sight"]), set(sight.seat_sight(self.state, 0)))
+
+    def test_games_saved_without_a_memory_remember_what_was_seen(self) -> None:
+        s = self.state
+        s.buildings[self.spot] = Building(1, BuildKind.SETTLEMENT)
+        update_visibility(s, 1)
+        del s.ext["visibility"]["memory"]
+        self.move(self.far, 2)
+        self.assertIn({"vertex": self.spot, "seat": 1, "kind": "settlement"}, self.buildings0())
+
+    def test_the_fog_lifts_once(self) -> None:
+        s = self.state
+        s.phase = "finished"
+        self.assertTrue([e for e in lift_fog(s, 1) if e.k == "revealed"])
+        self.assertEqual(lift_fog(s, 2), [])
+
+
+class GrowingSightOnlyTest(LiveFogTest):
+    """Growing sight: what happens out of sight is fog too (Emerson, Dec 3, 2026)."""
+    MAP = GROWING
+
+
+class ExploredSightOnlyTest(LiveFogTest):
+    MAP = EXPLORED
 
 
 class SettlerWalkTest(unittest.TestCase):

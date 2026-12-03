@@ -10,8 +10,9 @@ Record, in ``state.ext["visibility"]`` (JSON-safe):
 * ``sight``: ``{"<seat>": [hex ids]}``, the seat's land in sight after the last step,
   to tell when land comes into or goes out of sight (any fog; clients shade seen land
   out of sight).
-* ``memory`` (Live fog): ``{"<seat>": {"b": {"<vertex>": [seat, kind]}, "r": {"<edge>": seat}}}``,
-  other players' buildings and roads as the seat last saw them.
+* ``memory`` (any fog): ``{"<seat>": {"b": {"<vertex>": [seat, kind]}, "r": {"<edge>": seat}}}``,
+  other players' buildings and roads as the seat last saw them. Out of sight a player
+  sees only these, not what happens there now.
 * ``numbers``: ``{"<seat>": [hex ids]}``, hexes whose number token the seat sees, when
   ``visibility.hidden_numbers`` is on: a token shows to a player once one of *their own*
   buildings stands next to its hex or one of their settlers stands on one of its
@@ -33,7 +34,7 @@ from engine.settings.enums import BuildKind, MapVisibility
 from engine.state import Construction, GameState, Settler
 
 __all__ = [
-    "EXT_KEY", "fog_on", "live_fog", "live_hexes", "memory", "numbers_hidden", "seen_hexes", "shown_numbers", "discovered_numbers", "hexes_around",
+    "EXT_KEY", "fog_on", "live_fog", "sight_only", "live_hexes", "memory", "numbers_hidden", "seen_hexes", "shown_numbers", "discovered_numbers", "hexes_around",
     "vertex_sight", "edge_sight", "piece_sight", "settlers_reveal", "seat_sight",
     "seen_vertices", "seen_edges", "vertex_seen", "edge_seen", "construction_place_seen",
     "hex_view", "vertex_view", "edge_view", "board_for", "board_parts",
@@ -49,6 +50,13 @@ def fog_on(state: GameState) -> bool:
 
 def live_fog(state: GameState) -> bool:
     return state.settings.visibility.map is MapVisibility.LIVE_FOG
+
+
+def sight_only(state: GameState) -> bool:
+    """Whether players see what happens only on land in sight now, and remember the
+    rest as they last saw it: every fog (Emerson, Dec 3, 2026: with fog you see only
+    your field of vision, everything else is fog, Growing sight included)."""
+    return fog_on(state) and state.phase != "finished"
 
 
 def numbers_hidden(state: GameState) -> bool:
@@ -149,16 +157,16 @@ def seat_sight(state: GameState, seat: int) -> set[int]:
 
 
 def live_hexes(state: GameState, seat: int) -> frozenset[int]:
-    """Hexes where ``seat`` sees what happens now: in sight under Live fog, else
-    everything it has seen."""
-    if live_fog(state) and state.phase != "finished":
-        return frozenset(seat_sight(state, seat))
+    """Hexes where ``seat`` sees what happens now: in sight under any fog (until the
+    game ends), else everything it has seen."""
+    if sight_only(state):
+        return frozenset(seat_sight(state, seat)) & seen_hexes(state, seat)
     return seen_hexes(state, seat)
 
 
 def memory(state: GameState, seat: int) -> tuple[dict[int, tuple[int, str]], dict[int, int]]:
     """Other players' buildings (vertex -> (seat, kind)) and roads (edge -> seat) as
-    ``seat`` last saw them (Live fog)."""
+    ``seat`` last saw them (any fog)."""
     m = _record(state).get("memory", {}).get(str(seat), {})
     return ({int(v): (int(s), str(k)) for v, (s, k) in m.get("b", {}).items()},
             {int(e): int(s) for e, s in m.get("r", {}).items()})

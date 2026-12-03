@@ -156,9 +156,9 @@ Visibility has two kinds of settings. Game rules are set by the host and are the
 | Mode | What players see | Default in |
 | --- | --- | --- |
 | Open map | Every hex, number, harbor, building and settler | Classic on standard boards |
-| Growing sight | Only the land around your own roads, settlements and cities. The visible area grows as you build, and land once seen stays visible | Large islands (optional) |
+| Growing sight | Only the land around your own roads, settlements and cities (and where your settlers stop). The map grows as you build and land once seen stays on it, but only your field of vision shows what happens now: elsewhere is mist, with other players' buildings and roads as you last saw them | Large islands (optional) |
 | Explored | Like Growing sight, but settlers also reveal land as they walk | Explorer |
-| Live fog | Like Explored, but other players' settlers and new buildings show only while in sight | Explorer (hard) |
+| Live fog | Like Explored, with a thicker mist out of sight | Explorer (hard) |
 
 Sight range is 1 hex around a road, a settlement or a settler, and 2 around a city. Each is adjustable. A "hidden numbers" option keeps a hex's number token secret until a building sits next to it.
 

@@ -41,7 +41,7 @@ def _record(state: GameState) -> dict[str, Any]:
 def reveal(state: GameState, seat: int, hexes: set[int], now_ms: int,
            back: frozenset[int] = frozenset()) -> Revealed | None:
     """Add ``hexes`` to what ``seat`` has seen; the event for the new ones, if any.
-    ``back``: hexes already seen that came back into sight (Live fog), whose pieces
+    ``back``: hexes already seen that came back into sight, whose pieces
     are sent again."""
     old = sight.seen_hexes(state, seat)
     new = hexes - old
@@ -96,14 +96,15 @@ def _update_seat(state: GameState, seat: int, now_ms: int) -> list[Event]:
     now = sight.seat_sight(state, seat)
     sights = _record(state).setdefault("sight", {})
     before = set(sights.get(str(seat), ()))
-    live = sight.live_fog(state)
-    back = frozenset((now - before) & sight.seen_hexes(state, seat)) if live else frozenset()
+    back = frozenset((now - before) & sight.seen_hexes(state, seat))
     events: list[Event] = []
+    if str(seat) not in _record(state).get("memory", {}):
+        # Games saved before every fog kept a memory: start from what the seat has seen.
+        _remember(state, seat, set(sight.seen_hexes(state, seat)))
     rev = reveal(state, seat, now, now_ms, back)
     if rev is not None:
         events.append(rev)
-    if live:
-        _remember(state, seat, now)
+    _remember(state, seat, now)
     if now != before:
         sights[str(seat)] = sorted(now)
         events.append(Sight(at=now_ms, seat=seat, in_sight=sorted(now)))
@@ -111,7 +112,7 @@ def _update_seat(state: GameState, seat: int, now_ms: int) -> list[Event]:
 
 
 def _remember(state: GameState, seat: int, hexes: set[int]) -> None:
-    """Live fog: note other players' buildings and roads on ``hexes`` as ``seat`` sees them now."""
+    """Note other players' buildings and roads on ``hexes`` as ``seat`` sees them now."""
     gb = state.board
     mem = _record(state).setdefault("memory", {}).setdefault(str(seat), {"b": {}, "r": {}})
     for v in sight.seen_vertices(gb, hexes):
@@ -131,8 +132,9 @@ def _remember(state: GameState, seat: int, hexes: set[int]) -> None:
 @after_step(order=LIFT_FOG_ORDER)
 def lift_fog(state: GameState, now_ms: int) -> list[Event]:
     """When the game is over, show every seat the whole island (and every number)."""
-    if state.phase != "finished" or not sight.fog_on(state):
+    if state.phase != "finished" or not sight.fog_on(state) or _record(state).get("lifted"):
         return []
+    _record(state)["lifted"] = True
     gb = state.board
     everything = set(range(len(gb.board.hexes)))
     events: list[Event] = []
@@ -142,8 +144,7 @@ def lift_fog(state: GameState, now_ms: int) -> list[Event]:
             if ev is not None:
                 events.append(ev)
     for p in state.players:
-        back = frozenset(everything) if sight.live_fog(state) else frozenset()
-        rev = reveal(state, p.seat, everything, now_ms, back)
+        rev = reveal(state, p.seat, everything, now_ms, frozenset(everything))
         if rev is not None:
             events.append(rev)
     return events
