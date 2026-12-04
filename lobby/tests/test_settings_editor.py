@@ -41,7 +41,7 @@ class EditorTests(TestCase):
 
     def test_placeholders_and_changes(self):
         inputs = preset_inputs("blitz")
-        self.assertEqual(inputs["s:clock.roll_interval_ms"], "10")
+        self.assertEqual(inputs["s:clock.roll_interval_ms"], "6")
         self.assertEqual(inputs["s:robber.enabled"], "1")
         self.assertEqual(inputs["s:economy.costs.city:ore"], "3")
         changes = dict(changed_settings(load_preset("classic"), load_preset("blitz")))

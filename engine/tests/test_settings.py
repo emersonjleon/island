@@ -302,22 +302,22 @@ class PresetTest(unittest.TestCase):
                 self.assertEqual((s.board.land_hexes, s.economy.bank.per_resource[Resource.ORE]), (90, 70))
 
     def test_classic_equals_defaults(self) -> None:
-        # Classic is the defaults with 15 s dice (Emerson, 2026-11-17) and no megacities
+        # Classic is the defaults with 10 s dice (Emerson, 2026-12-04) and no megacities
         # (Emerson, 2026-11-28: they come with other game types and Custom).
-        classic = {"clock": {"roll_interval_ms": 15000}, "pieces": {"megacities": 0}}
+        classic = {"clock": {"roll_interval_ms": 10000}, "pieces": {"megacities": 0}}
         self.assertEqual(preset_overrides("classic"), classic)
         self.assertEqual(load_preset("classic"), GameSettings.model_validate({"preset": "classic", **classic}))
         self.assertEqual(load_preset("classic").pieces.megacities, 0)
 
     def test_blitz(self) -> None:
         s = load_preset("blitz")
-        self.assertEqual((s.clock.roll_interval_ms, s.victory.target, s.preset), (10000, 7, "blitz"))
+        self.assertEqual((s.clock.roll_interval_ms, s.victory.target, s.preset), (6000, 7, "blitz"))
         self.assertEqual(s.board.land_hexes, 19)
 
     def test_override_merge(self) -> None:
         s = load_preset("blitz", {"clock": {"pause_after_seven_ms": 0}, "victory": {"target": 12},
                                   "economy": {"costs": {"road": {"lumber": 2}}}})
-        self.assertEqual(s.clock.roll_interval_ms, 10000)  # sibling kept
+        self.assertEqual(s.clock.roll_interval_ms, 6000)  # sibling kept
         self.assertEqual(s.victory.target, 12)
         self.assertEqual(s.economy.costs.road, {Resource.LUMBER: 2})  # mapping values replace
         self.assertEqual(s.economy.costs.city, {Resource.GRAIN: 2, Resource.ORE: 3})

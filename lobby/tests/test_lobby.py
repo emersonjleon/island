@@ -208,7 +208,7 @@ class ViewTests(TestCase):
         game = Game.objects.get()
         self.assertEqual((game.preset, game.overrides), ("blitz", {"players": {"max": 4}, "victory": {"target": 9}}))
         settings = services.build_settings(game.preset, game.overrides)
-        self.assertEqual((settings.clock.roll_interval_ms, settings.victory.target), (10000, 9))
+        self.assertEqual((settings.clock.roll_interval_ms, settings.victory.target), (6000, 9))
         self.assertEqual(str(game.preset_label), "Blitz (custom)")
         page = self.client.get(reverse("lobby:list"), {"preset": "custom", "base": "blitz"})
         self.assertContains(page, 'data-base-label')
@@ -224,9 +224,9 @@ class ViewTests(TestCase):
     def test_create_page_shows_every_game_type_with_stats(self):
         self.client.force_login(self.host)
         page = self.client.get(reverse("lobby:list"))
-        for name in ("blitz", "classic", "expanded", "huge", "custom"):
+        for name in ("blitz", "classic", "expanded", "huge", "ages", "custom"):
             self.assertContains(page, f'value="{name}"')
-        self.assertNotContains(page, 'value="ages"')            # ages live inside Custom
+        self.assertNotContains(page, 'value="ages_big"')        # other ages types live inside Custom
         self.assertContains(page, 'data-base-choice="ages"')
         self.assertContains(page, 'id="presets-data"')
         self.assertContains(page, 'name="card_limit"')

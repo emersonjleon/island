@@ -85,10 +85,10 @@ class SavedSettingsTests(TestCase):
         self.client.force_login(self.bo)
         page = self.client.get(reverse("lobby:list"))
         cards = [c["name"] for c in page.context["preset_cards"]]
-        for name in ("settlers", "explorer", "ages", "ages_big", "friendly"):
+        for name in ("settlers", "explorer", "ages_big", "friendly"):
             self.assertNotIn(name, cards)
         choices = [p["name"] for p in page.context["base_choices"]]
-        self.assertEqual(choices[:2], ["ages", "ages_big"])
+        self.assertEqual(choices[:2], ["ages_big", "ages_blitz"])
         self.assertTrue({"ages_blitz", "ages_settlers", "ages_explorer", "settlers", "explorer", "friendly",
                          "classic"} <= set(choices))
         self.assertContains(page, 'data-base-choice="explorer"')
