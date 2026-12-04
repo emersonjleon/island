@@ -29,7 +29,6 @@ PRESET_INFO = {
 
 # Other game types: not shown as cards, only as starting points at the top of Custom.
 EXPERIMENTAL_INFO = {
-    "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points.")),
     "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 20 points.")),
     "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points.")),
     "ages_epic": (_("Epic ages"), _("A long game on a very big island with ages and many pieces, for up to 6 players. 30 points.")),
