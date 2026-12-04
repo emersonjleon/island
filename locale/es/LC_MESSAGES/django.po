@@ -1904,12 +1904,9 @@ msgstr "%(n)s pendientes"
 msgid "Never played a game"
 msgstr "Nunca han jugado"
 
-msgid "Longest game"
-msgstr "Partida más larga"
-
 #, python-format
-msgid "%(n)s min"
-msgstr "%(n)s min"
+msgid "Longest game (up to %(n)s min)"
+msgstr "Partida más larga (hasta %(n)s min)"
 
 #, python-format
 msgid "Bots: %(label)s"
@@ -2669,3 +2666,26 @@ msgid ""
 msgstr ""
 "Vacío: sin límite. Al acabarse el tiempo gana quien tenga más puntos; si hay "
 "empate, quien llegó primero."
+
+msgid "last seen"
+msgstr "última conexión"
+
+msgid "Online now"
+msgstr "En línea ahora"
+
+#, python-format
+msgid "active in the last minute"
+msgid_plural "active in the last %(n)s minutes"
+msgstr[0] "activos en el último minuto"
+msgstr[1] "activos en los últimos %(n)s minutos"
+
+msgid "Duration"
+msgstr "Duración"
+
+#, python-format
+msgid "%(m)d min"
+msgstr "%(m)d min"
+
+#, python-format
+msgid "%(h)d h %(m)02d min"
+msgstr "%(h)d h %(m)02d min"
