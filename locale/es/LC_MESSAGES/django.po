@@ -2167,8 +2167,8 @@ msgstr "Edad desde la que los colonos recogen"
 msgid "Age from which settlers keep the raider away"
 msgstr "Edad desde la que los colonos alejan al saqueador"
 
-msgid "The big island for 5 or 6 players, with ages. 17 points."
-msgstr "La isla grande para 5 o 6 jugadores, con edades. 17 puntos."
+msgid "The big island for 5 or 6 players, with ages. 18 points."
+msgstr "La isla grande para 5 o 6 jugadores, con edades. 18 puntos."
 
 msgid "Settlers with ages"
 msgstr "Colonos con edades"
@@ -2198,8 +2198,8 @@ msgstr "Colonos y edades en una isla oculta: explora para encontrar tierra y zon
 msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "Puntos por Camino más largo / Gran ejército / Mayor población"
 
-msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 14 points."
-msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del Mar y la Edad Dorada y gana puntos, una mano segura más grande, construcciones más rápidas y la megaciudad. 14 puntos."
+msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points."
+msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del Mar y la Edad Dorada y gana puntos, una mano segura más grande, construcciones más rápidas y la megaciudad. 16 puntos."
 
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "Edades (Edad del Mar, Edad Dorada)"

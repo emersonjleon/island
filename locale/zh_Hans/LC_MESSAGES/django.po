@@ -2006,8 +2006,8 @@ msgstr "从哪个时代起拓荒者开始采集"
 msgid "Age from which settlers keep the raider away"
 msgstr "从哪个时代起拓荒者能挡住掠夺者"
 
-msgid "The big island for 5 or 6 players, with ages. 17 points."
-msgstr "适合 5 或 6 名玩家的大岛，带时代。17 分。"
+msgid "The big island for 5 or 6 players, with ages. 18 points."
+msgstr "适合 5 或 6 名玩家的大岛，带时代。18 分。"
 
 msgid "Settlers with ages"
 msgstr "拓荒者与时代"
@@ -2035,8 +2035,8 @@ msgstr "隐藏岛屿上的拓荒者与时代：探索以找到土地和渔场。
 msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "皇家大道 / 最强民兵 / 最多人口的分数"
 
-msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 14 points."
-msgstr "带时代的经典岛屿：用鱼进入海洋时代和黄金时代，获得分数、更高的安全手牌上限、更快的建造和超级城市。14 分。"
+msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points."
+msgstr "带时代的经典岛屿：用鱼进入海洋时代和黄金时代，获得分数、更高的安全手牌上限、更快的建造和超级城市。16 分。"
 
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "时代（海洋时代、黄金时代）"

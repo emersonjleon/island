@@ -6,5 +6,5 @@
   "pieces": {"roads": 20, "settlements": 6, "cities": 5},
   "ages": {"enabled": true},
   "robber": {"fish_ransom": 2},
-  "victory": {"target": 17}
+  "victory": {"target": 18}
 }

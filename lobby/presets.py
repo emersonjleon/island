@@ -28,8 +28,8 @@ PRESET_INFO = {
 
 # New game types: not shown as cards, only as starting points at the top of Custom.
 EXPERIMENTAL_INFO = {
-    "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 14 points.")),
-    "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 17 points.")),
+    "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points.")),
+    "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 18 points.")),
     "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points.")),
     "ages_settlers": (_("Settlers with ages"), _("Settlers stay on the island; they gather from the Age of the Sea and keep the raider away from the Golden Age. 14 points.")),
     "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points.")),
