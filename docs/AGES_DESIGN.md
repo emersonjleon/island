@@ -384,6 +384,7 @@ puerto 2:1 de pescado no hizo falta para estos números.
   (`ages.settler_gather_age`) y alejan al ladrón desde la Edad III
   (`ages.settler_guard_age`).
 - Metas: Edades 14 puntos, Grande con edades 17.
+- Metas (Emerson, 3 dic 2026): Edades 16 puntos, Grande con edades 18, para que haya tiempo de navegar en la Edad del Mar.
 
 ### Cambios de Emerson (24 y 25 nov 2026)
 
