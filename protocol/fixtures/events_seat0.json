@@ -43,6 +43,7 @@
       "k": "buildable",
       "megacities": [],
       "roads": [],
+      "routes": [],
       "seat": 0,
       "settlements": [
         7,
@@ -205,6 +206,13 @@
         "wool": 2
       },
       "k": "hand",
+      "seat": 0
+    },
+    {
+      "at": 51000,
+      "island": 1,
+      "k": "island_dominion",
+      "previous": null,
       "seat": 0
     },
     {

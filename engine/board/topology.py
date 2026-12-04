@@ -40,7 +40,7 @@ class Board:
         "edge_vertices", "edge_hexes",
         "land_vertices", "land_edges", "coastal_edges", "coastal_vertices",
         "_land_vertex_mask", "_land_edge_mask", "_coastal_edge_mask",
-        "_coast_edge_cycles", "_coast_vertex_cycles", "_coast_outer",
+        "_coast_edge_cycles", "_coast_vertex_cycles", "_coast_outer", "_islands",
     )
 
     hexes: tuple[Hex, ...]
@@ -80,6 +80,7 @@ class Board:
         self._build_adjacency()
         self._build_land(land_set)
         self._build_coastline()
+        self._islands: tuple[tuple[int, ...], ...] | None = None   # land_islands, computed on first use
 
     # ----------------------------------------------------------- constructors
     @classmethod
@@ -284,7 +285,13 @@ def sea_around(land: Iterable[Hex], margin: int) -> set[Hex]:
 
 def land_islands(board: Board) -> tuple[tuple[int, ...], ...]:
     """Land hex ids grouped into islands (hexes joined by a shared side), each sorted;
-    the biggest island first, ties by smallest hex id."""
+    the biggest island first, ties by smallest hex id. Computed once per board."""
+    if board._islands is None:
+        board._islands = _group_islands(board)
+    return board._islands
+
+
+def _group_islands(board: Board) -> tuple[tuple[int, ...], ...]:
     seen: set[int] = set()
     groups: list[tuple[int, ...]] = []
     for start in board.land_hex_ids:

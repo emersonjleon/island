@@ -11,19 +11,26 @@ Build modes (per player and kind, see :func:`build_mode`):
   setup slot for this kind (``setup_remaining[kind]`` minus in-progress setup
   builds). Settlement: land, empty, distance rule. Road: land, empty, touches the
   player's newest finished setup settlement (``setup.road_touches_new_settlement``;
-  otherwise any own building).
+  otherwise any own building). With several islands, setup settlements go on the
+  starting island, where the settlers land.
 * ``"network"`` -- after the player's own setup (or during it when
   ``setup.network_build_during_setup``). Settlement: land, empty, distance rule,
   touches an own finished road. Road: land, empty, touches an own building, or an
   own road at an end vertex that holds no opponent building. City: replaces an own
   finished settlement. Megacity: replaces an own finished city.
 
+Sea routes (``navigation.enabled``; with ages also ``ages.unlock.route``) are built in
+network mode only, on an edge that touches the sea (a coast edge or open sea), connected
+like a road. Roads and routes make one network: either continues the other at a vertex
+without an opponent building, a settlement may stand at the end of either, and an edge
+holds a road or a route, never both.
+
 In-progress constructions of *other* players never block a target (first to
 finish wins); the same player cannot build the same kind on the same target twice.
 
 Reject codes (``RuleError.code``; params always include ``kind`` and ``target``):
 ``build.not_land``, ``build.occupied``, ``build.distance_rule``,
-``build.not_connected``, ``build.road_needs_settlement``,
+``build.not_connected``, ``build.road_needs_settlement``, ``build.not_sea``, ``build.no_navigation``, ``build.not_start_island``,
 ``build.not_own_settlement``, ``build.not_own_city``, ``build.setup_unfinished``, ``build.setup_limit``,
 ``build.already_building``, ``build.no_piece``, ``build.cannot_afford``
 (``missing``: resource -> count).
@@ -32,18 +39,19 @@ from __future__ import annotations
 
 from typing import Literal
 
+from engine.board.topology import land_islands
 from engine.errors import RuleError
 from engine.events import Buildable, Event
 from engine.game import after_step
 from engine.rules import age_state, dev_effects
-from engine.settings.enums import BuildKind, Resource
+from engine.settings.enums import BuildKind, IslandLayout, Resource
 from engine.state import GameState, PlayerState
 from engine.views import register_buildable_provider
 
 __all__ = [
     "Mode", "SETUP", "NETWORK", "BUILDABLE_ORDER",
     "cost_of", "free_roads", "build_cost", "missing_resources", "can_afford", "pending_setup", "build_mode", "mode_error",
-    "road_connected", "settlement_error", "road_error", "city_error", "megacity_error", "placement_error",
+    "road_connected", "settlement_error", "road_error", "route_error", "sea_edges", "city_error", "megacity_error", "placement_error",
     "build_error", "check_build", "legal_targets", "buildable", "buildable_view", "update_buildable",
 ]
 
@@ -53,7 +61,7 @@ NETWORK: Mode = "network"
 BUILDABLE_ORDER = 200
 
 _KEYS = {BuildKind.ROAD: "roads", BuildKind.SETTLEMENT: "settlements", BuildKind.CITY: "cities",
-         BuildKind.MEGACITY: "megacities"}
+         BuildKind.MEGACITY: "megacities", BuildKind.ROUTE: "routes"}
 
 
 def _err(code: str, kind: BuildKind, target: int | None, **extra: object) -> RuleError:
@@ -104,6 +112,8 @@ def mode_error(state: GameState, seat: int, kind: BuildKind) -> tuple[Mode | Non
     """``(mode, None)`` if ``seat`` may build ``kind`` now, else ``(None, error)``.
     A construction locked behind a later age (``ages.unlock``) gives ``age.locked``."""
     p = state.player(seat)
+    if kind is BuildKind.ROUTE and not state.settings.navigation.enabled:
+        return None, _err("build.no_navigation", kind, None)
     locked = age_state.locked_error(state, seat, kind)
     if locked is not None:
         return None, locked
@@ -141,14 +151,43 @@ def _land_edge(state: GameState, e: int) -> bool:
     return 0 <= e < len(b.edges) and b.land_edge(e)
 
 
+def sea_edges(state: GameState) -> list[int]:
+    """Edges touching at least one sea hex (coast and open sea), ascending."""
+    b = state.board.board
+    return [e for e in range(len(b.edges)) if _sea_edge(state, e)]
+
+
+def _sea_edge(state: GameState, e: int) -> bool:
+    b = state.board.board
+    return 0 <= e < len(b.edges) and any(not b.is_land(h) for h in b.edge_hexes[e])
+
+
+def _on_start_island(state: GameState, v: int) -> bool:
+    """Whether ``v`` touches the starting island (always true with a single island)."""
+    if state.settings.board.islands.layout != IslandLayout.MOTHER:
+        return True
+    b = state.board.board
+    home = land_islands(b)[0]
+    return any(h in home for h in b.vertex_hexes[v])
+
+
 def _own_building_at(state: GameState, seat: int, v: int) -> bool:
     b = state.buildings.get(v)
     return b is not None and b.seat == seat
 
 
+def _own_line(state: GameState, seat: int, e: int) -> bool:
+    """An own finished road or sea route on ``e``."""
+    return state.roads.get(e) == seat or state.routes.get(e) == seat
+
+
+def _taken(state: GameState, e: int) -> bool:
+    return e in state.roads or e in state.routes
+
+
 def road_connected(state: GameState, seat: int, edge: int) -> bool:
-    """Edge touches an own building, or an own road at an end vertex not holding
-    an opponent's building (a road cannot continue *through* an opponent)."""
+    """Edge touches an own building, or an own road or route at an end vertex not
+    holding an opponent's building (a road cannot continue *through* an opponent)."""
     board = state.board.board
     for x in board.edge_vertices[edge]:
         b = state.buildings.get(x)
@@ -156,7 +195,7 @@ def road_connected(state: GameState, seat: int, edge: int) -> bool:
             if b.seat == seat:
                 return True
             continue
-        if any(e != edge and state.roads.get(e) == seat for e in board.vertex_edges[x]):
+        if any(e != edge and _own_line(state, seat, e) for e in board.vertex_edges[x]):
             return True
     return False
 
@@ -170,7 +209,9 @@ def settlement_error(state: GameState, seat: int, vertex: int, mode: Mode) -> Ru
     board = state.board.board
     if any(n in state.buildings for n in board.vertex_neighbors[vertex]):
         return _err("build.distance_rule", k, vertex)
-    if mode == NETWORK and not any(state.roads.get(e) == seat for e in board.vertex_edges[vertex]):
+    if mode == SETUP and not _on_start_island(state, vertex):
+        return _err("build.not_start_island", k, vertex)
+    if mode == NETWORK and not any(_own_line(state, seat, e) for e in board.vertex_edges[vertex]):
         return _err("build.not_connected", k, vertex)
     return None
 
@@ -181,7 +222,7 @@ def road_error(state: GameState, seat: int, edge: int, mode: Mode, recheck: bool
     k = BuildKind.ROAD
     if not _land_edge(state, edge):
         return _err("build.not_land", k, edge)
-    if edge in state.roads:
+    if _taken(state, edge):
         return _err("build.occupied", k, edge)
     ends = state.board.board.edge_vertices[edge]
     if mode == SETUP:
@@ -191,6 +232,17 @@ def road_error(state: GameState, seat: int, edge: int, mode: Mode, recheck: bool
         else:
             ok = any(_own_building_at(state, seat, x) for x in ends)
         return None if ok else _err("build.road_needs_settlement", k, edge)
+    if not road_connected(state, seat, edge):
+        return _err("build.not_connected", k, edge)
+    return None
+
+
+def route_error(state: GameState, seat: int, edge: int) -> RuleError | None:
+    k = BuildKind.ROUTE
+    if not _sea_edge(state, edge):
+        return _err("build.not_sea", k, edge)
+    if _taken(state, edge):
+        return _err("build.occupied", k, edge)
     if not road_connected(state, seat, edge):
         return _err("build.not_connected", k, edge)
     return None
@@ -223,6 +275,8 @@ def placement_error(state: GameState, seat: int, kind: BuildKind, target: int, m
         return settlement_error(state, seat, target, mode)
     if kind is BuildKind.ROAD:
         return road_error(state, seat, target, mode, recheck)
+    if kind is BuildKind.ROUTE:
+        return route_error(state, seat, target)
     if kind is BuildKind.MEGACITY:
         return megacity_error(state, seat, target)
     return city_error(state, seat, target)
@@ -278,6 +332,8 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
     board = state.board.board
     if kind is BuildKind.ROAD:
         candidates: list[int] = list(board.land_edges)
+    elif kind is BuildKind.ROUTE:
+        candidates = sea_edges(state)
     elif kind is BuildKind.SETTLEMENT:
         candidates = list(board.land_vertices)
     else:
@@ -287,10 +343,12 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
 
 
 def buildable(state: GameState, seat: int) -> dict[str, list[int]]:
-    """``{"roads", "settlements", "cities"}``: what ``seat`` can legally start and
-    afford now. During setup the builder position is ignored (the client guides
-    the settler)."""
-    return {key: legal_targets(state, seat, kind) for kind, key in _KEYS.items()}
+    """``{"roads", "settlements", "cities", "megacities"}`` (and ``"routes"`` with
+    ``navigation.enabled``): what ``seat`` can legally start and afford now. During
+    setup the builder position is ignored (the client guides the settler)."""
+    navigation = state.settings.navigation.enabled
+    return {key: legal_targets(state, seat, kind) for kind, key in _KEYS.items()
+            if navigation or kind is not BuildKind.ROUTE}
 
 
 def buildable_view(state: GameState, seat: int) -> dict[str, list[int]]:

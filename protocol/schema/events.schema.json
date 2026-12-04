@@ -134,7 +134,8 @@
         "road",
         "settlement",
         "city",
-        "megacity"
+        "megacity",
+        "route"
       ],
       "title": "BuildKind",
       "type": "string"
@@ -172,6 +173,13 @@
             "type": "integer"
           },
           "title": "Roads",
+          "type": "array"
+        },
+        "routes": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Routes",
           "type": "array"
         },
         "seat": {
@@ -677,6 +685,56 @@
         "hand"
       ],
       "title": "Hand",
+      "type": "object"
+    },
+    "IslandDominion": {
+      "additionalProperties": false,
+      "description": "The holder of an island's dominion changed (islands design, WP41): ``island`` is the\nindex in :func:`engine.board.topology.land_islands` (0 is the starting island, never\nheld); ``seat`` None: nobody holds it.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "island": {
+          "title": "Island",
+          "type": "integer"
+        },
+        "k": {
+          "const": "island_dominion",
+          "default": "island_dominion",
+          "title": "K",
+          "type": "string"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous"
+        },
+        "seat": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seat"
+        }
+      },
+      "required": [
+        "at",
+        "island",
+        "seat",
+        "previous"
+      ],
+      "title": "IslandDominion",
       "type": "object"
     },
     "LargestArmy": {
@@ -1687,6 +1745,7 @@
       "dice_rolled": "#/$defs/DiceRolled",
       "game_over": "#/$defs/GameOver",
       "hand": "#/$defs/Hand",
+      "island_dominion": "#/$defs/IslandDominion",
       "largest_army": "#/$defs/LargestArmy",
       "largest_population": "#/$defs/LargestPopulation",
       "longest_road": "#/$defs/LongestRoad",
@@ -1821,6 +1880,9 @@
     },
     {
       "$ref": "#/$defs/LargestPopulation"
+    },
+    {
+      "$ref": "#/$defs/IslandDominion"
     }
   ]
 }

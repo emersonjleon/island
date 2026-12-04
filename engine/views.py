@@ -28,7 +28,7 @@ _buildable_provider: BuildableProvider | None = None
 
 
 def register_buildable_provider(fn: BuildableProvider | None) -> None:
-    """Placement registers ``fn(state, seat) -> {"roads", "settlements", "cities"}``.
+    """Placement registers ``fn(state, seat) -> {"roads", "settlements", "cities", ...}``.
     ``None`` unregisters. Without a provider, ``state.buildable_cache[seat]`` is used."""
     global _buildable_provider
     _buildable_provider = fn
@@ -133,7 +133,8 @@ def _remembered(state: GameState, viewer: int, live: frozenset[int]) -> dict[str
 
 
 def pieces_view(state: GameState, viewer: int | None, seen: frozenset[int] | None) -> dict[str, Any]:
-    """Buildings, roads, settlers, constructions and the robber that ``viewer`` may
+    """Buildings, roads, sea routes (with ``navigation.enabled``), settlers, constructions
+    and the robber that ``viewer`` may
     see; ``seen=None``: all of them. Own pieces always show. ``seen`` is where the
     viewer sees what happens now (:func:`viewer_live`); under Growing sight and
     Explored buildings and roads elsewhere come from what the viewer remembers, under
@@ -156,6 +157,10 @@ def pieces_view(state: GameState, viewer: int | None, seen: frozenset[int] | Non
         "constructions": [_construction_view(c) for _, c in sorted(state.constructions.items())
                           if shows(c.seat, seen is not None and sight.construction_place_seen(gb, seen, c))],
     }
+    if state.settings.navigation.enabled:
+        # Sea routes: like roads, but nobody remembers other players' routes out of sight.
+        out["routes"] = [{"edge": e, "seat": s} for e, s in sorted(state.routes.items())
+                         if shows(s, seen is not None and sight.edge_seen(gb, seen, e))]
     if seen is not None and viewer is not None and viewer >= 0 and sight.sight_only(state) and sight.remembers(state):
         out.update(_remembered(state, viewer, seen))
     return out

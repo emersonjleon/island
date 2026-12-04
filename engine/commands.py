@@ -38,7 +38,7 @@ class MoveSettler(_Cmd):
 
 
 class Build(_Cmd):
-    """Start building. Settlement/city need ``vertex``; road needs ``edge``.
+    """Start building. Settlement/city need ``vertex``; road and sea route need ``edge``.
     ``settler`` names the builder when one is required (setup / Settlers variation)."""
     a: Literal["build"] = "build"
     kind: BuildKind
@@ -48,17 +48,17 @@ class Build(_Cmd):
 
     @model_validator(mode="after")
     def _target(self) -> Self:
-        if self.kind is BuildKind.ROAD:
+        if self.kind in (BuildKind.ROAD, BuildKind.ROUTE):
             if self.edge is None or self.vertex is not None:
-                raise ValueError("road needs edge and no vertex")
+                raise ValueError(f"{self.kind.value} needs edge and no vertex")
         elif self.vertex is None or self.edge is not None:
             raise ValueError(f"{self.kind.value} needs vertex and no edge")
         return self
 
     @property
     def target(self) -> int:
-        """The vertex (settlement/city) or edge (road) id."""
-        return self.edge if self.kind is BuildKind.ROAD else self.vertex  # type: ignore[return-value]
+        """The vertex (settlement/city) or edge (road, sea route) id."""
+        return self.edge if self.kind in (BuildKind.ROAD, BuildKind.ROUTE) else self.vertex  # type: ignore[return-value]
 
 
 class CancelBuild(_Cmd):

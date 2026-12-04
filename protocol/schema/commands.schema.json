@@ -80,7 +80,7 @@
     },
     "Build": {
       "additionalProperties": false,
-      "description": "Start building. Settlement/city need ``vertex``; road needs ``edge``.\n``settler`` names the builder when one is required (setup / Settlers variation).",
+      "description": "Start building. Settlement/city need ``vertex``; road and sea route need ``edge``.\n``settler`` names the builder when one is required (setup / Settlers variation).",
       "properties": {
         "a": {
           "const": "build",
@@ -142,7 +142,8 @@
         "road",
         "settlement",
         "city",
-        "megacity"
+        "megacity",
+        "route"
       ],
       "title": "BuildKind",
       "type": "string"

@@ -140,6 +140,7 @@ def dump(state: GameState) -> dict[str, Any]:
         "buildings": [{"vertex": v, "seat": b.seat, "kind": b.kind.value}
                       for v, b in sorted(state.buildings.items())],
         "roads": [{"edge": e, "seat": s} for e, s in sorted(state.roads.items())],
+        "routes": [{"edge": e, "seat": s} for e, s in sorted(state.routes.items())],
         "settlers": [_dump_settler(s) for _, s in sorted(state.settlers.items())],
         "constructions": [_dump_construction(c) for _, c in sorted(state.constructions.items())],
         "robber_hex": state.robber_hex,
@@ -174,6 +175,7 @@ def load(d: dict[str, Any]) -> GameState:
         phase=d["phase"],
         buildings={b["vertex"]: Building(b["seat"], BuildKind(b["kind"])) for b in d["buildings"]},
         roads={r["edge"]: r["seat"] for r in d["roads"]},
+        routes={r["edge"]: r["seat"] for r in d.get("routes", [])},
         settlers={s["id"]: _load_settler(s) for s in d["settlers"]},
         constructions={c["id"]: _load_construction(c) for c in d["constructions"]},
         robber_hex=d["robber_hex"],
