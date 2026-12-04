@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static dev_tags %}
 {% block title %}{% translate "Developer panel" %} · {{ block.super }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/dev.css' %}">{% endblock %}
 {% block main_class %}dev-page{% endblock %}
@@ -8,6 +8,8 @@
 {% include "accounts/dev/_tabs.html" with tab="overview" %}
 
 <div class="kpis">
+  <div class="kpi kpi-online"><span class="value">{{ users.online }}</span><span class="label">{% translate "Online now" %}</span>
+    <span class="sub">{% blocktranslate count n=online_minutes %}active in the last minute{% plural %}active in the last {{ n }} minutes{% endblocktranslate %}</span></div>
   <div class="kpi"><span class="value">{{ users.total }}</span><span class="label">{% translate "Registered users" %}</span>
     <span class="sub">{% blocktranslate with n=users.new_7d %}+{{ n }} this week{% endblocktranslate %}</span></div>
   <div class="kpi"><span class="value">{{ users.active_24h }}</span><span class="label">{% translate "Logged in, last 24 h" %}</span>
@@ -49,7 +51,7 @@
     <h2>{% translate "Games" %}</h2>
     <dl class="stats-list">
       {% for label, n in games.statuses %}<dt>{{ label }}</dt><dd>{{ n }}</dd>{% endfor %}
-      {% if games.longest_minutes is not None %}<dt>{% translate "Longest game" %}</dt><dd>{% blocktranslate with n=games.longest_minutes %}{{ n }} min{% endblocktranslate %}</dd>{% endif %}
+      {% if games.longest_minutes is not None %}<dt>{% blocktranslate with n=longest_cap %}Longest game (up to {{ n }} min){% endblocktranslate %}</dt><dd>{{ games.longest_minutes|duration }}</dd>{% endif %}
       <dt>{% translate "Seats taken by people" %}</dt><dd>{{ games.human_seats }}</dd>
       <dt>{% translate "Seats taken by bots" %}</dt><dd>{{ games.bot_seats }}</dd>
       {% for label, n in games.bot_levels %}<dt>{% blocktranslate %}Bots: {{ label }}{% endblocktranslate %}</dt><dd>{{ n }}</dd>{% endfor %}

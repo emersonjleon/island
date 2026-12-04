@@ -33,6 +33,8 @@ class User(AbstractUser):
     ui_prefs = models.JSONField(_("interface preferences"), default=dict, blank=True)
     # Premium until this day, included (empty: not premium). Given by hand in the admin for now.
     premium_until = models.DateField(_("premium until"), null=True, blank=True)
+    # Last page or socket message from this user (see accounts.presence); empty: not since this field.
+    last_seen = models.DateTimeField(_("last seen"), null=True, blank=True, editable=False)
 
     @property
     def public_name(self) -> str:

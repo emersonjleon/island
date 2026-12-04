@@ -1,10 +1,12 @@
 from datetime import timedelta
 
+from django.db.models import F
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts import devmode
+from accounts import devmode, presence
+from accounts.templatetags.dev_tags import duration
 from accounts.models import User
 from chat.models import Channel, ChannelKind, Friendship, Message
 from lobby.models import Game, GamePlayer, GameStatus
@@ -154,3 +156,101 @@ class PanelTests(TestCase):
         self.assertIsNone(data["games"]["avg_minutes"])
         self.assertEqual(self.client.get(reverse("accounts:dev_overview")).status_code, 200)
         self.assertEqual(self.client.get(reverse("accounts:dev_games")).status_code, 200)
+
+
+@override_settings(DEVELOPER_USERNAMES=DEVS, DEV_LONGEST_GAME_MAX_MINUTES=4000)
+class LongestAndDurationTests(TestCase):
+    def setUp(self):
+        self.dev = make_user("emersonleon")
+        now = timezone.now()
+        for minutes in (45, 125, 4001):
+            make_game(self.dev, GameStatus.FINISHED, started_at=now - timedelta(minutes=minutes), finished_at=now)
+        self.client.login(username="emersonleon", password=PASSWORD)
+
+    def test_longest_and_average_leave_out_games_over_the_cap(self):
+        games = devmode.overview()["games"]
+        self.assertEqual(games["longest_minutes"], 125)
+        self.assertEqual(games["avg_minutes"], 85)
+
+    def test_longest_is_empty_when_every_game_is_over_the_cap(self):
+        Game.objects.filter(finished_at__lt=F("started_at") + timedelta(minutes=4000)).delete()
+        self.assertEqual(Game.objects.count(), 1)
+        self.assertIsNone(devmode.overview()["games"]["longest_minutes"])
+
+    def test_game_minutes(self):
+        now = timezone.now()
+        game = Game(status=GameStatus.RUNNING, started_at=now - timedelta(minutes=12, seconds=30))
+        self.assertEqual(devmode.game_minutes(game, now), 12)
+        self.assertIsNone(devmode.game_minutes(Game(status=GameStatus.LOBBY), now))
+
+    def test_duration_filter(self):
+        self.assertEqual(duration(None), "")
+        self.assertEqual(duration(7), "7 min")
+        self.assertEqual(duration(125), "2 h 05 min")
+
+    def test_tables_show_duration(self):
+        make_game(self.dev)  # waiting: no duration
+        for name in ("accounts:dev_overview", "accounts:dev_games"):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, "2 h 05 min")
+            self.assertContains(response, "45 min")
+            self.assertContains(response, "Duration")
+
+
+@override_settings(DEVELOPER_USERNAMES=DEVS, ONLINE_WINDOW_SECONDS=300, LAST_SEEN_EVERY_SECONDS=60)
+class OnlineTests(TestCase):
+    def setUp(self):
+        self.dev = make_user("emersonleon")
+        self.ana = make_user("ana")
+        self.ben = make_user("ben")
+
+    def test_page_view_stamps_last_seen(self):
+        self.client.login(username="ana", password=PASSWORD)
+        self.client.get(reverse("home"))
+        self.ana.refresh_from_db()
+        self.assertIsNotNone(self.ana.last_seen)
+
+    def test_touch_is_throttled(self):
+        now = timezone.now()
+        presence.touch(self.ana.pk, now)
+        presence.touch(self.ana.pk, now + timedelta(seconds=30))
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.last_seen, now)
+        presence.touch(self.ana.pk, now + timedelta(seconds=61))
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.last_seen, now + timedelta(seconds=61))
+
+    def test_online_count_uses_the_window(self):
+        now = timezone.now()
+        User.objects.filter(pk=self.ana.pk).update(last_seen=now - timedelta(minutes=2))
+        User.objects.filter(pk=self.ben.pk).update(last_seen=now - timedelta(minutes=6))
+        self.assertEqual(devmode.overview(now)["users"]["online"], 1)
+
+    def test_overview_shows_online_now(self):
+        self.client.login(username="emersonleon", password=PASSWORD)
+        response = self.client.get(reverse("accounts:dev_overview"))
+        self.assertEqual(response.context["users"]["online"], 1)  # the developer, just now
+        self.assertContains(response, "Online now")
+
+
+class SocketPresenceTests(TestCase):
+    def test_socket_messages_stamp_last_seen(self):
+        from asgiref.sync import async_to_sync
+
+        user = make_user("ana")
+
+        async def app(scope, receive, send):
+            await receive()
+            await receive()
+
+        messages = iter([{"type": "websocket.connect"}, {"type": "websocket.receive", "text": "{}"}])
+
+        async def receive():
+            return next(messages)
+
+        async def send(message):
+            pass
+
+        async_to_sync(presence.LastSeenSocketMiddleware(app))({"type": "websocket", "user": user}, receive, send)
+        user.refresh_from_db()
+        self.assertIsNotNone(user.last_seen)

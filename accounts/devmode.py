@@ -20,6 +20,7 @@ from lobby.models import BOT_LEVELS, Game, GamePlayer, GameStatus, SavedSettings
 from lobby.presets import preset_label
 
 from .models import User
+from .presence import online_users
 
 CHART_DAYS = 14
 RECENT_GAMES = 20
@@ -80,6 +81,7 @@ def user_stats(now: datetime) -> dict:
         "total": users.count(),
         "new_7d": users.filter(date_joined__gte=_since(now, 7)).count(),
         "new_30d": users.filter(date_joined__gte=_since(now, 30)).count(),
+        "online": online_users(now).count(),
         "active_24h": users.filter(last_login__gte=_since(now, 1)).count(),
         "active_7d": users.filter(last_login__gte=_since(now, 7)).count(),
         "active_30d": users.filter(last_login__gte=_since(now, 30)).count(),
@@ -94,11 +96,25 @@ def _minutes(games: QuerySet) -> list[int]:
     return [int((end - start).total_seconds()) // 60 for start, end in spans if end >= start]
 
 
+def _plausible(durations: list[int]) -> list[int]:
+    """Leave out games over DEV_LONGEST_GAME_MAX_MINUTES: they were left open by mistake
+    and say nothing about real games (they skewed "longest" and the average)."""
+    return [d for d in durations if d <= settings.DEV_LONGEST_GAME_MAX_MINUTES]
+
+
+def game_minutes(game: Game, now: datetime | None = None) -> int | None:
+    """Minutes played: start to end, or start to now while it runs; None before it starts."""
+    if game.started_at is None:
+        return None
+    end = game.finished_at or (now or timezone.now())
+    return max(0, int((end - game.started_at).total_seconds()) // 60)
+
+
 def game_stats(now: datetime) -> dict:
     games = Game.objects.all()
     by_status = dict(games.values_list("status").annotate(n=Count("id")))
     statuses = [(label, by_status.get(value, 0)) for value, label in GameStatus.choices]
-    durations = _minutes(games.filter(status=GameStatus.FINISHED))
+    durations = _plausible(_minutes(games.filter(status=GameStatus.FINISHED)))
     seats = GamePlayer.objects.all()
     running = seats.filter(game__status=GameStatus.RUNNING)
     return {
@@ -201,6 +217,8 @@ def overview(now: datetime | None = None) -> dict:
     now = now or timezone.now()
     return {
         "now": now,
+        "online_minutes": settings.ONLINE_WINDOW_SECONDS // 60,
+        "longest_cap": settings.DEV_LONGEST_GAME_MAX_MINUTES,
         "users": user_stats(now),
         "games": game_stats(now),
         "per_day": games_per_day(now),

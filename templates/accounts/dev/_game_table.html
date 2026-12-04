@@ -1,6 +1,6 @@
-{% load i18n %}<div class="table-scroll"><table class="dev">
+{% load i18n dev_tags %}<div class="table-scroll"><table class="dev">
     <thead><tr>
-      <th>{% translate "Code" %}</th><th>{% translate "Status" %}</th><th>{% translate "Host" %}</th>
+      <th>{% translate "Code" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Duration" %}</th><th>{% translate "Host" %}</th>
       <th class="hide-phone">{% translate "Type" %}</th><th>{% translate "Players" %}</th>
       <th class="hide-phone">{% translate "Created" %}</th><th>{% translate "Winner" %}</th>
     </tr></thead>
@@ -9,6 +9,7 @@
       <tr>
         <td class="code"><a href="{% url 'lobby:detail' game.code %}">{{ game.code }}</a></td>
         <td>{{ game.get_status_display }}</td>
+        <td class="num nowrap">{{ game|game_duration }}</td>
         <td>{{ game.host.public_name }}</td>
         <td class="hide-phone">{{ game.preset_label }}</td>
         <td>{% for p in game.players.all %}{{ p.display_name }}{% if p.final_points is not None %} ({{ p.final_points }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>

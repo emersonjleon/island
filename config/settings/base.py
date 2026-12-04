@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.UserLocaleMiddleware",
+    "accounts.presence.LastSeenMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -134,6 +135,13 @@ DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "no-reply@localhost")
 DEVELOPER_USERNAMES: list[str] = [
     u.strip().lower() for u in env("DEVELOPER_USERNAMES", "emersonleon,emer2").split(",") if u.strip()
 ]
+# Developer panel figures. A user counts as online when the site heard from them (a page
+# or a socket message) in the last ONLINE_WINDOW_SECONDS; last_seen is written at most
+# once every LAST_SEEN_EVERY_SECONDS per user. Finished games longer than
+# DEV_LONGEST_GAME_MAX_MINUTES (left open by mistake) are left out of "longest game".
+ONLINE_WINDOW_SECONDS = 300
+LAST_SEEN_EVERY_SECONDS = 60
+DEV_LONGEST_GAME_MAX_MINUTES = 4000
 
 # Premium mode (docs/AGES_DESIGN.md, "Modo premium"). While PREMIUM_FOR_ALL is on,
 # everyone is premium and nothing changes for anyone; turn it off (PREMIUM_FOR_ALL=0)
