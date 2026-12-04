@@ -1,0 +1,10 @@
+{
+  "clock": {"roll_interval_ms": 10000},
+  "players": {"max": 6, "sized_for": 6},
+  "board": {"land_hexes": 48},
+  "economy": {"bank": {"per_resource": {"brick": 40, "lumber": 40, "wool": 40, "grain": 40, "ore": 40, "fish": 40}}},
+  "pieces": {"roads": 25, "settlements": 8, "cities": 6, "megacities": 6},
+  "ages": {"enabled": true},
+  "robber": {"fish_ransom": 2},
+  "victory": {"target": 30}
+}
