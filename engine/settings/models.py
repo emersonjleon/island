@@ -46,6 +46,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "economy.costs.settler", "settlers.builder_required=always",
     "robber.fish_ransom", "robber.friendly_min_points", "robber.stolen_to_bank",
     "robber.may_enter_fishing", "victory.time_limit_ms",                         # WP25
+    "clock.dice_mode=deck", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
     "ages",                                                                      # WP26
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
@@ -242,6 +243,8 @@ class ClockSettings(_Group):
     dice_mode: DiceMode = setting(DiceMode.TWO_DICE, label="settings.clock.dice_mode")
     dice_count: int = setting(2, label="settings.clock.dice_count", stage=3, ge=1, le=4)
     dice_sides: int = setting(6, label="settings.clock.dice_sides", stage=3, ge=2, le=20)
+    deck_reshuffle_at: int = setting(5, label="settings.clock.deck_reshuffle_at", stage=3, ge=0, le=30)
+    """Dice deck: the deck is shuffled again when this many cards are left."""
     start_trigger: StartTrigger = setting(StartTrigger.FIRST_SETTLEMENT, label="settings.clock.start_trigger")
     pause_after_seven_ms: int = setting(0, label="settings.clock.pause_after_seven_ms", stage=3, ge=0, le=60000)
     allow_vote_pause: bool = setting(False, label="settings.clock.allow_vote_pause", stage=3)

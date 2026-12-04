@@ -67,7 +67,11 @@ LABELS = {
     "board.sea_margin": (_("Sea around the island (hexes)"), ""),
     # clock
     "clock.roll_interval_ms": (_("Seconds between dice rolls"), ""),
-    "clock.dice_mode": (_("Dice"), ""),
+    "clock.dice_mode": (_("Dice"), _("Dice deck: every combination of the dice comes up once per deck, "
+                                     "so the numbers follow their odds exactly.")),
+    "clock.deck_reshuffle_at": (_("Dice deck: shuffle again when this many cards are left"), ""),
+    "clock.pause_after_seven_ms": (_("Extra seconds after a 7"),
+                                   _("The next roll waits this much longer after a 7, to deal with the raider.")),
     # economy
     "economy.costs.road": (_("Road"), ""),
     "economy.costs.settlement": (_("Settlement"), ""),

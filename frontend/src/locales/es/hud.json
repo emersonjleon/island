@@ -347,6 +347,8 @@
     "points_other": "{{count}} puntos"
   },
   "clock": {
-    "timeLeft": "Tiempo que le queda a la partida"
+    "timeLeft": "Tiempo que le queda a la partida",
+    "deckLeft_one": "Queda {{count}} carta en el mazo de dados",
+    "deckLeft_other": "Quedan {{count}} cartas en el mazo de dados"
   }
 }

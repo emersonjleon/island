@@ -706,6 +706,16 @@
           "title": "Allow Vote Pause",
           "type": "boolean"
         },
+        "deck_reshuffle_at": {
+          "default": 5,
+          "description": "Dice deck: the deck is shuffled again when this many cards are left.",
+          "label": "settings.clock.deck_reshuffle_at",
+          "maximum": 30,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Deck Reshuffle At",
+          "type": "integer"
+        },
         "dice_count": {
           "default": 2,
           "label": "settings.clock.dice_count",
@@ -2592,6 +2602,9 @@
   "type": "object",
   "x-early-features": [
     "ages",
+    "clock.deck_reshuffle_at",
+    "clock.dice_mode=deck",
+    "clock.pause_after_seven_ms",
     "economy.costs.settler",
     "robber.fish_ransom",
     "robber.friendly_min_points",

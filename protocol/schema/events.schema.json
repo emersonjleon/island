@@ -548,10 +548,23 @@
     },
     "DiceRolled": {
       "additionalProperties": false,
+      "description": "``deck_left``: cards left in the dice deck after this roll (None when the game rolls dice).",
       "properties": {
         "at": {
           "title": "At",
           "type": "integer"
+        },
+        "deck_left": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deck Left"
         },
         "dice": {
           "items": {
