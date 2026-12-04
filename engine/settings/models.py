@@ -17,7 +17,7 @@ from pydantic_core import PydanticCustomError, PydanticUndefined
 
 from .enums import (
     AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind,
-    DiceMode, InfoVisibility, Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, Rounding,
+    DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, Rounding,
     RobberStart, ScoreVisibility, SeatOrder, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
     TradeOffers, value_stage,
 )
@@ -30,7 +30,7 @@ __all__ = [
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
-    "AgesSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
+    "AgesSettings", "IslandSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
 
 IMPLEMENTED_STAGE = 2
@@ -148,6 +148,30 @@ class HarborSettings(_Group):
     specific_ratio: int = setting(2, label="settings.board.harbors.specific_ratio", ge=1, le=10)
 
 
+MIN_MAIN_ISLAND = 7
+"""Smallest starting island, the same as the smallest ``board.land_hexes``."""
+
+
+class IslandSettings(_Group):
+    layout: IslandLayout = setting(IslandLayout.SINGLE, label="settings.board.islands.layout")
+    """``single``: one island (as always). ``mother``: a starting island and ``count`` islets."""
+    count: int = setting(4, label="settings.board.islands.count", ge=1, le=12)
+    """Islets around the starting island (``mother`` only)."""
+    size: int = setting(4, label="settings.board.islands.size", ge=1, le=19)
+    """Land hexes of each islet; they come out of ``board.land_hexes``."""
+    gap_min: int = setting(2, label="settings.board.islands.gap_min", ge=1, le=6)
+    """Fewest sea hexes between two islands."""
+    gap_max: int = setting(4, label="settings.board.islands.gap_max", ge=1, le=8)
+    """Most sea hexes between an islet and the starting island."""
+
+    @model_validator(mode="after")
+    def _gaps_ordered(self) -> Self:
+        if self.gap_min > self.gap_max:
+            raise _error("settings.board.islands.gap_min_gt_max", "islands.gap_min ({gap_min}) > gap_max ({gap_max})",
+                         gap_min=self.gap_min, gap_max=self.gap_max)
+        return self
+
+
 class BoardSettings(_Group):
     land_hexes: int = setting(19, label="settings.board.land_hexes", ge=7, le=250)
     shape: BoardShape = setting(BoardShape.SPIRAL, label="settings.board.shape")
@@ -170,9 +194,24 @@ class BoardSettings(_Group):
     """``desert``: a random desert; on a board without deserts, a random land hex."""
     sea_margin: int = setting(2, label="settings.board.sea_margin", ge=1, le=6)
     """Rings of sea drawn around the island."""
+    islands: IslandSettings = setting(label="settings.board.islands", stage=3, factory=IslandSettings)
+    """Several islands (islands design, WP40). Hidden until the islands presets land."""
+
+    @property
+    def main_island_hexes(self) -> int:
+        """Land hexes of the starting island (all of them with a single island)."""
+        if self.islands.layout == IslandLayout.MOTHER:
+            return self.land_hexes - self.islands.count * self.islands.size
+        return self.land_hexes
 
     @model_validator(mode="after")
     def _counts_consistent(self) -> Self:
+        if self.islands.layout == IslandLayout.MOTHER:
+            main = self.main_island_hexes
+            if main < MIN_MAIN_ISLAND or main <= self.islands.size:
+                raise _error("settings.board.islands.main_too_small",
+                             "starting island of {main} hexes is too small (islets: {count} x {size})",
+                             main=main, count=self.islands.count, size=self.islands.size)
         if self.terrain_counts is not None:
             total = sum(self.terrain_counts.values())
             if total != self.land_hexes:

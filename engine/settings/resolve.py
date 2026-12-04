@@ -16,6 +16,8 @@ integer maths only:
   because both sit on the coast: ``round_half_up(std * coast_edges / 30)`` where
   ``coast_edges`` is the outer coastline length of the island (30 on the standard
   board). Fishing tokens cycle through ``fishing_grounds.tokens`` in their order.
+  With several islands (``board.islands``) fishing grounds count every coastline,
+  while harbors stay on the starting island and scale with its coast only.
 * **Specific harbors** are never scaled: ``harbors.specific`` is used as is.
 
 Explicit values in the settings always win over auto values.
@@ -37,7 +39,7 @@ if TYPE_CHECKING:
 __all__ = [
     "STANDARD_LAND_HEXES", "STANDARD_TERRAIN_COUNTS", "STANDARD_NUMBER_TOKENS",
     "STANDARD_FISHING_GROUNDS", "STANDARD_GENERIC_HARBORS",
-    "ResolvedBoardCounts", "resolve_board_counts", "scale_counts", "scale_round",
+    "ResolvedBoardCounts", "resolve_board_counts", "scale_counts", "scale_round", "board_coast_edges",
 ]
 
 K = TypeVar("K", bound=Hashable)
@@ -98,6 +100,16 @@ def _coast_edges_cached(land_hexes: int, shape: str) -> int:
 
     # Only the spiral shape exists in stage 1; other shapes will add their own branch here.
     return len(Board.spiral_island(land_hexes, 0).coastal_edges)
+
+
+def board_coast_edges(board: BoardSettings) -> int:
+    """Coastal edges of every island these board settings generate (islets are spirals
+    with sea between them, so their coasts never touch the starting island's)."""
+    islands = getattr(board, "islands", None)
+    if islands is None or islands.layout != "mother":
+        return coast_edges(board.land_hexes, board.shape)
+    main = board.land_hexes - islands.count * islands.size
+    return coast_edges(main, board.shape) + islands.count * coast_edges(islands.size, board.shape)
 
 
 def scale_by_coast(standard: int, coast: int) -> int:
@@ -170,9 +182,10 @@ def resolve_board_counts(settings: GameSettings | BoardSettings) -> ResolvedBoar
 
     fg = board.fishing_grounds
     hb = board.harbors
-    coast = coast_edges(land, board.shape) if (fg.count is None or hb.generic is None) else 0
+    coast = board_coast_edges(board) if fg.count is None else 0
+    harbor_coast = coast_edges(board.main_island_hexes, board.shape) if hb.generic is None else 0
     fishing_count = scale_by_coast(STANDARD_FISHING_GROUNDS, coast) if fg.count is None else fg.count
-    generic = scale_by_coast(STANDARD_GENERIC_HARBORS, coast) if hb.generic is None else hb.generic
+    generic = scale_by_coast(STANDARD_GENERIC_HARBORS, harbor_coast) if hb.generic is None else hb.generic
     return ResolvedBoardCounts(
         terrain_counts=terrain,
         number_tokens=tokens,

@@ -280,3 +280,24 @@ def sea_around(land: Iterable[Hex], margin: int) -> set[Hex]:
         for radius in range(1, margin + 1):
             sea.update(n for n in coords.hex_ring(h, radius) if n not in land_set)
     return sea
+
+
+def land_islands(board: Board) -> tuple[tuple[int, ...], ...]:
+    """Land hex ids grouped into islands (hexes joined by a shared side), each sorted;
+    the biggest island first, ties by smallest hex id."""
+    seen: set[int] = set()
+    groups: list[tuple[int, ...]] = []
+    for start in board.land_hex_ids:
+        if start in seen:
+            continue
+        seen.add(start)
+        stack, members = [start], [start]
+        while stack:
+            for n in board.hex_neighbors[stack.pop()]:
+                if board.is_land(n) and n not in seen:
+                    seen.add(n)
+                    stack.append(n)
+                    members.append(n)
+        groups.append(tuple(sorted(members)))
+    groups.sort(key=lambda g: (-len(g), g[0]))
+    return tuple(groups)

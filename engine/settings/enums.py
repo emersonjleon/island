@@ -14,7 +14,7 @@ __all__ = [
     "ShortageRule", "ConflictRule", "SetupMode", "MoveOnSeven", "AdjacencyTiming", "Rounding",
     "Landing", "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility",
     "ScoreVisibility", "ProductionLog", "TradeOffers", "Cooldown",
-    "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage",
+    "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage", "IslandLayout",
 ]
 
 
@@ -84,6 +84,12 @@ class BoardShape(StrEnum):
     SPIRAL = "spiral"
     HEXAGON = "hexagon"
     CUSTOM = "custom"
+
+
+class IslandLayout(StrEnum):
+    SINGLE = "single"
+    MOTHER = "mother"
+    """One big starting island with small islets around it (islands design, WP40)."""
 
 
 class BoardLayout(StrEnum):

@@ -418,6 +418,12 @@
           "label": "settings.board.harbors",
           "stage": 1
         },
+        "islands": {
+          "$ref": "#/$defs/IslandSettings",
+          "description": "Several islands (islands design, WP40). Hidden until the islands presets land.",
+          "label": "settings.board.islands",
+          "stage": 3
+        },
         "land_hexes": {
           "default": 19,
           "label": "settings.board.land_hexes",
@@ -1459,6 +1465,68 @@
       ],
       "title": "InfoVisibility",
       "type": "string"
+    },
+    "IslandLayout": {
+      "enum": [
+        "single",
+        "mother"
+      ],
+      "title": "IslandLayout",
+      "type": "string"
+    },
+    "IslandSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 4,
+          "description": "Islets around the starting island (``mother`` only).",
+          "label": "settings.board.islands.count",
+          "maximum": 12,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "gap_max": {
+          "default": 4,
+          "description": "Most sea hexes between an islet and the starting island.",
+          "label": "settings.board.islands.gap_max",
+          "maximum": 8,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Gap Max",
+          "type": "integer"
+        },
+        "gap_min": {
+          "default": 2,
+          "description": "Fewest sea hexes between two islands.",
+          "label": "settings.board.islands.gap_min",
+          "maximum": 6,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Gap Min",
+          "type": "integer"
+        },
+        "layout": {
+          "$ref": "#/$defs/IslandLayout",
+          "default": "single",
+          "description": "``single``: one island (as always). ``mother``: a starting island and ``count`` islets.",
+          "label": "settings.board.islands.layout",
+          "stage": 1
+        },
+        "size": {
+          "default": 4,
+          "description": "Land hexes of each islet; they come out of ``board.land_hexes``.",
+          "label": "settings.board.islands.size",
+          "maximum": 19,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "title": "IslandSettings",
+      "type": "object"
     },
     "Landing": {
       "enum": [
