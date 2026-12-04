@@ -197,6 +197,11 @@ export function logLine(
       const pop = (ev.population as Record<string, number> | undefined)?.[String(seat)] ?? 0;
       return { text: t(seat === viewer ? "events:largest_population_you" : "events:largest_population", { who, count: pop }), seat };
     }
+    case "island_dominion": {
+      const island = Number(ev.island);
+      if (seat === null) return { text: t("events:island_dominion_none", { island }), seat: null };
+      return { text: t(seat === viewer ? "events:island_dominion_you" : "events:island_dominion", { who, island }), seat };
+    }
     case "age_reached": return { text: tw("age_reached", { who, age: AGE_ROMAN[Number(ev.age) - 1] ?? ev.age }), seat };
     case "resigned": return { text: t(seat === viewer ? "events:resigned_you" : "events:resigned", { who }), seat };
     case "game_over": return {

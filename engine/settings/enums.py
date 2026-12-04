@@ -54,6 +54,8 @@ class BuildKind(StrEnum):
     SETTLEMENT = "settlement"
     CITY = "city"
     MEGACITY = "megacity"
+    ROUTE = "route"
+    """A sea route (islands design, WP41): a road over the sea, built from the network."""
 
 
 class DevCardKind(StrEnum):

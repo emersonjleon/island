@@ -20,6 +20,7 @@ from .models import (
     CURRENT_SCHEMA_VERSION, EARLY_FEATURES, IMPLEMENTED_STAGE, BankSettings, BoardSettings, BuildSettings,
     BuildTimeSettings, ClockSettings, CostSettings, DevCardSettings, EconomySettings,
     FishingGroundSettings, GameSettings, HarborSettings, IslandSettings, LargestArmySettings, LongestRoadSettings,
+    NavigationSettings,
     PieceSettings, PlayersSettings, ProductionSettings, RobberSettings, SettlerSettings, SetupSettings,
     SightSettings, StartingResourcesSettings, TradeRatioSettings, TradingSettings, VictorySettings,
     VisibilitySettings, feature_stage, stage_violations,
@@ -42,7 +43,7 @@ __all__ = [
     "TradeOffers", "Cooldown", "IslandLayout", "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage",
     # models
     "IMPLEMENTED_STAGE", "EARLY_FEATURES", "feature_stage", "CURRENT_SCHEMA_VERSION", "GameSettings", "PlayersSettings", "BoardSettings",
-    "FishingGroundSettings", "HarborSettings", "IslandSettings", "ClockSettings", "EconomySettings", "CostSettings",
+    "FishingGroundSettings", "HarborSettings", "IslandSettings", "NavigationSettings", "ClockSettings", "EconomySettings", "CostSettings",
     "ProductionSettings", "StartingResourcesSettings", "BankSettings", "TradeRatioSettings",
     "PieceSettings", "BuildSettings", "BuildTimeSettings", "SetupSettings", "RobberSettings",
     "SettlerSettings", "VisibilitySettings", "SightSettings", "VictorySettings", "LongestRoadSettings",

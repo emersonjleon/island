@@ -23,7 +23,8 @@ conflicting construction (ascending id). ``Built`` is *created* after the signal
 Builder policy: a builder settler is required for setup builds
 (``settlers.builder_required == "setup_only"``) or always (``"always"``). It must
 be the player's settler, at rest (``movement.settler_at_rest``) on the target
-vertex or an end of the target edge, and not already building. With no
+vertex or an end of the target edge, and not already building. Sea routes never
+need a builder. With no
 ``settler`` in the command, the lowest-id matching settler is used.
 
 Reject codes (besides placement's): ``build.need_settler``,
@@ -85,8 +86,8 @@ def choose_builder(state: GameState, seat: int, kind: BuildKind, target: int, se
                    settler: int | None) -> int | None:
     """The builder settler id (None if no builder is required). Raises ``RuleError``.
     ``target`` must already be a valid id for ``kind``."""
-    if not builder_required(state, setup):
-        return None
+    if not builder_required(state, setup) or kind is BuildKind.ROUTE:
+        return None   # a sea route is built from the network, never by a settler
     from engine.rules import movement  # lazy: owned by WP5
     spots = builder_spots(state, kind, target)
     busy = _busy_settlers(state)
@@ -221,6 +222,8 @@ def _still_legal(state: GameState, c: Construction) -> bool:
 def _place(state: GameState, c: Construction) -> None:
     if c.kind is BuildKind.ROAD:
         state.roads[c.target] = c.seat
+    elif c.kind is BuildKind.ROUTE:
+        state.routes[c.target] = c.seat
     elif c.kind is BuildKind.SETTLEMENT:
         state.buildings[c.target] = Building(seat=c.seat, kind=BuildKind.SETTLEMENT)
     else:

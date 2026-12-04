@@ -7,7 +7,7 @@ Conservation needs the per-resource total of the game, taken once with
 """
 from __future__ import annotations
 
-from engine.rules import age_state, devcards, largest_population, longest_road, trade_board
+from engine.rules import age_state, devcards, dominion, largest_population, longest_road, trade_board
 from engine.settings.enums import BuildKind, Resource
 from engine.state import GameState
 
@@ -51,10 +51,12 @@ def _pieces(state: GameState) -> list[str]:
     out: list[str] = []
     cfg = state.settings.pieces
     limits = {BuildKind.ROAD: cfg.roads, BuildKind.SETTLEMENT: cfg.settlements, BuildKind.CITY: cfg.cities,
-              BuildKind.MEGACITY: cfg.megacities}
+              BuildKind.MEGACITY: cfg.megacities,
+              BuildKind.ROUTE: cfg.routes if state.settings.navigation.enabled else 0}
     for p in state.players:
         used = {k: 0 for k in BuildKind}
         used[BuildKind.ROAD] = sum(1 for s in state.roads.values() if s == p.seat)
+        used[BuildKind.ROUTE] = sum(1 for s in state.routes.values() if s == p.seat)
         for b in state.buildings.values():
             if b.seat == p.seat:
                 used[b.kind] += 1
@@ -75,9 +77,11 @@ def _board(state: GameState) -> list[str]:
         for n in board.vertex_neighbors[v]:
             if n in state.buildings:
                 out.append(f"distance_rule: {v}-{n}")
-    # every road belongs to a component of own roads that touches an own building
+    for e in state.roads.keys() & state.routes.keys():
+        out.append(f"road_and_route: {e}")
+    # every road or route belongs to a component of own roads and routes that touches an own building
     for seat in range(len(state.players)):
-        own = {e for e, s in state.roads.items() if s == seat}
+        own = {e for e, s in [*state.roads.items(), *state.routes.items()] if s == seat}
         anchored: set[int] = set()
         frontier = [v for v, b in state.buildings.items() if b.seat == seat]
         seen_v = set(frontier)
@@ -161,6 +165,8 @@ def _points(state: GameState) -> list[str]:
         pts += sum(s.bonus.points for s in age_state.reached_steps(state, p.seat))
         if largest_population.holder(state) == p.seat:
             pts += state.settings.settlers.largest_population.points
+        pts += state.settings.board.islands.dominion_points * sum(
+            1 for s in dominion.holders(state).values() if s == p.seat)
         if pts != p.points:
             out.append(f"points.{p.seat}: cached {p.points} != {pts}")
     if state.phase == "finished":
