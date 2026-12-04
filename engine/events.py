@@ -88,10 +88,12 @@ class ClockStarted(Event):
 
 
 class DiceRolled(Event):
+    """``deck_left``: cards left in the dice deck after this roll (None when the game rolls dice)."""
     k: Literal["dice_rolled"] = "dice_rolled"
     dice: list[int]
     sum: int
     next_roll_at: int | None
+    deck_left: int | None = None
 
 
 class Produced(Event):

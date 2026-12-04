@@ -2496,3 +2496,21 @@ msgstr "%(m)d 分钟"
 #, python-format
 msgid "%(h)d h %(m)02d min"
 msgstr "%(h)d 小时 %(m)02d 分钟"
+
+#: lobby/setting_labels.py
+msgid ""
+"Dice deck: every combination of the dice comes up once per deck, so the "
+"numbers follow their odds exactly."
+msgstr "骰子牌堆：每副牌中每种骰子组合各出现一次，因此数字完全符合其概率。"
+
+#: lobby/setting_labels.py
+msgid "Dice deck: shuffle again when this many cards are left"
+msgstr "骰子牌堆：剩余这么多张时重新洗牌"
+
+#: lobby/setting_labels.py
+msgid "Extra seconds after a 7"
+msgstr "掷出 7 后的额外秒数"
+
+#: lobby/setting_labels.py
+msgid "The next roll waits this much longer after a 7, to deal with the raider."
+msgstr "掷出 7 后，下一次掷骰会多等这么久，以便应对掠夺者。"

@@ -193,6 +193,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.last_roll = ev.dice as number[];
       state.dice_history = [...state.dice_history, num(ev.sum)];
       state.next_roll_at = ev.next_roll_at as number | null;
+      if (typeof ev.deck_left === "number") state.dice_deck = { left: ev.deck_left };
       break;
     case "robber_moved":
       state.robber = ev.to_hex as number | null;   // null: it went where this player cannot see

@@ -2689,3 +2689,23 @@ msgstr "%(m)d min"
 #, python-format
 msgid "%(h)d h %(m)02d min"
 msgstr "%(h)d h %(m)02d min"
+
+#: lobby/setting_labels.py
+msgid ""
+"Dice deck: every combination of the dice comes up once per deck, so the "
+"numbers follow their odds exactly."
+msgstr ""
+"Mazo de dados: cada combinación de los dados sale una vez por mazo, así los "
+"números siguen exactamente su probabilidad."
+
+#: lobby/setting_labels.py
+msgid "Dice deck: shuffle again when this many cards are left"
+msgstr "Mazo de dados: barajar de nuevo cuando queden estas cartas"
+
+#: lobby/setting_labels.py
+msgid "Extra seconds after a 7"
+msgstr "Segundos extra después de un 7"
+
+#: lobby/setting_labels.py
+msgid "The next roll waits this much longer after a 7, to deal with the raider."
+msgstr "La siguiente tirada espera este tiempo más después de un 7, para atender al saqueador."
