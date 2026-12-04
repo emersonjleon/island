@@ -8,7 +8,7 @@ from engine.settings.enums import BuildKind
 from engine.settings import load_preset
 from engine.sim.bots import make_bot
 from engine.sim.runner import Simulation
-from engine.rules.visibility import update_visibility
+from engine.rules.visibility import lift_fog, update_visibility
 from engine.events import Built
 from engine.state import Building
 from engine.tests.fixtures import make_seats, make_settings, standard_board
@@ -156,11 +156,15 @@ class HiddenNumbersTest(unittest.TestCase):
 
 
 class LiveFogTest(unittest.TestCase):
-    """Live fog: others' settlers and new buildings show only while in sight; buildings
-    and roads out of sight stay as last seen."""
+    """Any fog (Live fog here; the subclasses run the same checks for the others):
+    others' settlers and new buildings show only while in sight. Out of sight, buildings
+    and roads stay as last seen under Growing sight and Explored; under Live fog nothing
+    of the others shows there."""
+
+    MAP: dict[str, Any] = LIVE
 
     def setUp(self) -> None:
-        self.state, _ = new_state(LIVE)
+        self.state, _ = new_state(self.MAP)
         s = self.state
         self.sid = s.players[0].settler_ids[0]
         self.home = s.settlers[self.sid].vertex
@@ -171,6 +175,9 @@ class LiveFogTest(unittest.TestCase):
         # far away: where the settler goes so the spot leaves its sight
         self.far = next(v for v in gb.board.land_vertices
                         if not set(sight.vertex_sight(gb, v, 1)) & set(sight.vertex_sight(gb, self.spot, 2)))
+
+    def remembers(self) -> bool:
+        return self.MAP is not LIVE
 
     def move(self, vertex: int, now: int) -> list:
         self.state.settlers[self.sid].vertex = vertex
@@ -190,14 +197,18 @@ class LiveFogTest(unittest.TestCase):
         sights = [e for e in evs if e.k == "sight" and e.seat == 0]
         self.assertEqual(len(sights), 1)
         self.assertFalse(set(s.board.board.vertex_hexes[self.spot]) & set(sights[0].in_sight))
-        # out of sight: the settlement is remembered, the settler is not shown
+        # out of sight: the settlement is remembered (not under Live fog), the settler is not shown
         p0 = views.project_state(s, 0)
-        self.assertIn({"vertex": self.spot, "seat": 1, "kind": "settlement"}, p0["buildings"])
+        remembered = {"vertex": self.spot, "seat": 1, "kind": "settlement"} in p0["buildings"]
+        self.assertEqual(remembered, self.remembers())
+        self.assertFalse([b for b in p0["buildings"] if b["seat"] != 0 and not self.remembers()])
         self.assertNotIn(other, [x["id"] for x in p0["settlers"]])
-        # it becomes a city out of sight: still a settlement for seat 0
+        # it becomes a city out of sight: still a settlement for seat 0 (nothing under Live fog)
         s.buildings[self.spot] = Building(1, BuildKind.CITY)
         update_visibility(s, 3)
-        self.assertIn({"vertex": self.spot, "seat": 1, "kind": "settlement"}, self.buildings0())
+        remembered = {"vertex": self.spot, "seat": 1, "kind": "settlement"} in self.buildings0()
+        self.assertEqual(remembered, self.remembers())
+        self.assertNotIn({"vertex": self.spot, "seat": 1, "kind": "city"}, self.buildings0())
         built = views.filter_events([Built(at=3, seat=1, kind=BuildKind.CITY, target=self.spot, points_after=3)], 0, s)
         self.assertEqual(built, [])
         # back in sight: the city shows, sent in a revealed event
@@ -217,8 +228,32 @@ class LiveFogTest(unittest.TestCase):
 
     def test_state_lists_hexes_in_sight(self) -> None:
         vis = views.project_state(self.state, 0)["visibility"]
-        self.assertEqual(vis["map"], "live_fog")
+        self.assertEqual(vis["map"], self.MAP["visibility"]["map"])
         self.assertEqual(set(vis["in_sight"]), set(sight.seat_sight(self.state, 0)))
+
+    def test_games_saved_without_a_memory_remember_what_was_seen(self) -> None:
+        s = self.state
+        s.buildings[self.spot] = Building(1, BuildKind.SETTLEMENT)
+        update_visibility(s, 1)
+        s.ext["visibility"].pop("memory", None)
+        self.move(self.far, 2)
+        remembered = {"vertex": self.spot, "seat": 1, "kind": "settlement"} in self.buildings0()
+        self.assertEqual(remembered, self.remembers())
+
+    def test_the_fog_lifts_once(self) -> None:
+        s = self.state
+        s.phase = "finished"
+        self.assertTrue([e for e in lift_fog(s, 1) if e.k == "revealed"])
+        self.assertEqual(lift_fog(s, 2), [])
+
+
+class GrowingSightOnlyTest(LiveFogTest):
+    """Growing sight: what happens out of sight is fog too (Emerson, Dec 3, 2026)."""
+    MAP = GROWING
+
+
+class ExploredSightOnlyTest(LiveFogTest):
+    MAP = EXPLORED
 
 
 class SettlerWalkTest(unittest.TestCase):

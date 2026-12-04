@@ -44,13 +44,22 @@ const CLOUD_RINGS = MIST_ALPHA.length;
 /** Diameter of one soft puff of mist, in hex radii: puffs overlap so no hex outline shows. */
 const MIST_PUFF = 3.4;
 
-/** Veil over land seen before but not in sight now: puff size (hex radii) and thickness.
- * Under Live fog what stands there is only remembered, so the veil is thicker. */
-const VEIL_PUFF = 2.2;
-const VEIL_ALPHA = 0.5;
-const VEIL_ALPHA_SEEN = 0.42;
-/** The line round the land in sight now (the field of vision). */
-const SIGHT_LINE = { width: 3, color: 0xfff3c4, alpha: 0.85 };
+/** Fog over land seen before but not in sight now: what stands there is only remembered.
+ * Puff size (hex radii) and thickness, plus smaller puffs round each hex so the edge of
+ * the field of vision is a soft, uneven bank of mist instead of a line. */
+const VEIL_PUFF = 2.3;
+const VEIL_ALPHA = 0.72;
+/** Live fog: nothing shows out of sight, so the mist there is opaque. */
+const VEIL_ALPHA_LIVE = 1;
+/** Live fog: size (hex radii) of the extra puff over hexes deep in the mist. */
+const VEIL_DEEP_PUFF = 3.4;
+/** Live fog: size of the puffs pushed outwards from hexes at the edge of the field of vision. */
+const VEIL_EDGE_PUFF = 1.9;
+const VEIL_WISPS = 3;
+const VEIL_WISP_PUFF = 1.5;
+const VEIL_WISP_ALPHA = 0.5;
+/** How long (ms) the fog takes to drift in or clear when the field of vision changes. */
+const VEIL_FADE_MS = 600;
 
 let puffTexture: Texture | null = null;
 /** A white disc that fades out towards its rim (drawn once, tinted per use). Soft
@@ -124,10 +133,11 @@ export class PixiRenderer implements Renderer {
   private settlerLabels = new Container();
   private settlerLabelText = new Map<number, Text>();
   private robberLayer = new Graphics();
-  /** Under fog: a light veil over land seen before but not in sight now, and a line
-   * round the land in sight. */
+  /** Under fog: mist over land seen before but not in sight now. Each change of the
+   * field of vision draws a new bank that fades in while the old one fades out. */
   private veilLayer = new Container();
   private veilKey = "";
+  private veilFades: { c: Container; from: number; to: number; t0: number }[] = [];
   private focusLayer = new Graphics();
   private geo: BoardGeometry | null = null;
   private board: BoardMsg | null = null;
@@ -192,6 +202,7 @@ export class PixiRenderer implements Renderer {
       this.drawOverlays();
       this.drawnVersion = store.version;
     }
+    this.fadeVeil();
     this.drawMoving(store, now);
     this.drawFocus(now);
     this.cacheBoard();
@@ -243,52 +254,89 @@ export class PixiRenderer implements Renderer {
     for (const hb of board.harbors) this.boardLayer.addChild(this.harbor(hb.vertices, hb.ratio, hb.resource));
   }
 
-  /** Under fog: veil the land the player has seen but does not see now, and draw a line
-   * round the land in sight, so the field of vision reads apart from what was seen
-   * before (under Live fog what stands out of sight is only remembered). Redrawn only
-   * when the sight changes. */
+  /** Under fog: cover the land the player has seen but does not see now with mist, so
+   * only the field of vision shows what happens now (what stands under the mist is only
+   * remembered). The edge is soft: puffs spill a little into the field of vision. A new
+   * field of vision fades in over the old one, so the fog drifts as settlers walk.
+   * Redrawn only when the sight changes. */
   private drawVeil(store: GameStore): void {
     const vis = store.state?.visibility;
     const board = store.board;
     const fog = !!board?.partial && !!vis && vis.map !== "open" && Array.isArray(vis.in_sight);
     const inSight = new Set(fog ? vis!.in_sight : []);
-    const hexes = fog ? known(board!.hexes) : [];
-    const out = hexes.filter((h) => !inSight.has(h.id));
-    const inside = hexes.filter((h) => inSight.has(h.id));
-    const key = `${vis?.map}|${out.map((h) => h.id).join(",")}|${inside.map((h) => h.id).join(",")}`;
+    const out = fog ? known(board!.hexes).filter((h) => !inSight.has(h.id)) : [];
+    const key = `${vis?.map}|${out.map((h) => h.id).join(",")}`;
     if (key === this.veilKey) return;
+    const first = this.veilKey === "" && this.veilLayer.children.length === 0;
     this.veilKey = key;
-    for (const c of this.veilLayer.removeChildren()) c.destroy();
-    const alpha = vis?.map === "live_fog" ? VEIL_ALPHA : VEIL_ALPHA_SEEN;
+    const now = performance.now();
+    for (const f of this.veilFades) f.c.alpha = this.fadeAlpha(f, now);
+    // What is on screen now fades out from where it is.
+    this.veilFades = this.veilLayer.children.map((c) => ({ c: c as Container, from: c.alpha, to: 0, t0: now }));
+    const bank = new Container();
+    const live = vis?.map === "live_fog";
+    const thick = live ? VEIL_ALPHA_LIVE : VEIL_ALPHA;
+    // Live fog: hexes deep in the mist (every neighbour out of sight too) get a big extra
+    // puff, so nothing shows through there; hexes at the edge keep the small soft puffs.
+    const outKeys = new Set(out.map((h) => `${h.q},${h.r}`));
+    const knownKeys = new Set(out.length ? known(board!.hexes).map((h) => `${h.q},${h.r}`) : []);
+    const deep = (q: number, r: number) =>
+      HEX_DIRS.every(([dq, dr]) => outKeys.has(`${q + dq},${r + dr}`) || !knownKeys.has(`${q + dq},${r + dr}`));
     for (const h of out) {
       const c = hexCenter(h.q, h.r);
-      const s = new Sprite(puff());
-      s.anchor.set(0.5);
-      s.width = s.height = VEIL_PUFF * UNIT;
-      s.position.set(c.x * UNIT, c.y * UNIT);
-      s.tint = P.CLOUD;
-      s.alpha = alpha;
-      this.veilLayer.addChild(s);
-    }
-    if (out.length && inside.length) this.veilLayer.addChild(this.sightLine(inside.map((h) => [h.q, h.r])));
-  }
-
-  /** A line along the outer edges of ``hexes`` (axial q, r): the edge of the field of vision. */
-  private sightLine(hexes: [number, number][]): Graphics {
-    const g = new Graphics();
-    const keys = new Set(hexes.map(([q, r]) => `${q},${r}`));
-    for (const [q, r] of hexes) {
-      const corners = hexCorners(q, r);
-      for (const [dq, dr] of HEX_DIRS) {
-        if (keys.has(`${q + dq},${r + dr}`)) continue;
-        // The shared side: the two corners one radius away from the neighbour's centre too.
-        const n = hexCenter(q + dq, r + dr);
-        const side = corners.filter((p) => Math.abs(Math.hypot(p.x - n.x, p.y - n.y) - 1) < 1e-6);
-        if (side.length !== 2) continue;
-        g.moveTo(side[0]!.x * UNIT, side[0]!.y * UNIT).lineTo(side[1]!.x * UNIT, side[1]!.y * UNIT);
+      if (live && deep(h.q, h.r)) bank.addChild(this.veilPuff(c.x, c.y, VEIL_DEEP_PUFF, 1));
+      else if (live) {
+        // At the edge of the field of vision: thick puffs pushed away from it, towards
+        // each side that is not in sight, so the hex and its coast are covered too.
+        for (const [dq, dr] of HEX_DIRS) {
+          const k = `${h.q + dq},${h.r + dr}`;
+          if (knownKeys.has(k) && !outKeys.has(k)) continue;
+          const n = hexCenter(h.q + dq, h.r + dr);
+          bank.addChild(this.veilPuff(c.x + (n.x - c.x) * 0.45, c.y + (n.y - c.y) * 0.45, VEIL_EDGE_PUFF, 1));
+        }
+      }
+      bank.addChild(this.veilPuff(c.x, c.y, VEIL_PUFF, thick));
+      for (let i = 0; i < VEIL_WISPS; i++) {
+        // Smaller puffs towards the corners, jittered, so the bank of mist is uneven.
+        const a = (Math.PI / 3) * (i * 2 + hexNoise(h.q, h.r, 11 + i));
+        const d = 0.45 + 0.25 * hexNoise(h.q, h.r, 21 + i);
+        bank.addChild(this.veilPuff(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, VEIL_WISP_PUFF, live ? 1 : VEIL_WISP_ALPHA));
       }
     }
-    return g.stroke({ ...SIGHT_LINE, cap: "round" });
+    bank.alpha = first ? 1 : 0;
+    this.veilLayer.addChild(bank);
+    if (!first) this.veilFades.push({ c: bank, from: 0, to: 1, t0: now });
+  }
+
+  private veilPuff(x: number, y: number, size: number, alpha: number): Sprite {
+    const s = new Sprite(puff());
+    s.anchor.set(0.5);
+    s.width = s.height = size * UNIT;
+    s.position.set(x * UNIT, y * UNIT);
+    s.tint = P.CLOUD;
+    s.alpha = alpha;
+    return s;
+  }
+
+  private fadeAlpha(f: { from: number; to: number; t0: number }, now: number): number {
+    const k = Math.min(1, Math.max(0, (now - f.t0) / VEIL_FADE_MS));
+    const e = k * k * (3 - 2 * k);   // ease in and out
+    return f.from + (f.to - f.from) * e;
+  }
+
+  /** Step the fog's fades; banks that have cleared are dropped. */
+  private fadeVeil(): void {
+    if (!this.veilFades.length) return;
+    const now = performance.now();
+    this.veilFades = this.veilFades.filter((f) => {
+      f.c.alpha = this.fadeAlpha(f, now);
+      if (now - f.t0 < VEIL_FADE_MS) return true;
+      if (f.to === 0) {
+        this.veilLayer.removeChild(f.c);
+        f.c.destroy({ children: true });
+      }
+      return false;
+    });
   }
 
   /** Whether both ends of ``edge`` are on the board this player knows. */

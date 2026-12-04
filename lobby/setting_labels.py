@@ -175,7 +175,7 @@ LABELS = {
     "settlers.block_robber": (_("Settlers guard against the raider"),
                               _("The raider cannot move onto a hex with a settler on one of its corners.")),
     # visibility
-    "visibility.map": (_("Map"), _("Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. Live fog: like Explored, but other players' settlers and new buildings show only while in sight.")),
+    "visibility.map": (_("Map"), _("Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. With both, what happens out of sight stays under the mist. Live fog: like Explored, but nothing at all shows out of sight.")),
     "visibility.hidden_numbers": (_("Numbers hidden until you discover them"), _("Each player sees only the numbers next to their own buildings or under their own settlers, not the ones other players find.")),
     "visibility.sight.road": (_("Road"), ""),
     "visibility.sight.settlement": (_("Settlement"), ""),

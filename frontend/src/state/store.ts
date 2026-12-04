@@ -152,13 +152,14 @@ function applyRevealedPieces(state: GameStateView, pieces: Partial<GameStateView
   if (pieces.robber !== undefined && pieces.robber !== null) state.robber = pieces.robber;
 }
 
-/** The land in sight changed (any fog). Under Live fog, other players' settlers,
- * constructions and the robber out of sight go (buildings and roads stay as last seen);
- * under the other fogs only the field of vision the renderer draws changes. */
+/** The land in sight changed (any fog). Other players' settlers, constructions and the
+ * robber out of sight go: with fog a player sees what happens only in their field of
+ * vision. Their buildings and roads stay as last seen, except under Live fog, where
+ * nothing of theirs shows out of sight. */
 export function applySight(state: GameStateView, board: BoardMsg, inSight: number[]): void {
   const sight = new Set(inSight);
   if (state.visibility) state.visibility.in_sight = [...inSight];
-  if (state.visibility?.map !== "live_fog") return;
+  if (!state.visibility || state.visibility.map === "open") return;
   const vertexIn = (v: number) => (board.vertices[v]?.hexes ?? []).some((h) => sight.has(h));
   const edgeIn = (e: number) => (board.edges[e]?.hexes ?? []).some((h) => sight.has(h));
   const me = state.viewer;
@@ -166,6 +167,10 @@ export function applySight(state: GameStateView, board: BoardMsg, inSight: numbe
   state.constructions = state.constructions.filter((c) => c.seat === me
     || (c.kind === "road" ? edgeIn(c.target) : vertexIn(c.target)));
   if (state.robber !== null && !sight.has(state.robber)) state.robber = null;
+  if (state.visibility.map !== "live_fog") return;
+  // Live fog: nothing of the others shows out of sight, not even what was seen there.
+  state.buildings = state.buildings.filter((b) => b.seat === me || vertexIn(b.vertex));
+  state.roads = state.roads.filter((r) => r.seat === me || edgeIn(r.edge));
 }
 
 function settler(state: GameStateView, id: number): SettlerView | undefined {

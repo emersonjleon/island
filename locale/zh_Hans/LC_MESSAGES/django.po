@@ -2181,11 +2181,11 @@ msgid ""
 "Settlers gather from age %(g)s on and keep the raider away from age %(b)s on."
 msgstr "开拓者从时代 %(g)s 起采集，从时代 %(b)s 起驱离掠夺者。"
 
-msgid "A hidden island: a light line surrounds the land in sight; land seen before is behind a veil of mist."
-msgstr "隐藏岛屿：一条浅色线围住视野内的土地；之前见过的土地蒙着一层薄雾。"
+msgid "A hidden island: only the land in sight is clear; land seen before is under the mist."
+msgstr "隐藏岛屿：只有视野内的土地是清晰的；之前见过的土地被迷雾笼罩。"
 
-msgid "The light line marks what you see now; the misty land you saw before."
-msgstr "浅色线标出你现在看到的范围；有雾的是你之前看到过的土地。"
+msgid "Clear land is what you see now; under the mist, what you saw before."
+msgstr "清晰的土地是你现在看到的；迷雾下是你之前看到的。"
 
 msgid "The island starts covered in mist. You see the land around your buildings, roads and settlers, and it stays on your map once seen."
 msgstr "岛屿一开始被迷雾覆盖。你能看到自己建筑、道路和开拓者周围的土地，见过的土地会留在地图上。"
@@ -2196,11 +2196,11 @@ msgstr "<strong>逐步扩展的视野</strong>：开拓者在停下的地方揭�
 msgid "<strong>Explored</strong>: your settler also reveals land as it walks."
 msgstr "<strong>已探索区域</strong>：开拓者行走时也会揭示土地。"
 
-msgid "<strong>Live fog</strong>: like Explored, but on land out of sight you only see other players' buildings as you last saw them."
-msgstr "<strong>实时迷雾</strong>：同“已探索区域”，但视野外的土地上只能看到你上次看到时其他玩家的建筑。"
+msgid "<strong>Live fog</strong>: like Explored, but out of sight you see nothing at all, not even what you saw there before."
+msgstr "<strong>实时迷雾</strong>：同“已探索区域”，但视野外什么都看不到，连之前在那里看到的也看不到。"
 
-msgid "A light line surrounds your field of vision, what you see right now. Land you saw before but do not see now stays under a light veil."
-msgstr "一条浅色线围住你的视野，即你此刻能看到的范围。之前见过但现在看不到的土地蒙着一层薄纱。"
+msgid "Only your field of vision shows what happens now. With Growing sight and Explored, land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them."
+msgstr "只有你的视野显示当前发生的事情。在逐步视野和已探索区域模式下，之前见过但现在看不到的土地留在迷雾下，其他玩家的建筑和道路保持你上次看到的样子。"
 
 msgid "Numbers show by default. With hidden numbers, you only see the numbers you discover yourself: next to your buildings or where your settlers stand. The ones other players find stay hidden for you."
 msgstr "默认显示数字。开启隐藏数字后，你只能看到自己发现的数字：在你的建筑旁或你的开拓者所在处。其他玩家发现的数字对你仍然隐藏。"
