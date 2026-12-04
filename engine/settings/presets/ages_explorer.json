@@ -3,5 +3,5 @@
   "visibility": {"map": "explored"},
   "ages": {"enabled": true},
   "robber": {"fish_ransom": 2},
-  "victory": {"target": 14}
+  "victory": {"target": 16}
 }

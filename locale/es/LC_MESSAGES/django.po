@@ -2167,18 +2167,18 @@ msgstr "Edad desde la que los colonos recogen"
 msgid "Age from which settlers keep the raider away"
 msgstr "Edad desde la que los colonos alejan al saqueador"
 
-msgid "The big island for 5 or 6 players, with ages. 18 points."
-msgstr "La isla grande para 5 o 6 jugadores, con edades. 18 puntos."
+msgid "The big island for 5 or 6 players, with ages. 20 points."
+msgstr "La isla grande para 5 o 6 jugadores, con edades. 20 puntos."
 
 msgid "Settlers with ages"
 msgstr "Colonos con edades"
 
 msgid ""
 "Settlers stay on the island; they gather from the Age of the Sea and keep the"
-" raider away from the Golden Age. 14 points."
+" raider away from the Golden Age. 16 points."
 msgstr ""
 "Los colonos se quedan en la isla; recogen desde la Edad del Mar y alejan al "
-"saqueador desde la Edad Dorada. 14 puntos."
+"saqueador desde la Edad Dorada. 16 puntos."
 
 msgid "Quick ages"
 msgstr "Edades rápidas"
@@ -2192,8 +2192,8 @@ msgstr "Saqueador amistoso"
 msgid "Hidden island to explore"
 msgstr "Isla oculta para explorar"
 
-msgid "Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points."
-msgstr "Colonos y edades en una isla oculta: explora para encontrar tierra y zonas de pesca. 14 puntos."
+msgid "Settlers and ages on a hidden island: explore to find land and fishing grounds. 16 points."
+msgstr "Colonos y edades en una isla oculta: explora para encontrar tierra y zonas de pesca. 16 puntos."
 
 msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "Puntos por Camino más largo / Gran ejército / Mayor población"
@@ -2211,8 +2211,14 @@ msgstr ""
 "La isla clásica, pero el saqueador no molesta a quien tiene menos de 3 "
 "puntos, y lo que roba vuelve al banco."
 
-msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points."
-msgstr "Dados y construcciones rápidos con edades: la Edad del Mar no pide ciudad y la investigación es más corta. 10 puntos."
+msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points."
+msgstr "Dados y construcciones rápidos con edades: la Edad del Mar no pide ciudad y la investigación es más corta. 12 puntos."
+
+msgid "Epic ages"
+msgstr "Gran época"
+
+msgid "A long game on a very big island with ages and many pieces, for up to 6 players. 30 points."
+msgstr "Una partida larga en una isla muy grande, con edades y muchas piezas, para hasta 6 jugadores. 30 puntos."
 
 msgid "Explorers of the ages"
 msgstr "Exploradores de las edades"

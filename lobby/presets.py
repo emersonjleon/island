@@ -29,10 +29,11 @@ PRESET_INFO = {
 # New game types: not shown as cards, only as starting points at the top of Custom.
 EXPERIMENTAL_INFO = {
     "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points.")),
-    "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 18 points.")),
-    "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points.")),
-    "ages_settlers": (_("Settlers with ages"), _("Settlers stay on the island; they gather from the Age of the Sea and keep the raider away from the Golden Age. 14 points.")),
-    "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points.")),
+    "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 20 points.")),
+    "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points.")),
+    "ages_epic": (_("Epic ages"), _("A long game on a very big island with ages and many pieces, for up to 6 players. 30 points.")),
+    "ages_settlers": (_("Settlers with ages"), _("Settlers stay on the island; they gather from the Age of the Sea and keep the raider away from the Golden Age. 16 points.")),
+    "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 16 points.")),
     "settlers": (_("Settlers"), _("Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the raider away.")),
     "explorer": (_("Explorer"), _("Settlers, and the island is hidden: you see only the land you have explored.")),
     "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 3 points, and what it takes goes back to the bank.")),

@@ -385,6 +385,7 @@ puerto 2:1 de pescado no hizo falta para estos números.
   (`ages.settler_guard_age`).
 - Metas: Edades 14 puntos, Grande con edades 17.
 - Metas (Emerson, 3 dic 2026): Edades 16 puntos, Grande con edades 18, para que haya tiempo de navegar en la Edad del Mar.
+- Metas (Emerson, 4 dic 2026, "subir las metas en general"): Edades rápidas 12, Colonos con edades 16, Exploradores de las edades 16, Grande con edades 20, y un preset nuevo Gran época (`ages_epic`): isla de 48 hexágonos, 8 poblados, 6 ciudades, 6 megaciudades, 25 caminos, 30 puntos.
 
 ### Cambios de Emerson (24 y 25 nov 2026)
 

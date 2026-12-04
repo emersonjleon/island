@@ -2006,16 +2006,16 @@ msgstr "从哪个时代起拓荒者开始采集"
 msgid "Age from which settlers keep the raider away"
 msgstr "从哪个时代起拓荒者能挡住掠夺者"
 
-msgid "The big island for 5 or 6 players, with ages. 18 points."
-msgstr "适合 5 或 6 名玩家的大岛，带时代。18 分。"
+msgid "The big island for 5 or 6 players, with ages. 20 points."
+msgstr "适合 5 或 6 名玩家的大岛，带时代。20 分。"
 
 msgid "Settlers with ages"
 msgstr "拓荒者与时代"
 
 msgid ""
 "Settlers stay on the island; they gather from the Age of the Sea and keep the"
-" raider away from the Golden Age. 14 points."
-msgstr "拓荒者留在岛上；从海洋时代起采集，从黄金时代起挡住掠夺者。14 分。"
+" raider away from the Golden Age. 16 points."
+msgstr "拓荒者留在岛上；从海洋时代起采集，从黄金时代起挡住掠夺者。16 分。"
 
 msgid "Quick ages"
 msgstr "快速时代"
@@ -2029,8 +2029,8 @@ msgstr "友好的掠夺者"
 msgid "Hidden island to explore"
 msgstr "需要探索的隐藏岛屿"
 
-msgid "Settlers and ages on a hidden island: explore to find land and fishing grounds. 14 points."
-msgstr "隐藏岛屿上的拓荒者与时代：探索以找到土地和渔场。14 分。"
+msgid "Settlers and ages on a hidden island: explore to find land and fishing grounds. 16 points."
+msgstr "隐藏岛屿上的拓荒者与时代：探索以找到土地和渔场。16 分。"
 
 msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "皇家大道 / 最强民兵 / 最多人口的分数"
@@ -2046,8 +2046,14 @@ msgid ""
 "points, and what it takes goes back to the bank."
 msgstr "经典岛屿，但掠夺者不会打扰少于 3 分的玩家，抢走的牌回到银行。"
 
-msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 10 points."
-msgstr "带时代的快速骰子和建造：海洋时代不需要城市，研究更短。10 分。"
+msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points."
+msgstr "带时代的快速骰子和建造：海洋时代不需要城市，研究更短。12 分。"
+
+msgid "Epic ages"
+msgstr "史诗时代"
+
+msgid "A long game on a very big island with ages and many pieces, for up to 6 players. 30 points."
+msgstr "在带时代的超大岛屿上进行的长局，棋子很多，最多 6 名玩家。30 分。"
 
 msgid "Explorers of the ages"
 msgstr "时代探险家"
