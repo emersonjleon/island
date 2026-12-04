@@ -4,7 +4,11 @@
 
 1. **Land**: the first ``land_hexes`` hexes of the spiral, surrounded by
    ``sea_margin`` rings of sea (``Board.spiral_island``). Only the ``spiral``
-   shape exists in stage 1.
+   shape exists in stage 1. With ``islands.layout == "mother"`` the spiral has
+   ``land_hexes - count * size`` hexes and ``count`` islets of ``size`` hexes
+   are placed around it (see :func:`_mother_land`); terrain then never puts a
+   desert on an islet, fishing grounds use every coastline and harbors stay on
+   the starting island.
 2. **Terrain**: the resolved terrain counts, shuffled over the land hexes.
 3. **Fishing grounds**: sea hexes next to land, taken in outer-coastline order,
    evenly spaced with a random rotation offset. ``fishing_grounds.min_gap`` is
@@ -25,8 +29,8 @@
    or with ``random_land``, a random land hex. ``None`` if the robber is
    disabled (``settings.robber.enabled``).
 
-Randomness: everything comes from ``rng``, in the order terrain, fishing
-grounds, tokens, harbors, robber. With ``board.layout == "seeded"`` and
+Randomness: everything comes from ``rng``, in the order islets (``mother``
+only), terrain, fishing grounds, tokens, harbors, robber. With ``board.layout == "seeded"`` and
 ``board.seed`` set, a fresh ``Rng(board.seed)`` is used instead and the passed
 ``rng`` is left untouched, so a seeded layout is the same in every game.
 
@@ -41,9 +45,11 @@ from typing import Any
 
 from engine.board import coords
 from engine.board.model import GeneratedBoard, Harbor
-from engine.board.topology import Board
+from engine.board.topology import Board, land_islands, sea_around
 from engine.rng import Rng
-from engine.settings.enums import TERRAIN_RESOURCE, BoardLayout, BoardShape, Resource, RobberStart, Terrain
+from engine.settings.enums import (
+    TERRAIN_RESOURCE, BoardLayout, BoardShape, IslandLayout, Resource, RobberStart, Terrain,
+)
 from engine.settings.models import GameSettings
 from engine.settings.resolve import ResolvedBoardCounts, resolve_board_counts
 
@@ -75,12 +81,22 @@ def generate_board(settings: GameSettings, rng: Rng) -> GeneratedBoard:
         raise BoardGenerationError("board.terrain_count_mismatch", terrain=counts.land_hexes,
                                    land_hexes=bs.land_hexes)
 
-    board = Board.spiral_island(bs.land_hexes, bs.sea_margin)
-    coast_edges = _outer_coast(board)
+    mother = bs.islands.layout == IslandLayout.MOTHER
+    if mother:
+        land = _mother_land(settings, rng)
+        board = Board(land, sea_around(land, bs.sea_margin))
+        coast_edges = _all_outer_coasts(board)
+        harbor_coast = _outer_coast(board)  # the starting island: islets are reached late
+    else:
+        board = Board.spiral_island(bs.land_hexes, bs.sea_margin)
+        coast_edges = _outer_coast(board)
+        harbor_coast = coast_edges
     terrain = _place_terrain(board, counts, rng)
+    if mother:
+        terrain = _deserts_home(board, terrain, rng)
     fishing = _place_fishing(board, coast_edges, counts.fishing_count, bs.fishing_grounds.min_gap, rng)
     token = _place_tokens(board, terrain, fishing, counts, settings, rng)
-    harbors = _place_harbors(board, coast_edges, set(fishing), counts, settings, rng)
+    harbors = _place_harbors(board, harbor_coast, set(fishing), counts, settings, rng)
     robber = _robber_start(board, terrain, settings, rng)
     return GeneratedBoard(board=board, terrain=terrain, token=token, fishing=frozenset(fishing),
                           harbors=harbors, robber_start=robber)
@@ -98,6 +114,89 @@ def _outer_coast(board: Board) -> list[int]:
     if not outer:
         raise BoardGenerationError("board.no_coastline")
     return max(outer, key=len)
+
+
+def _all_outer_coasts(board: Board) -> list[int]:
+    """Edge ids of every outer coastline (one per island), cycle after cycle."""
+    out = [e for c, outer in zip(board.coastline_cycles(), board.coastline_is_outer()) if outer for e in c]
+    if not out:
+        raise BoardGenerationError("board.no_coastline")
+    return out
+
+
+def _spiral_radius(size: int) -> int:
+    """Rings a spiral of ``size`` hexes reaches (1 hex: 0; 2..7: 1; 8..19: 2; ...)."""
+    radius, total = 0, 1
+    while total < size:
+        radius += 1
+        total += 6 * radius
+    return radius
+
+
+def _min_distance(hexes: Sequence[coords.Hex], others: Sequence[coords.Hex]) -> int:
+    return min(coords.hex_distance(a, b) for a in hexes for b in others)
+
+
+def _mother_land(settings: GameSettings, rng: Rng) -> set[coords.Hex]:
+    """The starting island (a spiral at the origin) and its islets.
+
+    Islet ``i`` aims outward from the coast edge ``i * L // count`` of the starting
+    island's ``L`` coast edges (from a random offset), at a random gap between
+    ``gap_min`` and ``gap_max`` sea hexes. The first spot near that aim (nearest
+    first, ties by coordinates) whose islet keeps at least ``gap_min`` sea hexes from
+    all land and at most ``gap_max`` from the starting island is taken.
+    """
+    bs = settings.board
+    isl = bs.islands
+    main = coords.spiral((0, 0), bs.main_island_hexes)
+    main_board = Board(main)
+    coast = _outer_coast(main_board)
+    n = len(coast)
+    offset = rng.randbelow(n)
+    radius = _spiral_radius(isl.size)
+    land: set[coords.Hex] = set(main)
+    for i in range(isl.count):
+        edge = main_board.edges[coast[(offset + i * n // isl.count) % n]]
+        inside, outside = sorted(coords.edge_hexes(edge), key=lambda h: h not in land)
+        dq, dr = outside[0] - inside[0], outside[1] - inside[1]
+        step = isl.gap_min + rng.randbelow(isl.gap_max - isl.gap_min + 1) + 1 + radius
+        aim = (inside[0] + dq * step, inside[1] + dr * step)
+        islet = _islet_near(aim, land, main, isl.size, isl.gap_min, isl.gap_max, radius)
+        if islet is None:
+            raise BoardGenerationError("board.islands_unplaceable", count=isl.count, size=isl.size,
+                                       gap_min=isl.gap_min, gap_max=isl.gap_max)
+        land.update(islet)
+    return land
+
+
+def _islet_near(aim: coords.Hex, land: set[coords.Hex], main: Sequence[coords.Hex], size: int, gap_min: int,
+                gap_max: int, radius: int) -> list[coords.Hex] | None:
+    reach = gap_max + radius + 1
+    spots = [h for r in range(reach + 1) for h in coords.hex_ring(aim, r)]
+    spots.sort(key=lambda h: (coords.hex_distance(aim, h), h))
+    taken = sorted(land)
+    for centre in spots:
+        islet = coords.spiral(centre, size)
+        if _min_distance(islet, taken) > gap_min and _min_distance(islet, main) <= gap_max + 1:
+            return islet
+    return None
+
+
+def _deserts_home(board: Board, terrain: tuple[Terrain | None, ...], rng: Rng) -> tuple[Terrain | None, ...]:
+    """Swap every desert that fell on an islet with a random non-desert hex of the starting island."""
+    islands = land_islands(board)
+    home = islands[0]
+    out = list(terrain)
+    for island in islands[1:]:
+        for h in island:
+            if out[h] is not Terrain.DESERT:
+                continue
+            swaps = [m for m in home if out[m] is not Terrain.DESERT]
+            if not swaps:
+                break
+            m = swaps[rng.randbelow(len(swaps))]
+            out[h], out[m] = out[m], out[h]
+    return tuple(out)
 
 
 def _place_terrain(board: Board, counts: ResolvedBoardCounts, rng: Rng) -> tuple[Terrain | None, ...]:
