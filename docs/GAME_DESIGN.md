@@ -187,12 +187,13 @@ Every number in this doc is a customizable variable, and the code never hard-cod
 
 | Preset | Purpose | Key settings |
 | --- | --- | --- |
-| Classic (default) | The classic hex-island game, played in real time | Settlers walk to build the first 2 settlements from starting materials, then everything connects to your roads; open map, or Growing sight on large islands; 15 s rolls; 10 points |
+| Classic (default) | The classic hex-island game, played in real time | Settlers walk to build the first 2 settlements from starting materials, then everything connects to your roads; open map, or Growing sight on large islands; 10 s rolls; 10 points |
 | Settlers (variation) | Characters walk to build | As Classic, but a settler must stand on the site to build |
 | Explorer (variation) | Discovery and scouting | Explored fog, hidden numbers, settlers, 20 s rolls |
-| Blitz | Short games | 10 s rolls, 7 points |
-| Big | 5 or 6 players | 30 hexes, 10 s rolls, 12 points |
-| Huge | 7 or more players | 48 hexes, 5 s rolls, 14 points |
+| Blitz | Short games | 6 s rolls, 7 points |
+| Big | 5 or 6 players | 30 hexes, 12 s rolls, 12 points |
+| Huge | 7 or more players | 48 hexes, 10 s rolls, 14 points |
+| Ages | Classic with ages | 15 s rolls, 16 points |
 
 **Setting groups.**
 
@@ -245,7 +246,7 @@ New user-facing text uses these names.
 - [x] Default preset: Classic. Settlers walk to build the first 2 settlements, wherever their player prefers; after that everything connects to the road network. Settlers doing all the building is a later variation.
 - [x] Visibility: Growing sight, optional, for large islands.
 - [x] Robber on a 7: nobody controls it; it moves to a random neighbouring hex. Only a knight card lets a player move it, up to 3 hexes.
-- [x] Roll interval: 15 seconds in Classic (Blitz and Big 10 s, Huge 5 s; Emerson, Nov 17, 2026).
+- [x] Roll interval: 10 seconds in Classic, Blitz 6 s, Big 12 s, Huge 10 s, Ages 15 s (Emerson, Dec 4, 2026; was Classic 15 s, Blitz and Big 10 s, Huge 5 s on Nov 17).
 - [x] Computer players: not in version 1.
 - [x] Players need accounts to play.
 - [x] Megacities (upgrade of a city: 4 cards per roll, 3 points) so full islands cannot stall a game. Added Oct 26, 2026 (not yet in the Claude Docs version).
