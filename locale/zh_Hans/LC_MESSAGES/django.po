@@ -1824,10 +1824,6 @@ msgid "Longest game (up to %(n)s min)"
 msgstr "最长的游戏（不超过 %(n)s 分钟）"
 
 #, python-format
-msgid "%(n)s min"
-msgstr "%(n)s 分钟"
-
-#, python-format
 msgid "Bots: %(label)s"
 msgstr "机器人：%(label)s"
 
