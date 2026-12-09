@@ -24,7 +24,7 @@ from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from engine.settings.enums import BuildKind, DevCardKind, InfoVisibility, ProductionLog, Resource
+from engine.settings.enums import BuildKind, DevCardKind, InfoVisibility, ProductionLog, Resource, ScoreVisibility
 from engine.settings.models import VisibilitySettings
 
 __all__ = [
@@ -209,6 +209,13 @@ class Built(Event):
     target: int
     points_after: int
 
+    def public(self, viewer: int | None, vis: VisibilitySettings) -> dict[str, Any] | None:
+        """With hidden scores, other players get it without ``points_after``."""
+        d = self.to_dict()
+        if vis.scores is not ScoreVisibility.SHOWN and viewer != self.seat:
+            del d["points_after"]
+        return d
+
 
 # ------------------------------------------------------------------ setup
 class SetupComplete(Event):
@@ -248,9 +255,15 @@ class Traded(Event):
 
 # ---------------------------------------------------------------- victory
 class Points(Event):
+    """With ``visibility.scores = hidden_until_end`` only the player gets their own score
+    (everyone sees all scores in ``GameOver``)."""
     k: Literal["points"] = "points"
+    audience: ClassVar[Literal["public", "private"]] = "private"
     seat: int
     points: int
+
+    def redacted(self, vis: VisibilitySettings) -> dict[str, Any] | None:
+        return self.to_dict() if vis.scores is ScoreVisibility.SHOWN else None
 
 
 class LongestRoad(Event):

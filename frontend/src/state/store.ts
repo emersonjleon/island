@@ -301,8 +301,10 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.constructions = state.constructions.filter((c) => !(c.target === target && c.kind === kind && c.seat === seat));
       if (kind === "road") state.roads = [...state.roads, { edge: target, seat }];
       else state.buildings = [...state.buildings.filter((b) => b.vertex !== target), { kind, seat, vertex: target }];
-      setPlayer(state, seat, { points: num(ev.points_after) });
-      pushPoints(state, seat, num(ev.at ?? state.now), num(ev.points_after));
+      if (ev.points_after != null) {
+        setPlayer(state, seat, { points: num(ev.points_after) });
+        pushPoints(state, seat, num(ev.at ?? state.now), num(ev.points_after));
+      }
       // Mirror engine/rules/setup.py on_built: before a player's setup is done, their
       // settlements and roads use up setup slots (the server sends no event for this).
       const p = state.players.find((x) => x.seat === seat);

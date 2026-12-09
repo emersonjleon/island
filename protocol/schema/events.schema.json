@@ -1084,6 +1084,7 @@
     },
     "Points": {
       "additionalProperties": false,
+      "description": "With ``visibility.scores = hidden_until_end`` only the player gets their own score\n(everyone sees all scores in ``GameOver``).",
       "properties": {
         "at": {
           "title": "At",

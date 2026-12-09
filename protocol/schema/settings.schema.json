@@ -2697,6 +2697,7 @@
     "robber.fish_ransom",
     "robber.friendly_min_points",
     "robber.may_enter_fishing",
+    "robber.steal_rounding=ceil",
     "robber.stolen_to_bank",
     "settlers.block_robber",
     "settlers.builder_required=always",
@@ -2714,6 +2715,7 @@
     "visibility.map=explored",
     "visibility.map=growing",
     "visibility.map=live_fog",
+    "visibility.scores=hidden_until_end",
     "visibility.sight"
   ],
   "x-implemented-stage": 2,
