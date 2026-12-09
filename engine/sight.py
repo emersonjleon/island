@@ -127,6 +127,8 @@ def piece_sight(state: GameState, kind: BuildKind, target: int) -> set[int]:
     sight = state.settings.visibility.sight
     if kind is BuildKind.ROAD:
         return edge_sight(state.board, target, sight.road)
+    if kind is BuildKind.ROUTE:
+        return edge_sight(state.board, target, sight.route)
     r = {BuildKind.SETTLEMENT: sight.settlement, BuildKind.CITY: sight.city,
          BuildKind.MEGACITY: sight.megacity}[kind]
     return vertex_sight(state.board, target, r)
@@ -156,6 +158,9 @@ def seat_sight(state: GameState, seat: int) -> set[int]:
     for e, s in state.roads.items():
         if s == seat:
             out |= piece_sight(state, BuildKind.ROAD, e)
+    for e, s in state.routes.items():
+        if s == seat:
+            out |= piece_sight(state, BuildKind.ROUTE, e)
     if settlers_reveal(state, seat):
         for st in state.settlers.values():
             if st.seat == seat:

@@ -30,7 +30,7 @@ __all__ = [
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
-    "AgesSettings", "IslandSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
+    "AgesSettings", "IslandSettings", "NavigationSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
 
 IMPLEMENTED_STAGE = 2
@@ -164,6 +164,9 @@ class IslandSettings(_Group):
     """Fewest sea hexes between two islands."""
     gap_max: int = setting(4, label="settings.board.islands.gap_max", ge=1, le=8)
     """Most sea hexes between an islet and the starting island."""
+    dominion_points: int = setting(1, label="settings.board.islands.dominion_points", ge=0, le=5)
+    """Island dominion (WP41): points for the player with the biggest building on each island
+    other than the starting one. A tie keeps the holder."""
 
     @model_validator(mode="after")
     def _gaps_ordered(self) -> Self:
@@ -287,6 +290,9 @@ class CostSettings(_Group):
     settler: ResourceMap = setting(
         {Resource.WOOL: 1, Resource.GRAIN: 1, Resource.FISH: 2},
         label="settings.economy.costs.settler", stage=3)
+    route: ResourceMap = setting({Resource.LUMBER: 1, Resource.WOOL: 1},
+                                 label="settings.economy.costs.route", stage=3)
+    """A sea route (hull and sail)."""
 
 
 class ProductionSettings(_Group):
@@ -350,6 +356,8 @@ class PieceSettings(_Group):
     cities: int = setting(4, label="settings.pieces.cities", ge=0, le=100)
     megacities: int = setting(4, label="settings.pieces.megacities", ge=0, le=100)
     """Megacities upgrade an own city (the city piece returns). 0 disables them."""
+    routes: int = setting(15, label="settings.pieces.routes", stage=3, ge=0, le=200)
+    """Sea routes (``navigation.enabled``)."""
 
 
 # ----------------------------------------------------------------------- build
@@ -358,6 +366,7 @@ class BuildTimeSettings(_Group):
     settlement: int = setting(8000, label="settings.build.time_ms.settlement", ge=0, le=600000)
     city: int = setting(10000, label="settings.build.time_ms.city", ge=0, le=600000)
     megacity: int = setting(15000, label="settings.build.time_ms.megacity", ge=0, le=600000)
+    route: int = setting(4500, label="settings.build.time_ms.route", stage=3, ge=0, le=600000)
 
 
 class BuildSettings(_Group):
@@ -457,6 +466,7 @@ class SightSettings(_Group):
     settlement: int = setting(1, label="settings.visibility.sight.settlement", ge=0, le=10)
     city: int = setting(2, label="settings.visibility.sight.city", ge=0, le=10)
     megacity: int = setting(3, label="settings.visibility.sight.megacity", ge=0, le=10)
+    route: int = setting(1, label="settings.visibility.sight.route", ge=0, le=10)
     settler: int = setting(1, label="settings.visibility.sight.settler", ge=0, le=10)
 
 
@@ -575,7 +585,8 @@ class AgesSettings(_Group):
     with fish) and waiting a research time, for points and bonuses."""
     enabled: bool = setting(False, label="settings.ages.enabled")
     unlock: dict[BuildKind, Annotated[int, Field(ge=1, le=3)]] = setting(
-        {BuildKind.ROAD: 1, BuildKind.SETTLEMENT: 1, BuildKind.CITY: 1, BuildKind.MEGACITY: 3},
+        {BuildKind.ROAD: 1, BuildKind.SETTLEMENT: 1, BuildKind.CITY: 1, BuildKind.MEGACITY: 3,
+         BuildKind.ROUTE: 2},
         label="settings.ages.unlock")
     """The age each construction needs (missing kinds: age I)."""
     dev_tiers: bool = setting(True, label="settings.ages.dev_tiers")
@@ -590,6 +601,16 @@ class AgesSettings(_Group):
     settler_guard_age: int = setting(3, label="settings.ages.settler_guard_age", ge=1, le=3)
     """With ages on, settlers only keep the robber away (``settlers.block_robber``) for players
     in this age or later."""
+
+
+# ------------------------------------------------------------------- navigation
+class NavigationSettings(_Group):
+    """Sailing (islands design, WP41). With ages on, sea routes also need
+    ``ages.unlock.route`` (the Age of the Sea)."""
+    enabled: bool = setting(False, label="settings.navigation.enabled")
+    """Sea routes may be built (off by default, also with ages)."""
+    routes_count_for_longest_road: bool = setting(True, label="settings.navigation.routes_count_for_longest_road")
+    """Sea routes and roads together make the longest road."""
 
 
 # -------------------------------------------------------------------- dev cards
@@ -672,6 +693,7 @@ class GameSettings(_Group):
     trading: TradingSettings = setting(label="settings.trading", factory=TradingSettings)
     dev_cards: DevCardSettings = setting(label="settings.dev_cards", stage=2, factory=DevCardSettings)
     ages: AgesSettings = setting(label="settings.ages", stage=3, factory=AgesSettings)
+    navigation: NavigationSettings = setting(label="settings.navigation", stage=3, factory=NavigationSettings)
 
     @model_validator(mode="after")
     def _check_stage(self, info: ValidationInfo) -> Self:

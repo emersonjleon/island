@@ -52,6 +52,8 @@ AGES_SETTINGS = {"ages": {"enabled": True, "age2": {"requires": {"cities": 0}, "
                           "age3": {"requires": {"cities": 0}}},
                  "settlers": {"leave_after_setup": False}}   # a third, short game for the age events
                                                              # (Largest Population needs settlers)
+ISLANDS_SETTINGS = {"board": {"land_hexes": 35, "islands": {"layout": "mother"}},
+                    "navigation": {"enabled": True}}   # a fourth game, for island dominion
 
 
 # ------------------------------------------------------------------- codes
@@ -120,7 +122,7 @@ def fixtures() -> dict[str, Any]:
                      board=standard_board(), on_events=fog_batches.append)
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
-    ages_batches = _ages_batches()
+    ages_batches = _ages_batches() + _islands_batches()
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -168,6 +170,28 @@ def _ages_batches() -> list[tuple[list[Any], Any]]:
     give_and_advance()
     batches.append(game.apply(st, 0, {"a": "cancel_age"}, st.now_ms))
     return [(b, st) for b in batches]
+
+
+def _islands_batches() -> list[tuple[list[Any], Any]]:
+    """A mother-island game: a settlement of seat 0 appears on an islet (put there by hand,
+    as bots do not sail yet) and takes its dominion."""
+    from engine.board.topology import land_islands
+    from engine.rules import dominion
+    from engine.settings.enums import BuildKind
+    from engine.state import Building
+    sim = Simulation(make_settings(ISLANDS_SETTINGS, implemented_stage=3), make_seats(FIXTURE_SEATS), FIXTURE_SEED,
+                     [make_bot("greedy", i, FIXTURE_SEED * 1000 + i) for i in range(FIXTURE_SEATS)])
+    st = sim.state
+    while not st.finished and len(st.dice_history) < 2:
+        sim.step()
+    b = st.board.board
+    islet = set(land_islands(b)[1])
+    v = next(v for v in b.land_vertices if any(h in islet for h in b.vertex_hexes[v])
+             and not any(x in st.buildings for x in (v, *b.vertex_neighbors[v])))
+    st.buildings[v] = Building(0, BuildKind.SETTLEMENT)
+    st.players[0].pieces_left[BuildKind.SETTLEMENT] -= 1
+    st.players[0].points += st.settings.victory.building_points.settlement
+    return [(dominion.update_dominion(st, st.now_ms), st)]
 
 
 def age_state_of(state: Any) -> int:

@@ -81,6 +81,10 @@ msgstr "城市"
 msgid "Megacity"
 msgstr "大都市"
 
+#: lobby/setting_labels.py
+msgid "Sea route"
+msgstr "海上航线"
+
 #: config/settings/base.py:110
 msgid "English"
 msgstr "English"

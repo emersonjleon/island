@@ -286,6 +286,7 @@ KEY_LABELS = {
     "settlement": _("Settlement"),
     "city": _("City"),
     "megacity": _("Megacity"),
+    "route": _("Sea route"),
     "knight": _("Soldier"),
     "victory_point": _("Monument"),
     "road_building": _("Road crew"),

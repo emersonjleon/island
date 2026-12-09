@@ -81,6 +81,10 @@ msgstr "Ciudad"
 msgid "Megacity"
 msgstr "Metrópolis"
 
+#: lobby/setting_labels.py
+msgid "Sea route"
+msgstr "Ruta marítima"
+
 #: config/settings/base.py:110
 msgid "English"
 msgstr "English"

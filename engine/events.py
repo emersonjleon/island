@@ -33,7 +33,7 @@ __all__ = [
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerLeft", "ConstructionStarted",
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
-    "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation",
+    "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion",
 ]
 
 ResMap = dict[Resource, int]
@@ -346,6 +346,8 @@ class Buildable(Event):
     settlements: list[int]
     cities: list[int]
     megacities: list[int] = Field(default_factory=list)
+    routes: list[int] = Field(default_factory=list)
+    """Sea routes (only with ``navigation.enabled``)."""
 
 
 class Resigned(Event):
@@ -452,12 +454,22 @@ class LargestPopulation(Event):
     population: dict[int, int]
 
 
+class IslandDominion(Event):
+    """The holder of an island's dominion changed (islands design, WP41): ``island`` is the
+    index in :func:`engine.board.topology.land_islands` (0 is the starting island, never
+    held); ``seat`` None: nobody holds it."""
+    k: Literal["island_dominion"] = "island_dominion"
+    island: int
+    seat: int | None
+    previous: int | None
+
+
 _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerLeft, ConstructionStarted, ConstructionCancelled, Built,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
-    LargestPopulation,
+    LargestPopulation, IslandDominion,
 )
 EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _EVENT_CLASSES}
 
@@ -466,7 +478,8 @@ AnyEvent = Annotated[
     | SettlerStepEvent | SettlerArrived | SettlerLeft | ConstructionStarted | ConstructionCancelled | Built
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
-    | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation,
+    | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
+    | IslandDominion,
     Field(discriminator="k"),
 ]
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(AnyEvent)

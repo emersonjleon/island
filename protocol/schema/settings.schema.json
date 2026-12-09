@@ -345,6 +345,7 @@
             "city": 1,
             "megacity": 3,
             "road": 1,
+            "route": 2,
             "settlement": 1
           },
           "description": "The age each construction needs (missing kinds: age I).",
@@ -570,7 +571,8 @@
         "road",
         "settlement",
         "city",
-        "megacity"
+        "megacity",
+        "route"
       ],
       "title": "BuildKind",
       "type": "string"
@@ -637,6 +639,15 @@
           "minimum": 0,
           "stage": 1,
           "title": "Road",
+          "type": "integer"
+        },
+        "route": {
+          "default": 4500,
+          "label": "settings.build.time_ms.route",
+          "maximum": 600000,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Route",
           "type": "integer"
         },
         "settlement": {
@@ -918,6 +929,25 @@
           },
           "stage": 1,
           "title": "Road",
+          "type": "object"
+        },
+        "route": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "default": {
+            "lumber": 1,
+            "wool": 1
+          },
+          "description": "A sea route (hull and sail).",
+          "label": "settings.economy.costs.route",
+          "propertyNames": {
+            "$ref": "#/$defs/Resource"
+          },
+          "stage": 3,
+          "title": "Route",
           "type": "object"
         },
         "settlement": {
@@ -1497,6 +1527,16 @@
           "title": "Count",
           "type": "integer"
         },
+        "dominion_points": {
+          "default": 1,
+          "description": "Island dominion (WP41): points for the player with the biggest building on each island\nother than the starting one. A tie keeps the holder.",
+          "label": "settings.board.islands.dominion_points",
+          "maximum": 5,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Dominion Points",
+          "type": "integer"
+        },
         "gap_max": {
           "default": 4,
           "description": "Most sea hexes between an islet and the starting island.",
@@ -1642,6 +1682,30 @@
       "title": "MoveOnSeven",
       "type": "string"
     },
+    "NavigationSettings": {
+      "additionalProperties": false,
+      "description": "Sailing (islands design, WP41). With ages on, sea routes also need\n``ages.unlock.route`` (the Age of the Sea).",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Sea routes may be built (off by default, also with ages).",
+          "label": "settings.navigation.enabled",
+          "stage": 1,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "routes_count_for_longest_road": {
+          "default": true,
+          "description": "Sea routes and roads together make the longest road.",
+          "label": "settings.navigation.routes_count_for_longest_road",
+          "stage": 1,
+          "title": "Routes Count For Longest Road",
+          "type": "boolean"
+        }
+      },
+      "title": "NavigationSettings",
+      "type": "object"
+    },
     "PieceSettings": {
       "additionalProperties": false,
       "properties": {
@@ -1671,6 +1735,16 @@
           "minimum": 0,
           "stage": 1,
           "title": "Roads",
+          "type": "integer"
+        },
+        "routes": {
+          "default": 15,
+          "description": "Sea routes (``navigation.enabled``).",
+          "label": "settings.pieces.routes",
+          "maximum": 200,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Routes",
           "type": "integer"
         },
         "settlements": {
@@ -2246,6 +2320,15 @@
           "title": "Road",
           "type": "integer"
         },
+        "route": {
+          "default": 1,
+          "label": "settings.visibility.sight.route",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Route",
+          "type": "integer"
+        },
         "settlement": {
           "default": 1,
           "label": "settings.visibility.sight.settlement",
@@ -2539,6 +2622,11 @@
       "$ref": "#/$defs/EconomySettings",
       "label": "settings.economy",
       "stage": 1
+    },
+    "navigation": {
+      "$ref": "#/$defs/NavigationSettings",
+      "label": "settings.navigation",
+      "stage": 3
     },
     "pieces": {
       "$ref": "#/$defs/PieceSettings",

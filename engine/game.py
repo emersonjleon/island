@@ -83,7 +83,7 @@ SIG_PRODUCED = "produced"
 RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "trade", "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population",
+    "largest_population", "dominion",
 )
 
 
@@ -210,10 +210,13 @@ def _check_seats(settings: GameSettings, seats: list[SeatInfo]) -> None:
 
 def _new_player(settings: GameSettings, info: SeatInfo) -> PlayerState:
     pieces = settings.pieces
+    pieces_left = {BuildKind.ROAD: pieces.roads, BuildKind.SETTLEMENT: pieces.settlements,
+                   BuildKind.CITY: pieces.cities, BuildKind.MEGACITY: pieces.megacities}
+    if settings.navigation.enabled:
+        pieces_left[BuildKind.ROUTE] = pieces.routes
     return PlayerState(
         seat=info.seat, info=info, hand=empty_resources(),
-        pieces_left={BuildKind.ROAD: pieces.roads, BuildKind.SETTLEMENT: pieces.settlements,
-                     BuildKind.CITY: pieces.cities, BuildKind.MEGACITY: pieces.megacities},
+        pieces_left=pieces_left,
         setup_remaining={BuildKind.SETTLEMENT: settings.setup.settlements, BuildKind.ROAD: settings.setup.roads},
     )
 

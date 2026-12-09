@@ -1,6 +1,7 @@
 """Longest Road (stage 2): road lengths, the award and its points.
 
-* :func:`road_length` -- the longest trail of a seat's finished roads: each road
+* :func:`road_length` -- the longest trail of a seat's finished roads (and sea routes,
+  with ``navigation.routes_count_for_longest_road``): each road
   segment counts once, and a vertex with another player's building splits the
   road there (the trail may end at that vertex but not pass through it).
 * ``@connect(SIG_BUILT)`` (:func:`on_built`): after a road (it can lengthen the
@@ -41,6 +42,8 @@ def road_length(state: GameState, seat: int) -> int:
     """Segments in ``seat``'s longest trail of finished roads."""
     board = state.board.board
     own = {e for e, s in state.roads.items() if s == seat}
+    if state.settings.navigation.routes_count_for_longest_road:
+        own |= {e for e, s in state.routes.items() if s == seat}
     if not own:
         return 0
 
@@ -88,7 +91,7 @@ def next_holder(current: int | None, by_seat: dict[int, int], minimum: int) -> i
 @connect(SIG_BUILT, order=BUILT_ORDER)
 def on_built(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, target: int, setup: bool,
              construction: int, **_: Any) -> list[Event]:
-    if BuildKind(kind) not in (BuildKind.ROAD, BuildKind.SETTLEMENT) or state.phase == "finished":
+    if BuildKind(kind) not in (BuildKind.ROAD, BuildKind.ROUTE, BuildKind.SETTLEMENT) or state.phase == "finished":
         return []
     ext = _ext(state)
     cfg = state.settings.victory.longest_road
