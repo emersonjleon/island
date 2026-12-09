@@ -558,11 +558,13 @@ function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade,
   const offerCount = othersOffers(store.state, store.seat).length;
   const devCost = costOf(store.settings, "dev_card" as BuildKind);
   const freeRoads = devPlayer(store.state, store.seat)?.free_roads ?? 0;
+  const freeRoutes = store.state?.buildable?.free_routes ?? 0;
   const ownCities = (store.state?.buildings ?? []).filter((b) => b.seat === store.seat && b.kind === "city").length;
   const extraBuilds = buildButtons(store.settings, ownCities).extra;
   const buildButton = (kind: BuildKind, action: Action) => {
     const cost = costOf(store.settings, kind);
-    const free = kind === "road" && freeRoads > 0;       // road building card
+    const freeN = kind === "road" ? freeRoads : kind === "route" ? freeRoutes : 0;
+    const free = freeN > 0;                              // road building card, or a bought route's second segment
     const needs = unlockAge(store.settings, kind);
     const locked = needs > agePlayer(store.state, store.seat).age;   // ages: e.g. the megacity waits for age III
     const ok = !locked && (free || canAfford(hand, cost));
@@ -573,7 +575,7 @@ function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade,
               title={locked ? `${lockText} · ${t("hud:build.cost", { res: formatRes(t, cost) })}` : free ? t("hud:build.free") : t("hud:build.cost", { res: formatRes(t, cost) })}>
         <span class="build-name">{locked && "🔒 "}{t(`hud:build.${kind}`)}</span>
         {locked ? <span class="free-pill">{lockText}</span> : free ? <span class="free-pill">{t("hud:build.free")}</span> : <CostPips cost={cost} />}
-        {free && <span class="badge count-badge" title={t("hud:build.free")}>{freeRoads}</span>}
+        {free && <span class="badge count-badge" title={t("hud:build.free")}>{freeN}</span>}
       </button>
     );
   };

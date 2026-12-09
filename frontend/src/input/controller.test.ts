@@ -248,6 +248,22 @@ describe("InputController", () => {
     expect(input.mode).toBeNull();
   });
 
+  it("a bought sea route opens route mode again for its free segment", () => {
+    const { input, store } = setup("running");
+    const infos: unknown[] = [];
+    (input as unknown as { opts: { onMode: (m: unknown) => void } }).opts.onMode = (m) => infos.push(m);
+    store.state!.players[0]!.setup.done = true;
+    store.state!.constructions = [{ id: 1, seat: 0, kind: "route", target: 3, builder: null, t0: 0, t1: 100, paid: { lumber: 1, wool: 1 } }];
+    store.state!.buildable = { roads: [], settlements: [], cities: [], routes: [4], free_routes: 1 };
+    input.tick(16);
+    expect(input.mode).toBeNull();                       // waits for the first segment
+    store.state!.constructions = [];
+    store.state!.buildable = { roads: [], settlements: [], cities: [], routes: [4, 6], free_routes: 1 };
+    input.tick(16);
+    expect(input.mode?.kind).toBe("route");
+    expect(infos.at(-1)).toMatchObject({ kind: "route", free: 1 });
+  });
+
   it("still walks a builder for setup pieces after the dice clock has started", () => {
     const { input, sent, store, board, start } = setup("running");
     const target = walkableNeighbours(board, walkableNeighbours(board, start)[0]!).find((v) => v !== start)!;

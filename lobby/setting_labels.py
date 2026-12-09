@@ -22,12 +22,14 @@ GROUP_LABELS = {
     "trading": _("Trade"),
     "dev_cards": _("Developments"),
     "ages": _("Ages"),
+    "navigation": _("Sailing"),
 }
 
 # Sub-groups that get their own heading inside a group.
 SUBGROUP_LABELS = {
     "board.fishing_grounds": _("Fishing grounds"),
     "board.harbors": _("Harbors"),
+    "board.islands": _("Islands"),
     "economy.costs": _("Costs"),
     "economy.production_per": _("Resources produced per roll"),
     "economy.starting_resources": _("Resources for the first settlements"),
@@ -53,6 +55,12 @@ LABELS = {
     "players.min_land_per_player": (_("Land hexes needed per player on big tables"), ""),
     # board
     "board.land_hexes": (_("Island size (land hexes)"), ""),
+    "board.islands.layout": (_("Islands"), _("Mother island: a starting island and small islets around it.")),
+    "board.islands.count": (_("Islets"), ""),
+    "board.islands.size": (_("Land hexes per islet"), _("They come out of the island size.")),
+    "board.islands.gap_min": (_("Fewest sea hexes between islands"), ""),
+    "board.islands.gap_max": (_("Most sea hexes from an islet to the starting island"), ""),
+    "board.islands.dominion_points": (_("Points for the biggest building on each islet"), _("0 turns it off.")),
     "board.layout": (_("Island layout"), ""),
     "board.seed": (_("Island number (same number, same island)"), _("Used by the fixed layout.")),
     "board.red_may_touch": (_("6 and 8 may be next to each other"), ""),
@@ -77,6 +85,7 @@ LABELS = {
     "economy.costs.settlement": (_("Settlement"), ""),
     "economy.costs.city": (_("City"), ""),
     "economy.costs.megacity": (_("Megacity"), ""),
+    "economy.costs.route": (_("Sea route"), ""),
     "economy.costs.dev_card": (_("Development"), ""),
     "economy.costs.dev_card_tier2": (_("Development of the Sea (tier II)"), ""),
     "economy.costs.dev_card_tier3": (_("Golden development (tier III)"), ""),
@@ -96,11 +105,13 @@ LABELS = {
     "pieces.settlements": (_("Settlements"), ""),
     "pieces.cities": (_("Cities"), ""),
     "pieces.megacities": (_("Megacities"), _("0 turns megacities off.")),
+    "pieces.routes": (_("Sea routes"), _("Only used when sailing is on.")),
     # build
     "build.time_ms.road": (_("Road"), ""),
     "build.time_ms.settlement": (_("Settlement"), ""),
     "build.time_ms.city": (_("City"), ""),
     "build.time_ms.megacity": (_("Megacity"), ""),
+    "build.time_ms.route": (_("Sea route"), ""),
     "build.network_builds_timed": (_("Building on the road network takes time"), ""),
     "build.refund_pct": (_("Refund when a build is cancelled (%)"), ""),
     # setup
@@ -112,6 +123,9 @@ LABELS = {
     # ages
     "ages.enabled": (_("Ages: players advance to the Age of the Sea and the Golden Age"), ""),
     "ages.unlock": (_("Age that unlocks each building"), ""),
+    "navigation.enabled": (_("Sailing: sea routes"), _("Routes go over open sea, never along a beach, and leave the island from a coast corner with your building or road. With ages, they also need the Age of the Sea.")),
+    "navigation.routes_count_for_longest_road": (_("Sea routes count for the royal road"), ""),
+    "navigation.segments_per_purchase": (_("Segments per sea route bought"), _("A paid route builds the first segment; the others are free to build later.")),
     "ages.dev_tiers": (_("Advanced developments: a deck for each age"), ""),
     "ages.age2.cost": (_("Age of the Sea (II): cost"), ""),
     "ages.age2.time_ms": (_("Age of the Sea (II): seconds of research"), ""),
@@ -191,6 +205,7 @@ LABELS = {
     "visibility.sight.settlement": (_("Settlement"), ""),
     "visibility.sight.city": (_("City"), ""),
     "visibility.sight.megacity": (_("Megacity"), ""),
+    "visibility.sight.route": (_("Sea route"), ""),
     "visibility.sight.settler": (_("Settler"), ""),
     "visibility.hands": (_("Other players' resources"), ""),
     "visibility.dev_cards": (_("Other players' developments"), ""),
@@ -281,6 +296,8 @@ CHOICES = {
     ("TradeOffers", "private"): _("Private offers allowed"),
     ("Cooldown", "per_roll"): _("One per dice roll"),
     ("Cooldown", "ms"): _("A number of seconds"),
+    ("IslandLayout", "single"): _("One island"),
+    ("IslandLayout", "mother"): _("Mother island and islets"),
 }
 
 # Keys of map settings: resources and development kinds.

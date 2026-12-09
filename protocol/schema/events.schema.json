@@ -155,6 +155,11 @@
           "title": "Cities",
           "type": "array"
         },
+        "free_routes": {
+          "default": 0,
+          "title": "Free Routes",
+          "type": "integer"
+        },
         "k": {
           "const": "buildable",
           "default": "buildable",
