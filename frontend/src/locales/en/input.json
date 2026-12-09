@@ -4,7 +4,8 @@
     "road": "Build road",
     "settlement": "Build settlement",
     "city": "Build city",
-    "megacity": "Build megacity"
+    "megacity": "Build megacity",
+    "route": "Build sea route"
   },
   "mode": {
     "robber": "Move the raider",
@@ -20,7 +21,8 @@
     "setupRoad": "Now a road next to your new settlement",
     "setupRoadHelp": "Pick one of the dashed lines: Tab or arrows to choose, Enter to build",
     "setupRoadTouch": "Tap one of the dashed lines next to it",
-    "megacity": "Build a megacity"
+    "megacity": "Build a megacity",
+    "route": "Build a sea route"
   },
   "help": "WASD or arrows: walk · Right-click: walk or build · R E C M: build · Shift+WASD: camera",
   "rejected": "Not possible ({{code}})"

@@ -156,6 +156,30 @@ describe("InputController", () => {
     expect(sent).toEqual([{ a: "build", kind: "megacity", vertex: 3 }]);
   });
 
+  it("builds a sea route with N and Enter, never with a settler, and highlights its edges", () => {
+    const { input, sent, store, board, renderer } = setup("running");
+    store.state!.players[0]!.setup.done = true;
+    store.settings = { settlers: { builder_required: "always" }, navigation: { enabled: true } };
+    const sea = board.edges.find((e) => e.hexes.every((h) => !board.hexes[h]!.land))!.id;
+    store.state!.buildable = { roads: [], settlements: [], cities: [], routes: [sea] };
+    input.action("build_route");
+    input.tick(16);
+    expect(renderer.overlays.edges).toEqual([sea]);
+    input.action("confirm");
+    expect(sent).toEqual([{ a: "build", kind: "route", edge: sea }]);
+  });
+
+  it("F switches the camera between the starting island and the whole map", () => {
+    const { input, renderer } = setup("running");
+    const shown: string[] = [];
+    let next: "home" | "all" = "home";
+    (renderer as unknown as { toggleFit(): string }).toggleFit = () => { shown.push(next); next = next === "home" ? "all" : "home"; return shown.at(-1)!; };
+    input.action("fit_view");
+    input.action("fit_view");
+    expect(shown).toEqual(["home", "all"]);
+    expect(DEFAULT_BINDINGS.fit_view).toContain("KeyF");
+  });
+
   it("build mode follows candidates that appear while it is open", () => {
     const { input, store, start } = setup();
     const modes: (number | null)[] = [];

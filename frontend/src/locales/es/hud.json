@@ -12,7 +12,8 @@
     "road": "camino",
     "settlement": "poblado",
     "city": "ciudad",
-    "megacity": "metrópolis"
+    "megacity": "metrópolis",
+    "route": "ruta marítima"
   },
   "you": "Tú",
   "hand": "Tu mano",
@@ -23,7 +24,8 @@
     "city": "Ciudad",
     "cost": "Cuesta {{res}}",
     "free": "Gratis",
-    "megacity": "Metrópolis"
+    "megacity": "Metrópolis",
+    "route": "Ruta marítima"
   },
   "trade": {
     "open": "Comerciar",
@@ -83,13 +85,17 @@
     "largest_population": "Mayor población",
     "resigned": "Se rindió",
     "show_all": "Ver los {{count}}",
-    "show_less": "Ver menos"
+    "show_less": "Ver menos",
+    "islands_one": "{{count}} isla",
+    "islands_other": "{{count}} islas"
   },
   "camera": {
     "center": "Centrar en mi colono",
     "fit": "Ver toda la isla",
     "fullscreen": "Pantalla completa",
-    "exitFullscreen": "Salir de pantalla completa"
+    "exitFullscreen": "Salir de pantalla completa",
+    "home": "Mostrar la isla principal",
+    "all": "Mostrar todo el mapa"
   },
   "log": {
     "title": "Qué ha pasado"
@@ -144,7 +150,9 @@
     "buy_dev_card": "Comprar desarrollo",
     "open_trade": "Abrir comercio",
     "buy_settler": "Comprar colono",
-    "build_megacity": "Construir metrópolis"
+    "build_megacity": "Construir metrópolis",
+    "build_route": "Construir ruta marítima",
+    "fit_view": "Isla principal / mapa completo"
   },
   "spectator": "Estás mirando esta partida",
   "youObject": "ti",
@@ -240,7 +248,8 @@
       "largest_army": "Gran Milicia",
       "largest_population": "Mayor población",
       "ages": "Edades",
-      "victory_point": "Monumentos"
+      "victory_point": "Monumentos",
+      "dominion": "Islas"
     },
     "part": {
       "settlement_one": "{{count}} poblado ({{points}})",
@@ -258,7 +267,9 @@
       "ages_one": "{{count}} edad ({{points}})",
       "ages_other": "{{count}} edades ({{points}})",
       "victory_point_one": "{{count}} monumento ({{points}})",
-      "victory_point_other": "{{count}} monumentos ({{points}})"
+      "victory_point_other": "{{count}} monumentos ({{points}})",
+      "dominion_one": "{{count}} isla ({{points}})",
+      "dominion_other": "{{count}} islas ({{points}})"
     }
   },
   "resign": {

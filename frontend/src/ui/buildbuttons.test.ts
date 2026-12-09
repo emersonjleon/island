@@ -11,6 +11,8 @@ describe("build buttons", () => {
     expect(kinds({ pieces: { megacities: 4 } }, 0)).toEqual([classic, []]);
     expect(kinds({ pieces: { megacities: 4 } }, 1)).toEqual([classic, ["megacity"]]);
     expect(kinds({ pieces: { megacities: 0 } }, 2)).toEqual([classic, []]);
+    expect(kinds({ pieces: { megacities: 4 }, navigation: { enabled: true } }, 1)).toEqual([classic, ["route", "megacity"]]);
+    expect(kinds({ navigation: { enabled: false } }, 0)).toEqual([classic, []]);
   });
 });
 

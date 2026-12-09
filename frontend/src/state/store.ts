@@ -5,6 +5,7 @@ import type {
   BoardMsg, BoardParts, BuildKind, ConstructionView, DevCardKind, DevCardsPlayer, DevCardsView, GameEvent, GameStateView, PlayerView,
   ResMap, Resource, ServerMsg, SettlerView, StatsView,
 } from "../protocol/types";
+import { EDGE_KINDS } from "../protocol/types";
 import { applyAgeEvent } from "./ages";
 
 export type Listener = (store: GameStore) => void;
@@ -143,6 +144,10 @@ function applyRevealedPieces(state: GameStateView, pieces: Partial<GameStateView
   const roads = pieces.roads ?? [];
   const edges = new Set(roads.map((r) => r.edge));
   state.roads = [...state.roads.filter((r) => !edges.has(r.edge)), ...roads];
+  if (pieces.routes) {
+    const sea = new Set(pieces.routes.map((r) => r.edge));
+    state.routes = [...(state.routes ?? []).filter((r) => !sea.has(r.edge)), ...pieces.routes];
+  }
   const settlers = pieces.settlers ?? [];
   const sids = new Set(settlers.map((s) => s.id));
   state.settlers = [...state.settlers.filter((s) => !sids.has(s.id)), ...settlers];
@@ -165,12 +170,13 @@ export function applySight(state: GameStateView, board: BoardMsg, inSight: numbe
   const me = state.viewer;
   state.settlers = state.settlers.filter((s) => s.seat === me || vertexIn(s.vertex));
   state.constructions = state.constructions.filter((c) => c.seat === me
-    || (c.kind === "road" ? edgeIn(c.target) : vertexIn(c.target)));
+    || (EDGE_KINDS.includes(c.kind) ? edgeIn(c.target) : vertexIn(c.target)));
   if (state.robber !== null && !sight.has(state.robber)) state.robber = null;
   if (state.visibility.map !== "live_fog") return;
   // Live fog: nothing of the others shows out of sight, not even what was seen there.
   state.buildings = state.buildings.filter((b) => b.seat === me || vertexIn(b.vertex));
   state.roads = state.roads.filter((r) => r.seat === me || edgeIn(r.edge));
+  if (state.routes) state.routes = state.routes.filter((r) => r.seat === me || edgeIn(r.edge));
 }
 
 function settler(state: GameStateView, id: number): SettlerView | undefined {
@@ -222,6 +228,13 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
     case "resigned":
       setPlayer(state, num(ev.seat), { resigned: true });
       break;
+    case "island_dominion": {
+      const holders = { ...(state.dominion?.holders ?? {}) };
+      if (ev.seat === null || ev.seat === undefined) delete holders[String(ev.island)];
+      else holders[String(ev.island)] = num(ev.seat);
+      state.dominion = { holders };
+      break;
+    }
     case "longest_road":
       state.longest_road = { holder: ev.seat as number | null, lengths: { ...(ev.lengths as Record<string, number>) } };
       break;
@@ -300,6 +313,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       const target = num(ev.target);
       state.constructions = state.constructions.filter((c) => !(c.target === target && c.kind === kind && c.seat === seat));
       if (kind === "road") state.roads = [...state.roads, { edge: target, seat }];
+      else if (kind === "route") state.routes = [...(state.routes ?? []), { edge: target, seat }];
       else state.buildings = [...state.buildings.filter((b) => b.vertex !== target), { kind, seat, vertex: target }];
       setPlayer(state, seat, { points: num(ev.points_after) });
       pushPoints(state, seat, num(ev.at ?? state.now), num(ev.points_after));
@@ -326,6 +340,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
         state.buildable = {
           roads: ev.roads as number[], settlements: ev.settlements as number[],
           cities: ev.cities as number[], megacities: (ev.megacities as number[] | undefined) ?? [],
+          routes: (ev.routes as number[] | undefined) ?? [],
         };
       }
       break;

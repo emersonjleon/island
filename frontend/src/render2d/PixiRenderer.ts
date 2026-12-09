@@ -3,9 +3,9 @@
 // panBy / zoomAt / centerOn.
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
-import { BoardGeometry, hexCenter, hexCorners, type Pt } from "../board/geometry";
+import { BoardGeometry, hexCenter, hexCorners, landIslands, type Pt } from "../board/geometry";
 import type { BoardMsg, Resource } from "../protocol/types";
-import type { Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
+import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
 import { ownGatherNumbers } from "../state/settlers";
 import { agePlayer } from "../state/ages";
@@ -499,9 +499,11 @@ export class PixiRenderer implements Renderer {
     const geo = this.geo!;
     const s = store.state!;
     const g = this.piecesLayer.clear();
+    for (const route of s.routes ?? []) this.route(g, route.edge, P.playerColour(store.colourOf(route.seat)), 1);
     for (const road of s.roads) this.road(g, road.edge, P.playerColour(store.colourOf(road.seat)), 1);
     for (const c of s.constructions) {
       if (c.kind === "road") this.road(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind === "route") this.route(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
     for (const b of s.buildings) {
       const p = geo.vertex[b.vertex];
@@ -509,7 +511,7 @@ export class PixiRenderer implements Renderer {
     }
     for (const c of s.constructions) {
       const p = geo.vertex[c.target];
-      if (c.kind !== "road" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
@@ -565,6 +567,20 @@ export class PixiRenderer implements Renderer {
     line(0, 0).stroke({ width: 10, color: P.OUTLINE, alpha, cap: "round" });
     line(0, 0).stroke({ width: 7, color: colour, alpha, cap: "round" });
     line(0, -1.5).stroke({ width: 2, color: 0xffffff, alpha: 0.3 * alpha, cap: "round" });
+  }
+
+  /** A sea route: a light-blue sea lane, with the owner's colour only on one small buoy
+   * (Emerson, Dec 9, 2026), so it never passes for a road even along the coast. */
+  private route(g: Graphics, edge: number, colour: number, alpha: number): void {
+    if (!this.knownEdge(edge)) return;
+    const [a, b] = this.roadEnds(edge);
+    const line = () => g.moveTo(a.x, a.y).lineTo(b.x, b.y);
+    line().stroke({ width: 10, color: P.ROUTE_EDGE, alpha: 0.55 * alpha, cap: "round" });
+    line().stroke({ width: 7, color: P.ROUTE_WATER, alpha, cap: "round" });
+    line().stroke({ width: 2, color: 0xffffff, alpha: 0.45 * alpha, cap: "round" });
+    // the owner: one small buoy in the middle
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    g.circle(m.x, m.y, 3).fill({ color: colour, alpha }).stroke({ width: 1, color: 0xffffff, alpha: 0.8 * alpha });
   }
 
   private building(g: Graphics, p: Pt, kind: string, colour: number, alpha: number, age = 1): void {
@@ -771,9 +787,28 @@ export class PixiRenderer implements Renderer {
     this.fitInsets = fn;
   }
 
-  fit(): void {
+  /** What the last fit framed. */
+  private fitTarget: FitTarget = "all";
+
+  private manyIslands(): boolean {
+    return !!this.board && landIslands(this.board).length > 1;
+  }
+
+  nextFit(): FitTarget | null {
+    if (!this.manyIslands()) return null;
+    return this.fitTarget === "all" ? "home" : "all";
+  }
+
+  toggleFit(): FitTarget {
+    const next = this.nextFit() ?? "all";
+    this.fit(next);
+    return next;
+  }
+
+  fit(target: FitTarget = "all"): void {
     if (!this.geo) return;
-    const { minX, minY, maxX, maxY } = this.islandBounds();
+    this.fitTarget = target;
+    const { minX, minY, maxX, maxY } = this.islandBounds(target === "home" && this.manyIslands());
     const sw = this.app.screen.width;
     const sh = this.app.screen.height;
     // Fit into the part of the screen the HUD leaves free, unless that is too small to be useful.
@@ -788,10 +823,13 @@ export class PixiRenderer implements Renderer {
   }
 
   /** Land and fishing grounds (plus a hex radius): open sea around them is not worth screen space. */
-  private islandBounds(): { minX: number; minY: number; maxX: number; maxY: number } {
+  private islandBounds(home = false): { minX: number; minY: number; maxX: number; maxY: number } {
     const geo = this.geo!;
     const fishing = new Set(this.board!.fishing.map((f) => f.hex));
-    const pts = this.board!.hexes.filter((h) => h.land || fishing.has(h.id)).map((h) => geo.hex[h.id]!);
+    const shown = home ? new Set(landIslands(this.board!)[0]) : null;
+    const pts = this.board!.hexes
+      .filter((h) => (shown ? shown.has(h.id) : h.land || fishing.has(h.id)))
+      .map((h) => geo.hex[h.id]!);
     if (!pts.length) return geo.bounds;
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);

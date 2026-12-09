@@ -15,8 +15,13 @@ import { RESOURCES, canAfford, costOf } from "./model";
 export function priceKinds(settings: GameStore["settings"]): BuildKind[] {
   const kinds = ["road", "settlement", "city"] as BuildKind[];
   if (megacitiesOn(settings)) kinds.push("megacity" as BuildKind);
+  if (navigationOn(settings)) kinds.push("route" as BuildKind);
   kinds.push("dev_card" as BuildKind);
   return settlersStay(settings) ? [...kinds, "settler" as BuildKind] : kinds;
+}
+
+function navigationOn(settings: GameStore["settings"]): boolean {
+  return (settings["navigation"] as Record<string, unknown> | undefined)?.["enabled"] === true;
 }
 
 function megacitiesOn(settings: GameStore["settings"]): boolean {
@@ -54,7 +59,7 @@ export function priceCards(cost: ResMap): Resource[] {
 
 const NAME: Record<string, string> = {
   road: "hud:build.road", settlement: "hud:build.settlement", city: "hud:build.city",
-  megacity: "hud:prices.megacity", dev_card: "hud:dev.button", settler: "hud:settler.button",
+  megacity: "hud:prices.megacity", route: "hud:build.route", dev_card: "hud:dev.button", settler: "hud:settler.button",
 };
 
 export function PricesDialog({ store, t, onClose }: { store: GameStore; t: TFunction; onClose(): void }) {

@@ -4,9 +4,9 @@
 export const ACTIONS = [
   "move_up", "move_down", "move_left", "move_right",
   "select_next", "select_1", "select_2", "select_3",
-  "build_road", "build_settlement", "build_city", "build_megacity", "confirm", "cancel",
+  "build_road", "build_settlement", "build_city", "build_megacity", "build_route", "confirm", "cancel",
   "camera_up", "camera_down", "camera_left", "camera_right",
-  "zoom_in", "zoom_out", "center_selected",
+  "zoom_in", "zoom_out", "center_selected", "fit_view",
   "buy_dev_card", "open_trade", "buy_settler",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -26,6 +26,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   build_settlement: ["KeyE"],
   build_city: ["KeyC"],
   build_megacity: ["KeyM"],
+  build_route: ["KeyN"],
   confirm: ["Enter", "NumpadEnter"],
   cancel: ["Escape"],
   camera_up: ["Shift+KeyW", "Shift+ArrowUp"],
@@ -35,6 +36,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   zoom_in: ["Equal", "Shift+Equal", "NumpadAdd"],
   zoom_out: ["Minus", "NumpadSubtract"],
   center_selected: ["Space"],
+  fit_view: ["KeyF", "Home"],
   buy_dev_card: ["KeyV"],
   open_trade: ["KeyT"],
   buy_settler: ["KeyB"],

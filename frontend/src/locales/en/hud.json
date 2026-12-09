@@ -12,7 +12,8 @@
     "road": "road",
     "settlement": "settlement",
     "city": "city",
-    "megacity": "megacity"
+    "megacity": "megacity",
+    "route": "sea route"
   },
   "you": "You",
   "hand": "Your hand",
@@ -23,7 +24,8 @@
     "city": "City",
     "cost": "Costs {{res}}",
     "free": "Free",
-    "megacity": "Megacity"
+    "megacity": "Megacity",
+    "route": "Sea route"
   },
   "trade": {
     "open": "Trade",
@@ -83,13 +85,17 @@
     "largest_population": "Largest Population",
     "resigned": "Resigned",
     "show_all": "Show all {{count}}",
-    "show_less": "Show fewer"
+    "show_less": "Show fewer",
+    "islands_one": "{{count}} island",
+    "islands_other": "{{count}} islands"
   },
   "camera": {
     "center": "Centre on my settler",
     "fit": "Show the whole island",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Leave full screen"
+    "exitFullscreen": "Leave full screen",
+    "home": "Show the starting island",
+    "all": "Show the whole map"
   },
   "log": {
     "title": "What happened"
@@ -144,7 +150,9 @@
     "buy_dev_card": "Buy development",
     "open_trade": "Open trade",
     "buy_settler": "Buy settler",
-    "build_megacity": "Build megacity"
+    "build_megacity": "Build megacity",
+    "build_route": "Build sea route",
+    "fit_view": "Starting island / whole map"
   },
   "spectator": "You are watching this game",
   "youObject": "you",
@@ -240,7 +248,8 @@
       "largest_army": "Biggest Militia",
       "largest_population": "Largest Population",
       "ages": "Ages",
-      "victory_point": "Monuments"
+      "victory_point": "Monuments",
+      "dominion": "Islands"
     },
     "part": {
       "settlement_one": "{{count}} settlement ({{points}})",
@@ -258,7 +267,9 @@
       "ages_one": "{{count}} age ({{points}})",
       "ages_other": "{{count}} ages ({{points}})",
       "victory_point_one": "{{count}} monument ({{points}})",
-      "victory_point_other": "{{count}} monuments ({{points}})"
+      "victory_point_other": "{{count}} monuments ({{points}})",
+      "dominion_one": "{{count}} island ({{points}})",
+      "dominion_other": "{{count}} islands ({{points}})"
     }
   },
   "resign": {

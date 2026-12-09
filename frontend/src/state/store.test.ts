@@ -223,3 +223,28 @@ describe("Growing sight", () => {
     expect(store.board!.partial).toBe(false);
   });
 });
+
+describe("sea routes and island dominion", () => {
+  it("builds a route, mirrors buildable routes and follows the island holders", () => {
+    const s = baseState();
+    applyEvent(s, { k: "built", seat: 0, kind: "route", target: 40, points_after: 0 });
+    expect(s.routes).toEqual([{ edge: 40, seat: 0 }]);
+    expect(s.roads).toEqual([]);
+    applyEvent(s, { k: "buildable", seat: 0, roads: [], settlements: [], cities: [], megacities: [], routes: [41, 42] });
+    expect(s.buildable!.routes).toEqual([41, 42]);
+    applyEvent(s, { k: "island_dominion", island: 2, seat: 1, previous: null });
+    applyEvent(s, { k: "island_dominion", island: 3, seat: 0, previous: null });
+    expect(s.dominion).toEqual({ holders: { "2": 1, "3": 0 } });
+    applyEvent(s, { k: "island_dominion", island: 2, seat: null, previous: 1 });
+    expect(s.dominion).toEqual({ holders: { "3": 0 } });
+  });
+
+  it("counts held islands in the points breakdown", async () => {
+    const { pointsBreakdown } = await import("./stats");
+    const s = baseState();
+    s.players[0]!.points = 2;
+    s.dominion = { holders: { "1": 0, "2": 0, "3": 1 } };
+    expect(pointsBreakdown({ board: { islands: { dominion_points: 1 } } }, s, 0))
+      .toEqual([{ source: "dominion", count: 2, points: 2 }]);
+  });
+});

@@ -27,6 +27,9 @@ export interface Overlays {
   selectedSettlers?: number[];
 }
 
+/** What the camera frames: the starting island, or every island. */
+export type FitTarget = "home" | "all";
+
 /** Screen pixels covered by HUD panels on each side; fit() keeps the island clear of them. */
 export interface Insets { top: number; right: number; bottom: number; left: number }
 
@@ -43,6 +46,11 @@ export interface Renderer {
   zoomAt(factor: number, screenX: number, screenY: number): void;
   centerOn(p: Pt): void;
   fit(): void;
+  /** Maps with several islands: switch the camera between the starting island and the
+   * whole map (one island: just show it). Returns what is shown now. */
+  toggleFit?(): FitTarget;
+  /** What the next toggleFit() will show ("home" or "all"; null with a single island). */
+  nextFit?(): FitTarget | null;
   /** Where the HUD covers the screen, asked for each time the camera fits the island. */
   setFitInsets?(fn: () => Insets): void;
   setOverlays(opts: Overlays): void;
