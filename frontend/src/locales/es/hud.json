@@ -93,7 +93,9 @@
     "center": "Centrar en mi colono",
     "fit": "Ver toda la isla",
     "fullscreen": "Pantalla completa",
-    "exitFullscreen": "Salir de pantalla completa"
+    "exitFullscreen": "Salir de pantalla completa",
+    "home": "Mostrar la isla principal",
+    "all": "Mostrar todo el mapa"
   },
   "log": {
     "title": "Qué ha pasado"
@@ -149,7 +151,8 @@
     "open_trade": "Abrir comercio",
     "buy_settler": "Comprar colono",
     "build_megacity": "Construir metrópolis",
-    "build_route": "Construir ruta marítima"
+    "build_route": "Construir ruta marítima",
+    "fit_view": "Isla principal / mapa completo"
   },
   "spectator": "Estás mirando esta partida",
   "youObject": "ti",

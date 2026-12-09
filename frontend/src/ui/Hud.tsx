@@ -29,7 +29,7 @@ import { clockText } from "../state/stats";
 import { userGender } from "../i18n/gender";
 import {
   MANY_PLAYERS, RESOURCES, canAfford, checkTrade, costOf, countdownShare, errorText, formatRes, handTotal, logLine,
-  rollInterval, victoryTarget, visibleScoreSeats, type LogLine,
+  rollInterval, victoryTarget, visibleScoreSeats, prettyCombo, type LogLine,
 } from "./model";
 
 export interface HudControls {
@@ -38,8 +38,10 @@ export interface HudControls {
   /** Pause keyboard input while a dialog is open. */
   setPaused(paused: boolean): void;
   setBindings(b: Bindings): void;
-  /** Show the whole island. */
+  /** Show the whole island; with several islands, switch between the starting island and the whole map. */
   fitView(): void;
+  /** What the camera button shows next ("home", "all"), or null on a single island. */
+  nextFit?(): "home" | "all" | null;
   /** Knight card (or veteran / elite knight): let the player pick the robber's hex on the board. */
   startRobber(card?: DevCardKind): void;
 }
@@ -199,7 +201,7 @@ function Hud(props: HudProps & { handle: HudHandle }) {
           {!seated && s && <div class="hud-spectator">{t("hud:spectator")}</div>}
         </div>
         <div class="hud-slot-camera">
-          {s && <CameraButtons {...props} onFullscreenHelp={() => setDialog("fullscreen")} />}
+          {s && <CameraButtons {...props} bindings={bindings} onFullscreenHelp={() => setDialog("fullscreen")} />}
           {s && props.chat && <ChatToggle chat={props.chat} t={t} />}
         </div>
       </div>
@@ -594,8 +596,13 @@ function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade,
 
 // ------------------------------------------------------------------ camera
 /** Buttons for what keys and the wheel do on a desktop: centre on the settler, show the island. */
-function CameraButtons({ store, t, controls, touch, onFullscreenHelp }: HudProps & { onFullscreenHelp(): void }) {
+function CameraButtons({ store, t, controls, touch, bindings, onFullscreenHelp }: HudProps & { onFullscreenHelp(): void }) {
   const full = useFullscreen();
+  const [fitTick, setFitTick] = useState(0);   // re-render after a click: the button's next target changed
+  const next = controls.nextFit?.() ?? null;
+  const key = bindings.fit_view?.[0];
+  const what = t(next === "home" ? "hud:camera.home" : next === "all" ? "hud:camera.all" : "hud:camera.fit");
+  const fitLabel = key ? `${what} (${prettyCombo(key)})` : what;
   const toggle = () => {
     if (full.supported) full.toggle();
     else onFullscreenHelp();
@@ -618,8 +625,11 @@ function CameraButtons({ store, t, controls, touch, onFullscreenHelp }: HudProps
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" /><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
         </button>
       )}
-      <button type="button" onClick={() => controls.fitView()} aria-label={t("hud:camera.fit")} title={t("hud:camera.fit")}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      <button type="button" class="fit-view" onClick={() => { controls.fitView(); setFitTick(fitTick + 1); }}
+              aria-label={fitLabel} title={fitLabel}>
+        {next === "home"
+          ? <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4.5l6.5 3.75v7.5L12 19.5l-6.5-3.75v-7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /></svg>
+          : <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" /></svg>}
       </button>
     </div>
   );

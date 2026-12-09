@@ -35,6 +35,8 @@ export interface InputOptions {
   bindings: Bindings;
   /** Build mode changed (null = left build mode). */
   onMode?: (mode: ModeInfo | null) => void;
+  /** The camera framing changed (the HUD updates its button). */
+  onFit?: () => void;
   /** Robber mode picked a hex (knight card). */
   onRobber?: (hex: number, card: DevCardKind) => void;
   /** Actions the HUD owns (open_trade, buy_dev_card, buy_settler). */
@@ -274,6 +276,7 @@ export class InputController {
         break;
       }
       case "center_selected": this.centerSelected(); break;
+      case "fit_view": this.toggleFit(); break;
       default: this.opts.onAction?.(a);
     }
   }
@@ -318,6 +321,14 @@ export class InputController {
   private move(settler: number, to: number, mode: "replace" | "append"): void {
     this.awaiting.set(settler, { target: to, at: this.opts.now() });
     this.send({ a: "move_settler", settler, to_vertex: to, mode });
+  }
+
+  /** Starting island / whole map (F, the camera button): asks the renderer, then tells the HUD. */
+  toggleFit(): void {
+    const r = this.opts.renderer;
+    if (r.toggleFit) r.toggleFit();
+    else r.fit();
+    this.opts.onFit?.();
   }
 
   /** Walk the selected settlers to a vertex (right-click). */

@@ -95,3 +95,27 @@ export function walkableNeighbours(board: BoardMsg, v: number): number[] {
     .map((e) => { const [a, b] = board.edges[e]!.v; return a === v ? b : a; })
     .filter((n) => land(board.vertices[n]?.hexes ?? []));
 }
+
+const HEX_DIRS: [number, number][] = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+
+/** Land hex ids grouped into islands (hexes sharing a side), biggest first. */
+export function landIslands(board: BoardMsg): number[][] {
+  const at = new Map<string, number>();
+  for (const h of board.hexes) if (h?.land) at.set(`${h.q},${h.r}`, h.id);
+  const seen = new Set<number>();
+  const out: number[][] = [];
+  for (const h of board.hexes) {
+    if (!h?.land || seen.has(h.id)) continue;
+    const group = [h.id];
+    seen.add(h.id);
+    for (let i = 0; i < group.length; i++) {
+      const c = board.hexes[group[i]!]!;
+      for (const [dq, dr] of HEX_DIRS) {
+        const n = at.get(`${c.q + dq},${c.r + dr}`);
+        if (n !== undefined && !seen.has(n)) { seen.add(n); group.push(n); }
+      }
+    }
+    out.push(group);
+  }
+  return out.sort((a, b) => b.length - a.length || Math.min(...a) - Math.min(...b));
+}

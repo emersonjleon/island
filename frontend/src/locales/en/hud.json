@@ -93,7 +93,9 @@
     "center": "Centre on my settler",
     "fit": "Show the whole island",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Leave full screen"
+    "exitFullscreen": "Leave full screen",
+    "home": "Show the starting island",
+    "all": "Show the whole map"
   },
   "log": {
     "title": "What happened"
@@ -149,7 +151,8 @@
     "open_trade": "Open trade",
     "buy_settler": "Buy settler",
     "build_megacity": "Build megacity",
-    "build_route": "Build sea route"
+    "build_route": "Build sea route",
+    "fit_view": "Starting island / whole map"
   },
   "spectator": "You are watching this game",
   "youObject": "you",

@@ -169,6 +169,17 @@ describe("InputController", () => {
     expect(sent).toEqual([{ a: "build", kind: "route", edge: sea }]);
   });
 
+  it("F switches the camera between the starting island and the whole map", () => {
+    const { input, renderer } = setup("running");
+    const shown: string[] = [];
+    let next: "home" | "all" = "home";
+    (renderer as unknown as { toggleFit(): string }).toggleFit = () => { shown.push(next); next = next === "home" ? "all" : "home"; return shown.at(-1)!; };
+    input.action("fit_view");
+    input.action("fit_view");
+    expect(shown).toEqual(["home", "all"]);
+    expect(DEFAULT_BINDINGS.fit_view).toContain("KeyF");
+  });
+
   it("build mode follows candidates that appear while it is open", () => {
     const { input, store, start } = setup();
     const modes: (number | null)[] = [];
