@@ -108,6 +108,8 @@ export class InputController {
   /** Free roads (road building card) seen last frame, and whether road mode should open for them. */
   private freeSeen = 0;
   private freePrompt = false;
+  private freeRoutesSeen = 0;
+  private freeRoutePrompt = false;
   private pointer: { x: number; y: number; inside: boolean } = { x: 0, y: 0, inside: false };
   private press: { button: number; x: number; y: number; dragging: boolean } | null = null;
   private box: HTMLDivElement | null = null;
@@ -371,18 +373,27 @@ export class InputController {
   private setMode(mode: { kind: ModeKind; focus: number | null; prompt?: boolean } | null): void {
     this.mode = mode;
     this.modeCount = mode ? this.candidates(mode.kind).length : -1;
-    this.modeFree = mode?.kind === "road" ? this.freeRoads() : 0;
+    this.modeFree = mode ? this.freeFor(mode.kind) : 0;
     this.opts.onMode?.(mode && this.modeInfo(mode, this.modeCount));
   }
 
   private modeInfo(mode: { kind: ModeKind; prompt?: boolean }, count: number): ModeInfo {
-    const free = mode.kind === "road" ? this.freeRoads() : 0;
+    const free = this.freeFor(mode.kind);
     return { kind: mode.kind, count, ...(mode.prompt ? { prompt: true } : {}), ...(free > 0 ? { free } : {}) };
   }
 
   /** Roads this player may still build for free (road building card). */
   private freeRoads(): number {
     return devPlayer(this.state, this.opts.store.seat)?.free_roads ?? 0;
+  }
+
+  /** Sea routes this player may still build for free (the other segments of a bought route). */
+  private freeRoutes(): number {
+    return this.state?.buildable?.free_routes ?? 0;
+  }
+
+  private freeFor(kind: ModeKind): number {
+    return kind === "road" ? this.freeRoads() : kind === "route" ? this.freeRoutes() : 0;
   }
 
   /** Candidates change while build mode is open (a build finishes, resources arrive). */
@@ -392,7 +403,7 @@ export class InputController {
     if (mode.focus === null || !cands.includes(mode.focus)) {
       this.mode = { ...mode, focus: this.nearest(mode.kind, cands) };
     }
-    const free = mode.kind === "road" ? this.freeRoads() : 0;
+    const free = this.freeFor(mode.kind);
     if (cands.length !== this.modeCount || free !== this.modeFree) {
       this.modeCount = cands.length;
       this.modeFree = free;
@@ -453,6 +464,20 @@ export class InputController {
     if (!cands.length) return;
     this.freePrompt = false;
     this.setMode({ kind: "road", focus: this.nearest("road", cands) });
+  }
+
+  /** Sailing: a bought route brings free segments; open route mode again for each one
+   * once there is somewhere to put it (usually when the first segment is finished). */
+  private watchFreeRoutes(): void {
+    const free = this.freeRoutes();
+    if (free !== this.freeRoutesSeen) this.freeRoutePrompt = free > 0;
+    this.freeRoutesSeen = free;
+    if (!this.freeRoutePrompt || this.mode || this.roadPrompt || this.freePrompt || !this.state || this.state.phase === "finished") return;
+    const cands = this.candidates("route");
+    const own = this.state.constructions.some((c) => c.seat === this.opts.store.seat && c.kind === "route");
+    if (!cands.length || own) return;                  // wait for the segment under way
+    this.freeRoutePrompt = false;
+    this.setMode({ kind: "route", focus: this.nearest("route", cands) });
   }
 
   /** Centre the camera on ``p`` if it is outside the middle of the screen. */
@@ -779,6 +804,7 @@ export class InputController {
     if (this.mode) this.refreshMode();
     this.watchSetupRoad();
     this.watchFreeRoads();
+    this.watchFreeRoutes();
     this.cameraKeys(dtMs);
     this.edgePush(dtMs);
     if (!this.mode) this.walkKeys();

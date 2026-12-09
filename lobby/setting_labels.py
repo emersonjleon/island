@@ -123,8 +123,9 @@ LABELS = {
     # ages
     "ages.enabled": (_("Ages: players advance to the Age of the Sea and the Golden Age"), ""),
     "ages.unlock": (_("Age that unlocks each building"), ""),
-    "navigation.enabled": (_("Sailing: sea routes"), _("With ages, sea routes also need the Age of the Sea.")),
+    "navigation.enabled": (_("Sailing: sea routes"), _("Routes go over open sea, never along a beach, and leave the island from a coast corner with your building or road. With ages, they also need the Age of the Sea.")),
     "navigation.routes_count_for_longest_road": (_("Sea routes count for the royal road"), ""),
+    "navigation.segments_per_purchase": (_("Segments per sea route bought"), _("A paid route builds the first segment; the others are free to build later.")),
     "ages.dev_tiers": (_("Advanced developments: a deck for each age"), ""),
     "ages.age2.cost": (_("Age of the Sea (II): cost"), ""),
     "ages.age2.time_ms": (_("Age of the Sea (II): seconds of research"), ""),

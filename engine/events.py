@@ -361,6 +361,8 @@ class Buildable(Event):
     megacities: list[int] = Field(default_factory=list)
     routes: list[int] = Field(default_factory=list)
     """Sea routes (only with ``navigation.enabled``)."""
+    free_routes: int = 0
+    """Sea routes ``seat`` may still start at no cost (``navigation.segments_per_purchase``)."""
 
 
 class Resigned(Event):

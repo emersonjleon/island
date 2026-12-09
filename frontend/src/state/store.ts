@@ -343,6 +343,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
           roads: ev.roads as number[], settlements: ev.settlements as number[],
           cities: ev.cities as number[], megacities: (ev.megacities as number[] | undefined) ?? [],
           routes: (ev.routes as number[] | undefined) ?? [],
+          free_routes: num(ev.free_routes ?? 0),
         };
       }
       break;

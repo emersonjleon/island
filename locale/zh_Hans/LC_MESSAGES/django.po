@@ -2578,8 +2578,11 @@ msgid "Sailing: sea routes"
 msgstr "航海：海上航线"
 
 #: lobby/presets.py lobby/setting_labels.py
-msgid "With ages, sea routes also need the Age of the Sea."
-msgstr "开启时代时，海上航线还需要海洋时代。"
+msgid ""
+"Routes go over open sea, never along a beach, and leave the island from a "
+"coast corner with your building or road. With ages, they also need the Age "
+"of the Sea."
+msgstr "航线只能走开阔海域，不能沿海滩，并从有你的建筑或道路的海岸角落离岛。开启时代时，还需要海洋时代。"
 
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Sea routes count for the royal road"
@@ -2596,3 +2599,11 @@ msgstr "主岛和小岛"
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Sailing"
 msgstr "航海"
+
+#: lobby/setting_labels.py
+msgid "Segments per sea route bought"
+msgstr "每次购买海上航线的段数"
+
+#: lobby/setting_labels.py
+msgid "A paid route builds the first segment; the others are free to build later."
+msgstr "付费航线先建第一段，其余段之后可免费建造。"

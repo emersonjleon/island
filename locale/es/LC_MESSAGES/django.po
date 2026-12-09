@@ -2773,8 +2773,11 @@ msgid "Sailing: sea routes"
 msgstr "Navegación: rutas marítimas"
 
 #: lobby/presets.py lobby/setting_labels.py
-msgid "With ages, sea routes also need the Age of the Sea."
-msgstr "Con edades, las rutas marítimas además piden la Edad del Mar."
+msgid ""
+"Routes go over open sea, never along a beach, and leave the island from a "
+"coast corner with your building or road. With ages, they also need the Age "
+"of the Sea."
+msgstr "Las rutas van por mar abierto, nunca por la playa, y salen de la isla desde una esquina de la costa con un edificio o camino tuyo. Con edades, además piden la Edad del Mar."
 
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Sea routes count for the royal road"
@@ -2791,3 +2794,11 @@ msgstr "Isla madre e islotes"
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Sailing"
 msgstr "Navegación"
+
+#: lobby/setting_labels.py
+msgid "Segments per sea route bought"
+msgstr "Tramos por ruta marítima comprada"
+
+#: lobby/setting_labels.py
+msgid "A paid route builds the first segment; the others are free to build later."
+msgstr "Una ruta pagada construye el primer tramo; los demás se construyen gratis después."

@@ -359,7 +359,7 @@ class PieceSettings(_Group):
     cities: int = setting(4, label="settings.pieces.cities", ge=0, le=100)
     megacities: int = setting(4, label="settings.pieces.megacities", ge=0, le=100)
     """Megacities upgrade an own city (the city piece returns). 0 disables them."""
-    routes: int = setting(15, label="settings.pieces.routes", stage=3, ge=0, le=200)
+    routes: int = setting(30, label="settings.pieces.routes", stage=3, ge=0, le=200)
     """Sea routes (``navigation.enabled``)."""
 
 
@@ -614,6 +614,9 @@ class NavigationSettings(_Group):
     """Sea routes may be built (off by default, also with ages)."""
     routes_count_for_longest_road: bool = setting(True, label="settings.navigation.routes_count_for_longest_road")
     """Sea routes and roads together make the longest road."""
+    segments_per_purchase: int = setting(2, label="settings.navigation.segments_per_purchase", ge=1, le=5)
+    """Segments one paid sea route gives (Emerson, Dec 9, 2026: two): the first is built
+    now, the others are free routes to build later."""
 
 
 # -------------------------------------------------------------------- dev cards
