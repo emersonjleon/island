@@ -2,6 +2,8 @@ import type { Resource, Terrain } from "../protocol/types";
 
 export const SEA = 0x1f5f8b;
 export const SEA_EDGE = 0x2a6e9b;
+/** The foam wake under a sea route. */
+export const ROUTE_FOAM = 0xe6f3fa;
 export const WAVE = 0xbfe3f2;
 export const SHALLOWS = 0x3f97b5;
 export const SAND = 0xead6a0;

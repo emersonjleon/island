@@ -156,6 +156,19 @@ describe("InputController", () => {
     expect(sent).toEqual([{ a: "build", kind: "megacity", vertex: 3 }]);
   });
 
+  it("builds a sea route with N and Enter, never with a settler, and highlights its edges", () => {
+    const { input, sent, store, board, renderer } = setup("running");
+    store.state!.players[0]!.setup.done = true;
+    store.settings = { settlers: { builder_required: "always" }, navigation: { enabled: true } };
+    const sea = board.edges.find((e) => e.hexes.every((h) => !board.hexes[h]!.land))!.id;
+    store.state!.buildable = { roads: [], settlements: [], cities: [], routes: [sea] };
+    input.action("build_route");
+    input.tick(16);
+    expect(renderer.overlays.edges).toEqual([sea]);
+    input.action("confirm");
+    expect(sent).toEqual([{ a: "build", kind: "route", edge: sea }]);
+  });
+
   it("build mode follows candidates that appear while it is open", () => {
     const { input, store, start } = setup();
     const modes: (number | null)[] = [];

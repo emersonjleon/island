@@ -238,6 +238,7 @@ table.keys td { padding: 4px 0; }
 .stats-key.src-settlement, .stats-bar .src-settlement { background: #9ccc65; }
 .stats-key.src-city, .stats-bar .src-city { background: #81b9e8; }
 .stats-key.src-megacity, .stats-bar .src-megacity { background: #b9a3de; }
+.stats-key.src-dominion, .stats-bar .src-dominion { background: #6fb7c9; }
 .stats-key.src-road, .stats-bar .src-road { background: #f2a97c; }
 .stats-key.src-army, .stats-bar .src-army { background: #98a7b0; }
 .stats-key.src-vp, .stats-bar .src-vp { background: #f5d36b; }

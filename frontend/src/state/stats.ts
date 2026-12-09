@@ -4,8 +4,8 @@
 // place (victory point cards) is the rest of the player's score.
 import type { GameStateView, ResMap } from "../protocol/types";
 
-export type PointSource = "settlement" | "city" | "megacity" | "longest_road" | "largest_army" | "largest_population" | "ages" | "victory_point";
-export const POINT_SOURCES: PointSource[] = ["settlement", "city", "megacity", "longest_road", "largest_army", "largest_population", "ages", "victory_point"];
+export type PointSource = "settlement" | "city" | "megacity" | "longest_road" | "largest_army" | "largest_population" | "dominion" | "ages" | "victory_point";
+export const POINT_SOURCES: PointSource[] = ["settlement", "city", "megacity", "longest_road", "largest_army", "largest_population", "dominion", "ages", "victory_point"];
 
 /** One part of a score: ``count`` pieces/awards/cards worth ``points`` together. */
 export interface PointPart { source: PointSource; count: number; points: number }
@@ -23,7 +23,7 @@ export function pointsBreakdown(settings: Settings, state: GameStateView, seat: 
   const bp = (kind: string, fallback: number) => num(settings, ["victory", "building_points", kind], fallback);
   const counts = { settlement: 0, city: 0, megacity: 0 };
   for (const b of state.buildings) {
-    if (b.seat === seat && b.kind !== "road") counts[b.kind] += 1;
+    if (b.seat === seat && b.kind in counts) counts[b.kind as keyof typeof counts] += 1;
   }
   const parts: PointPart[] = [
     { source: "settlement", count: counts.settlement, points: counts.settlement * bp("settlement", 1) },
@@ -38,6 +38,10 @@ export function pointsBreakdown(settings: Settings, state: GameStateView, seat: 
   }
   if (state.largest_population?.holder === seat) {
     parts.push({ source: "largest_population", count: 1, points: num(settings, ["settlers", "largest_population", "points"], 2) });
+  }
+  const islands = Object.values(state.dominion?.holders ?? {}).filter((s) => s === seat).length;
+  if (islands) {
+    parts.push({ source: "dominion", count: islands, points: islands * num(settings, ["board", "islands", "dominion_points"], 1) });
   }
   const reached = Object.keys(state.ages?.players?.[String(seat)]?.reached ?? {});
   if (reached.length) {

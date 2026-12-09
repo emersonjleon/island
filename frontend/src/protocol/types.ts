@@ -5,7 +5,9 @@ export const PROTO = 1;
 
 export type Resource = "lumber" | "brick" | "wool" | "grain" | "ore" | "fish";
 export type ResMap = Partial<Record<Resource, number>>;
-export type BuildKind = "road" | "settlement" | "city" | "megacity";
+export type BuildKind = "road" | "settlement" | "city" | "megacity" | "route";
+/** Pieces that go on an edge (the rest go on a vertex). */
+export const EDGE_KINDS: readonly BuildKind[] = ["road", "route"];
 export type Terrain = "forest" | "pasture" | "fields" | "hills" | "mountains" | "desert";
 
 export interface HexInfo { id: number; q: number; r: number; land: boolean; terrain: Terrain | null; token: number | null }
@@ -42,7 +44,7 @@ export interface PlayerView {
   /** Stage 2: the player gave up (their pieces stay, they no longer play). */
   resigned?: boolean;
 }
-export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[] }
+export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[] }
 
 export interface GameStateView {
   phase: "setup" | "running" | "finished";
@@ -52,6 +54,8 @@ export interface GameStateView {
   players: PlayerView[];
   buildings: { kind: BuildKind; seat: number; vertex: number }[];
   roads: { edge: number; seat: number }[];
+  /** Sea routes (only in games with ``navigation.enabled``). */
+  routes?: { edge: number; seat: number }[];
   settlers: SettlerView[];
   constructions: ConstructionView[];
   robber: number | null;
@@ -63,6 +67,8 @@ export interface GameStateView {
   finished_at: number | null;
   /** Stage 2. Lengths are keyed by seat (as a string). */
   longest_road?: { holder: number | null; lengths: Record<string, number> };
+  /** Islands design: island index (as a string) -> the seat holding its dominion (empty object when not played). */
+  dominion?: { holders?: Record<string, number> };
   /** Stage 2: development cards and Largest Army. */
   dev_cards?: DevCardsView;
   /** Stage 2: open offers on the player trade board, oldest first. */

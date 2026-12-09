@@ -499,9 +499,11 @@ export class PixiRenderer implements Renderer {
     const geo = this.geo!;
     const s = store.state!;
     const g = this.piecesLayer.clear();
+    for (const route of s.routes ?? []) this.route(g, route.edge, P.playerColour(store.colourOf(route.seat)), 1);
     for (const road of s.roads) this.road(g, road.edge, P.playerColour(store.colourOf(road.seat)), 1);
     for (const c of s.constructions) {
       if (c.kind === "road") this.road(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind === "route") this.route(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
     for (const b of s.buildings) {
       const p = geo.vertex[b.vertex];
@@ -509,7 +511,7 @@ export class PixiRenderer implements Renderer {
     }
     for (const c of s.constructions) {
       const p = geo.vertex[c.target];
-      if (c.kind !== "road" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
@@ -565,6 +567,21 @@ export class PixiRenderer implements Renderer {
     line(0, 0).stroke({ width: 10, color: P.OUTLINE, alpha, cap: "round" });
     line(0, 0).stroke({ width: 7, color: colour, alpha, cap: "round" });
     line(0, -1.5).stroke({ width: 2, color: 0xffffff, alpha: 0.3 * alpha, cap: "round" });
+  }
+
+  /** A sea route: a foam wake with a line of buoys in the player's colour, so it never
+   * passes for a road even where it runs along the coast. */
+  private route(g: Graphics, edge: number, colour: number, alpha: number): void {
+    if (!this.knownEdge(edge)) return;
+    const [a, b] = this.roadEnds(edge);
+    const line = () => g.moveTo(a.x, a.y).lineTo(b.x, b.y);
+    line().stroke({ width: 9, color: P.ROUTE_FOAM, alpha: 0.75 * alpha, cap: "round" });
+    line().stroke({ width: 3, color: colour, alpha, cap: "round" });
+    for (const t of [0.15, 0.5, 0.85]) {
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t;
+      g.circle(x, y, 4.5).fill({ color: colour, alpha }).stroke({ width: 1.5, color: P.OUTLINE, alpha });
+    }
   }
 
   private building(g: Graphics, p: Pt, kind: string, colour: number, alpha: number, age = 1): void {

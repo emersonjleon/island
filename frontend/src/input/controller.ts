@@ -2,7 +2,7 @@
 // intents (move_settler, build) and camera moves. It reads the store, never
 // changes it, and only knows the renderer through the Renderer interface.
 import { BoardGeometry, dist2, walkableNeighbours, type Pt } from "../board/geometry";
-import type { BuildKind, DevCardKind, Intent, SettlerView } from "../protocol/types";
+import { EDGE_KINDS, type BuildKind, type DevCardKind, type Intent, type SettlerView } from "../protocol/types";
 import type { Overlays, Renderer } from "../render/Renderer";
 import { settlerPosition } from "../sim/interp";
 import type { GameStore } from "../state/store";
@@ -11,7 +11,7 @@ import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
 import { devPlayer, knightHexes } from "../state/devcards";
 
-export type BuildChoice = "road" | "settlement" | "city" | "megacity";
+export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route";
 /** What a pick mode places: a building, or the robber (knight card). */
 export type ModeKind = BuildChoice | "robber";
 
@@ -72,10 +72,13 @@ const CAMERA: Partial<Record<Action, Pt>> = {
 };
 const BUILD_KEYS: Partial<Record<Action, BuildChoice>> = {
   build_road: "road", build_settlement: "settlement", build_city: "city", build_megacity: "megacity",
+  build_route: "route",
 };
+/** Whether a pick mode places a piece on an edge (road, sea route). */
+const onEdge = (kind: ModeKind): boolean => (EDGE_KINDS as readonly string[]).includes(kind);
 /** How long a finished setup settlement waits for its road candidates before giving up the prompt. */
 const ROAD_PROMPT_MS = 3000;
-const BUILDABLE_FIELD = { road: "roads", settlement: "settlements", city: "cities", megacity: "megacities" } as const;
+const BUILDABLE_FIELD = { road: "roads", settlement: "settlements", city: "cities", megacity: "megacities", route: "routes" } as const;
 
 interface Awaiting { target: number; at: number }
 interface PendingBuild { kind: BuildChoice; target: number; spots: number[] }
@@ -337,7 +340,7 @@ export class InputController {
   private spotPos(kind: ModeKind, id: number): Pt | undefined {
     const geo = this.geometry();
     if (kind === "robber") return geo?.hex[id];
-    return kind === "road" ? geo?.edgeMid[id] : geo?.vertex[id];
+    return onEdge(kind) ? geo?.edgeMid[id] : geo?.vertex[id];
   }
 
   private reference(): Pt | null {
@@ -511,11 +514,12 @@ export class InputController {
     const geo = this.geometry();
     const board = this.opts.store.board;
     if (!geo || !board) return;
-    const where: Intent = kind === "road"
-      ? { a: "build", kind, edge: target }
+    const where: Intent = onEdge(kind)
+      ? { a: "build", kind: kind as BuildKind, edge: target }
       : { a: "build", kind: kind as BuildKind, vertex: target };
-    if (!this.builderRequired()) { this.send(where); return; }
-    const spots = kind === "road" ? [...board.edges[target]!.v] : [target];
+    // A sea route is built from the network: it never needs a settler.
+    if (!this.builderRequired() || kind === "route") { this.send(where); return; }
+    const spots = onEdge(kind) ? [...board.edges[target]!.v] : [target];
     const pool = this.selectedSettlers().filter((s) => !this.busy(s.id));
     const free = pool.length ? pool : this.mine().filter((s) => !this.busy(s.id));
     const ready = free.find((s) => this.atRest(s) && spots.includes(s.vertex));
@@ -632,7 +636,7 @@ export class InputController {
       return;
     }
     if (this.mode && hit && (hit.kind === "vertex" || hit.kind === "edge")) {
-      const want = this.mode.kind === "road" ? "edge" : "vertex";
+      const want = onEdge(this.mode.kind) ? "edge" : "vertex";
       if (hit.kind === want && this.candidates(this.mode.kind).includes(hit.id)) {
         this.build(this.mode.kind, hit.id);
         return;
@@ -707,7 +711,9 @@ export class InputController {
     } else if (hit?.kind === "edge") {
       const [a, b] = this.opts.store.board!.edges[hit.id]!.v;
       walkTo = dist2(geo.vertex[a]!, world) <= dist2(geo.vertex[b]!, world) ? a : b;
-      if (this.candidates("road").includes(hit.id)) items.push({ label: "road", run: () => this.build("road", hit.id) });
+      for (const kind of ["road", "route"] as const) {
+        if (this.candidates(kind).includes(hit.id)) items.push({ label: kind, run: () => this.build(kind, hit.id) });
+      }
     } else {
       walkTo = geo.nearestVertex(world, 1);
     }
@@ -802,8 +808,8 @@ export class InputController {
       const seat = this.opts.store.seat;
       if (seat !== null) o.colour = this.opts.store.colourOf(seat);
       if (this.mode.kind === "robber") { o.hexes = cands; o.focusHex = this.mode.focus; }
-      else if (this.mode.kind === "road") { o.edges = cands; o.focusEdge = this.mode.focus; }
-      else { o.vertices = cands; o.focusVertex = this.mode.focus; o.focusKind = this.mode.kind; }
+      else if (onEdge(this.mode.kind)) { o.edges = cands; o.focusEdge = this.mode.focus; }
+      else { o.vertices = cands; o.focusVertex = this.mode.focus; o.focusKind = this.mode.kind as Overlays["focusKind"]; }
     }
     const key = JSON.stringify(o);
     if (key !== this.overlayKey) {

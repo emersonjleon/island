@@ -12,7 +12,8 @@
     "road": "道路",
     "settlement": "村庄",
     "city": "城市",
-    "megacity": "大都市"
+    "megacity": "大都市",
+    "route": "海上航线"
   },
   "you": "你",
   "hand": "你的手牌",
@@ -23,7 +24,8 @@
     "city": "城市",
     "cost": "花费 {{res}}",
     "free": "免费",
-    "megacity": "大都市"
+    "megacity": "大都市",
+    "route": "海上航线"
   },
   "trade": {
     "open": "交易",
@@ -83,7 +85,9 @@
     "largest_population": "最多人口",
     "resigned": "已认输",
     "show_all": "显示全部 {{count}} 人",
-    "show_less": "收起"
+    "show_less": "收起",
+    "islands_one": "{{count}} 座岛",
+    "islands_other": "{{count}} 座岛"
   },
   "camera": {
     "center": "以我的拓荒者为中心",
@@ -144,7 +148,8 @@
     "buy_dev_card": "购买发展卡",
     "open_trade": "打开交易",
     "buy_settler": "购买拓荒者",
-    "build_megacity": "建造大都市"
+    "build_megacity": "建造大都市",
+    "build_route": "修建海上航线"
   },
   "spectator": "你正在观看这局游戏",
   "youObject": "你",
@@ -240,7 +245,8 @@
       "largest_army": "最强民兵",
       "largest_population": "最多人口",
       "ages": "时代",
-      "victory_point": "纪念碑"
+      "victory_point": "纪念碑",
+      "dominion": "岛屿"
     },
     "part": {
       "settlement_one": "{{count}} 座村庄（{{points}}）",
@@ -258,7 +264,9 @@
       "ages_one": "{{count}} 个时代（{{points}}）",
       "ages_other": "{{count}} 个时代（{{points}}）",
       "victory_point_one": "{{count}} 张纪念碑（{{points}}）",
-      "victory_point_other": "{{count}} 张纪念碑（{{points}}）"
+      "victory_point_other": "{{count}} 张纪念碑（{{points}}）",
+      "dominion_one": "{{count}} 座岛（{{points}}）",
+      "dominion_other": "{{count}} 座岛（{{points}}）"
     }
   },
   "resign": {

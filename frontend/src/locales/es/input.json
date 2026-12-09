@@ -4,7 +4,8 @@
     "road": "Construir camino",
     "settlement": "Construir poblado",
     "city": "Construir ciudad",
-    "megacity": "Construir metrópolis"
+    "megacity": "Construir metrópolis",
+    "route": "Construir ruta marítima"
   },
   "mode": {
     "robber": "Mover el saqueador",
@@ -20,7 +21,8 @@
     "setupRoad": "Ahora un camino junto a tu nuevo poblado",
     "setupRoadHelp": "Elige una de las líneas punteadas: Tab o flechas para elegir, Enter para construir",
     "setupRoadTouch": "Toca una de las líneas punteadas junto a él",
-    "megacity": "Construye una metrópolis"
+    "megacity": "Construye una metrópolis",
+    "route": "Construye una ruta marítima"
   },
   "help": "WASD o flechas: caminar · Clic derecho: caminar o construir · R E C M: construir · Mayús+WASD: cámara",
   "rejected": "No es posible ({{code}})"
