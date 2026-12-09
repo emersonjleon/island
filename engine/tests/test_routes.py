@@ -69,6 +69,34 @@ def rejects(state: GameState, seat: int, kind: BuildKind, target: int) -> str:
     raise AssertionError("build accepted")
 
 
+def sea_path(state: GameState, start: int, goal: Any) -> list[int]:
+    """Shortest chain of open-sea edges from ``start`` to a vertex ``goal`` accepts."""
+    b = state.board.board
+    sea = set(placement.sea_edges(state))
+    prev: dict[int, tuple[int, int] | None] = {start: None}
+    queue = deque([start])
+    while queue:
+        x = queue.popleft()
+        if x != start and goal(x):
+            path = []
+            while prev[x] is not None:
+                x, e = prev[x]
+                path.append(e)
+            return path[::-1]
+        for e, y in zip(b.vertex_edges[x], b.vertex_neighbors[x]):
+            if e in sea and y not in prev:
+                prev[y] = (x, e)
+                queue.append(y)
+    return []
+
+
+def path_end(state: GameState, start: int, path: list[int]) -> int:
+    at = start
+    for e in path:
+        at = next(x for x in state.board.board.edge_vertices[e] if x != at)
+    return at
+
+
 class RouteRulesTest(unittest.TestCase):
     def test_off_by_default(self) -> None:
         state = new_state({})
@@ -81,9 +109,8 @@ class RouteRulesTest(unittest.TestCase):
         self.assertNotIn("routes", views.pieces_view(state, None, None))
         self.assertEqual(rejects(state, 0, RT, placement.sea_edges(state)[0]), "build.no_navigation")
 
-    def test_settings_hidden_before_stage_3(self) -> None:
-        with self.assertRaises(Exception):
-            parse_settings(NAV)
+    def test_settings_offered_now(self) -> None:
+        self.assertTrue(parse_settings(NAV).navigation.enabled)
 
     def test_build_a_route_from_a_coast_settlement(self) -> None:
         state = new_state()
@@ -98,7 +125,7 @@ class RouteRulesTest(unittest.TestCase):
         self.assertEqual(placement.buildable(state, 0)["routes"], targets)
         e = targets[0]
         build(state, 0, RT, e, 1000)
-        self.assertEqual(state.player(0).pieces_left[RT], 14)
+        self.assertEqual(state.player(0).pieces_left[RT], 29)
         (c,) = state.constructions.values()
         self.assertIsNone(c.builder)
         self.assertEqual(c.done_ms, 1000 + state.settings.build.time_ms.route)
@@ -146,16 +173,103 @@ class RouteRulesTest(unittest.TestCase):
         b = state.board.board
         v = coastal_settlement(state)
         sea = set(placement.sea_edges(state))
-        # two routes along the coast lead to a land vertex out of the distance rule
-        path, at = [], v
-        for _ in range(2):
-            e = next(e for e in b.vertex_edges[at] if e in sea and e not in path
-                     and all(b.land_vertex(x) for x in b.edge_vertices[e]))
-            path.append(e)
-            at = next(x for x in b.edge_vertices[e] if x != at)
+        # routes out at sea lead to a coast vertex out of the distance rule
+        near = {v, *b.vertex_neighbors[v]}
+        path = sea_path(state, v, lambda x: b.land_vertex(x) and x not in near
+                        and not set(b.vertex_neighbors[x]) & near)
+        self.assertTrue(path and all(e in sea for e in path))
+        at = path_end(state, v, path)
+        self.assertEqual(placement.settlement_error(state, 0, at, placement.NETWORK).code, "build.not_connected")
         for e in path:
             state.routes[e] = 0
         self.assertIsNone(placement.settlement_error(state, 0, at, placement.NETWORK))
+
+    def test_no_routes_along_the_beach(self) -> None:
+        state = new_state()
+        after_setup(state)
+        b = state.board.board
+        v = coastal_settlement(state)
+        give(state, 0, {Resource.LUMBER: 5, Resource.WOOL: 5})
+        beach = [e for e in b.vertex_edges[v] if e not in set(placement.sea_edges(state))
+                 and not all(b.is_land(h) for h in b.edge_hexes[e])]
+        self.assertTrue(beach)
+        for e in beach:
+            self.assertEqual(rejects(state, 0, RT, e), "build.not_sea")
+        for e in placement.legal_targets(state, 0, RT):
+            self.assertFalse(any(b.is_land(h) for h in b.edge_hexes[e]))
+
+    def test_a_road_end_on_the_coast_starts_a_route(self) -> None:
+        state = new_state()
+        after_setup(state)
+        b = state.board.board
+        v = coastal_settlement(state)
+        sea = set(placement.sea_edges(state))
+        # a road of seat 0 along the beach, away from the settlement, to another coast corner
+        road = next(e for e in b.vertex_edges[v] if e in set(b.land_edges)
+                    and any(f in sea for x in b.edge_vertices[e] if x != v for f in b.vertex_edges[x]))
+        state.roads[road] = 0
+        end = next(x for x in b.edge_vertices[road] if x != v)
+        give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
+        targets = set(placement.legal_targets(state, 0, RT))
+        self.assertTrue({e for e in b.vertex_edges[end] if e in sea} <= targets)
+
+    def test_two_segments_per_purchase(self) -> None:
+        state = new_state()
+        after_setup(state)
+        b = state.board.board
+        v = coastal_settlement(state)
+        give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
+        first = placement.legal_targets(state, 0, RT)[0]
+        build(state, 0, RT, first, 1000)
+        self.assertEqual(placement.free_routes(state, 0), 1)
+        self.assertEqual(sum(state.player(0).hand.values()), 0)
+        self.assertEqual(placement.build_cost(state, 0, RT), {r: 0 for r in Resource})
+        self.assertEqual(placement.buildable(state, 0)["free_routes"], 1)
+        game.advance(state, 1000 + state.settings.build.time_ms.route)
+        # the second segment is free and continues the first
+        nxt = placement.legal_targets(state, 0, RT)
+        self.assertTrue(nxt)
+        end = next(x for x in b.edge_vertices[first] if x != v)
+        self.assertTrue(all(set(b.edge_vertices[e]) & {v, end} for e in nxt))
+        build(state, 0, RT, nxt[0], state.now_ms)
+        self.assertEqual(placement.free_routes(state, 0), 0)
+        self.assertEqual(state.player(0).pieces_left[RT], 28)
+        self.assertEqual(placement.legal_targets(state, 0, RT), [])      # the third one is paid again
+        self.assertEqual(views.project_state(state, 0)["buildable"]["free_routes"], 0)
+        again = codec.load(codec.dump(state))
+        self.assertEqual(codec.state_hash(again), codec.state_hash(state))
+
+    def test_cancelling_takes_the_free_segment_back(self) -> None:
+        from engine.rules.construction import cancel_construction
+        state = new_state({"navigation": {"enabled": True, "segments_per_purchase": 3}})
+        after_setup(state)
+        coastal_settlement(state)
+        give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
+        build(state, 0, RT, placement.legal_targets(state, 0, RT)[0], 1000)
+        self.assertEqual(placement.free_routes(state, 0), 2)
+        (paid,) = state.constructions.values()
+        cancel_construction(state, paid, "cancelled", 1001)
+        self.assertEqual(placement.free_routes(state, 0), 0)
+        # a free segment cancelled comes back
+        state.ext["navigation"]["free_routes"]["0"] = 1
+        build(state, 0, RT, placement.legal_targets(state, 0, RT)[0], 1002)
+        self.assertEqual(placement.free_routes(state, 0), 0)
+        (free,) = state.constructions.values()
+        cancel_construction(state, free, "cancelled", 1003)
+        self.assertEqual(placement.free_routes(state, 0), 1)
+
+    def test_no_free_segment_without_pieces(self) -> None:
+        state = new_state()
+        after_setup(state)
+        coastal_settlement(state)
+        state.player(0).pieces_left[RT] = 1
+        give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
+        build(state, 0, RT, placement.legal_targets(state, 0, RT)[0], 1000)
+        self.assertEqual(placement.free_routes(state, 0), 0)
+
+    def test_thirty_pieces(self) -> None:
+        self.assertEqual(new_state().player(0).pieces_left[RT], 30)
+        self.assertEqual(parse_settings(NAV).navigation.segments_per_purchase, 2)
 
     def test_needs_the_age_of_the_sea(self) -> None:
         state = new_state({**NAV, "ages": {"enabled": True}})
@@ -200,6 +314,7 @@ class RouteRulesTest(unittest.TestCase):
         events = placement.update_buildable(state, 10)
         ev = next(x for x in events if isinstance(x, Buildable) and x.seat == 0)
         self.assertTrue(ev.routes)
+        self.assertEqual(ev.free_routes, 0)
 
 
 # ------------------------------------------------------------------ dominion

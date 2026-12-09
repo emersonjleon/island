@@ -46,6 +46,7 @@ export function ruleParams(t: TFunction, settings: Record<string, unknown>): Rec
     ratio: num(settings, "economy", "trade", "bank_ratio") ?? 4,
     age2: formatRes(t, ageCost(settings, "age2")), age3: formatRes(t, ageCost(settings, "age3")),
     population: num(settings, "settlers", "largest_population", "points") ?? 2,
+    route: cost("route"), dominion: num(settings, "board", "islands", "dominion_points") ?? 1,
   };
 }
 
@@ -54,7 +55,7 @@ function ageCost(settings: Record<string, unknown>, slot: "age2" | "age3"): ResM
   return ages?.[slot]?.["cost"] as ResMap | undefined;
 }
 
-/** The help lines for the variations this game plays (ages, settlers, fog, hidden numbers). */
+/** The help lines for the variations this game plays (ages, sailing, islands, settlers, fog, hidden numbers). */
 export function variantHelpKeys(settings: Record<string, unknown>): string[] {
   const group = (name: string) => (settings[name] ?? {}) as Record<string, unknown>;
   const ages = group("ages")["enabled"] === true;
@@ -62,6 +63,9 @@ export function variantHelpKeys(settings: Record<string, unknown>): string[] {
   const vis = group("visibility");
   const keys: string[] = [];
   if (ages) keys.push("ages");
+  if ((group("navigation")["enabled"] === true)) keys.push(ages ? "sailing_ages" : "sailing");
+  const islands = (group("board")["islands"] ?? {}) as Record<string, unknown>;
+  if (islands["layout"] === "mother" && (islands["dominion_points"] ?? 1) !== 0) keys.push("dominion");
   if (settlers) keys.push("settlers");
   if (settlers) keys.push("population");
   if (vis["map"] && vis["map"] !== "open") keys.push("fog");

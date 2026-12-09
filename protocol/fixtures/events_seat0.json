@@ -40,6 +40,7 @@
     {
       "at": 0,
       "cities": [],
+      "free_routes": 0,
       "k": "buildable",
       "megacities": [],
       "roads": [],

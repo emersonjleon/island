@@ -20,8 +20,9 @@ Build modes (per player and kind, see :func:`build_mode`):
   finished settlement. Megacity: replaces an own finished city.
 
 Sea routes (``navigation.enabled``; with ages also ``ages.unlock.route``) are built in
-network mode only, on an edge that touches the sea (a coast edge or open sea), connected
-like a road. Roads and routes make one network: either continues the other at a vertex
+network mode only, on open sea: an edge between two sea hexes, never along a beach
+(Emerson, Dec 9, 2026). A route leaves the island from a coast corner holding an own
+building or the end of an own road, and is connected like a road. Roads and routes make one network: either continues the other at a vertex
 without an opponent building, a settlement may stand at the end of either, and an edge
 holds a road or a route, never both.
 
@@ -37,7 +38,7 @@ Reject codes (``RuleError.code``; params always include ``kind`` and ``target``)
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from engine.board.topology import land_islands
 from engine.errors import RuleError
@@ -50,7 +51,7 @@ from engine.views import register_buildable_provider
 
 __all__ = [
     "Mode", "SETUP", "NETWORK", "BUILDABLE_ORDER",
-    "cost_of", "free_roads", "build_cost", "missing_resources", "can_afford", "pending_setup", "build_mode", "mode_error",
+    "cost_of", "free_roads", "free_routes", "build_cost", "missing_resources", "can_afford", "pending_setup", "build_mode", "mode_error",
     "road_connected", "settlement_error", "road_error", "route_error", "sea_edges", "city_error", "megacity_error", "placement_error",
     "build_error", "check_build", "legal_targets", "buildable", "buildable_view", "update_buildable",
 ]
@@ -81,10 +82,18 @@ def free_roads(state: GameState, seat: int) -> int:
     return int(state.ext.get("devcards", {}).get("free_roads", {}).get(str(seat), 0))
 
 
+def free_routes(state: GameState, seat: int) -> int:
+    """Sea routes ``seat`` may still build at no cost: the other segments of routes it paid
+    for (``navigation.segments_per_purchase``), kept by construction in ``ext["navigation"]``."""
+    return int(state.ext.get("navigation", {}).get("free_routes", {}).get(str(seat), 0))
+
+
 def build_cost(state: GameState, seat: int, kind: BuildKind) -> dict[Resource, int]:
-    """What ``seat`` pays to start building ``kind`` now: a free road costs nothing, and
+    """What ``seat`` pays to start building ``kind`` now: a free road or route costs nothing, and
     an architect takes its cards off a city or megacity (never below 0)."""
     if kind is BuildKind.ROAD and free_roads(state, seat) > 0:
+        return {r: 0 for r in Resource}
+    if kind is BuildKind.ROUTE and free_routes(state, seat) > 0:
         return {r: 0 for r in Resource}
     cost = cost_of(state, kind)
     if kind in (BuildKind.CITY, BuildKind.MEGACITY):
@@ -152,14 +161,14 @@ def _land_edge(state: GameState, e: int) -> bool:
 
 
 def sea_edges(state: GameState) -> list[int]:
-    """Edges touching at least one sea hex (coast and open sea), ascending."""
+    """Open-sea edges (no land hex on either side), ascending."""
     b = state.board.board
     return [e for e in range(len(b.edges)) if _sea_edge(state, e)]
 
 
 def _sea_edge(state: GameState, e: int) -> bool:
     b = state.board.board
-    return 0 <= e < len(b.edges) and any(not b.is_land(h) for h in b.edge_hexes[e])
+    return 0 <= e < len(b.edges) and not any(b.is_land(h) for h in b.edge_hexes[e])
 
 
 def _on_start_island(state: GameState, v: int) -> bool:
@@ -342,21 +351,25 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
             if placement_error(state, seat, kind, t, mode) is None and not _own_duplicate(state, seat, kind, t)]
 
 
-def buildable(state: GameState, seat: int) -> dict[str, list[int]]:
-    """``{"roads", "settlements", "cities", "megacities"}`` (and ``"routes"`` with
-    ``navigation.enabled``): what ``seat`` can legally start and afford now. During
-    setup the builder position is ignored (the client guides the settler)."""
+def buildable(state: GameState, seat: int) -> dict[str, Any]:
+    """``{"roads", "settlements", "cities", "megacities"}`` (and ``"routes"`` plus the
+    ``"free_routes"`` count with ``navigation.enabled``): what ``seat`` can legally start
+    and afford now. During setup the builder position is ignored (the client guides the
+    settler)."""
     navigation = state.settings.navigation.enabled
-    return {key: legal_targets(state, seat, kind) for kind, key in _KEYS.items()
-            if navigation or kind is not BuildKind.ROUTE}
+    out: dict[str, Any] = {key: legal_targets(state, seat, kind) for kind, key in _KEYS.items()
+                           if navigation or kind is not BuildKind.ROUTE}
+    if navigation:
+        out["free_routes"] = free_routes(state, seat)
+    return out
 
 
-def buildable_view(state: GameState, seat: int) -> dict[str, list[int]]:
+def buildable_view(state: GameState, seat: int) -> dict[str, Any]:
     """Provider for ``views.project_state``: the set last sent to ``seat`` (kept
     current by :func:`update_buildable` after every step), computed if absent."""
     cached = state.buildable_cache.get(seat)
     if cached is not None:
-        return {k: list(v) for k, v in cached.items()}
+        return {k: list(v) if isinstance(v, list) else v for k, v in cached.items()}
     return buildable(state, seat)
 
 

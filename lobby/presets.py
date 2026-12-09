@@ -24,6 +24,7 @@ PRESET_INFO = {
     "expanded": (_("Big"), _("A bigger island, bank and set of pieces for 5 or 6 players, and more points to win.")),
     "huge": (_("Huge"), _("A very big island for 7 or more players, and a long game.")),
     "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points.")),
+    "islands": (_("Islands"), _("A mother island with small islets around it, with ages: from the Age of the Sea, build sea routes to reach the islets. The biggest building on each islet is worth 1 point. 16 points.")),
     CUSTOM: (_("Custom"), _("Start from the game type you chose and change the rules yourself.")),
 }
 

@@ -2719,3 +2719,86 @@ msgstr "Segundos extra después de un 7"
 #: lobby/setting_labels.py
 msgid "The next roll waits this much longer after a 7, to deal with the raider."
 msgstr "La siguiente tirada espera este tiempo más después de un 7, para atender al saqueador."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Islands"
+msgstr "Islas"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "A mother island with small islets around it, with ages: from the Age of the Sea, build sea routes to reach the islets. The biggest building on each islet is worth 1 point. 16 points."
+msgstr "Una isla madre con islotes alrededor, con edades: desde la Edad del Mar construye rutas marítimas para llegar a los islotes. El mayor edificio de cada islote vale 1 punto. 16 puntos."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sea routes"
+msgstr "Rutas marítimas"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Only used when sailing is on."
+msgstr "Solo se usan con la navegación activada."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Mother island: a starting island and small islets around it."
+msgstr "Isla madre: una isla de inicio con islotes alrededor."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Islets"
+msgstr "Islotes"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Land hexes per islet"
+msgstr "Hexágonos de tierra por islote"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "They come out of the island size."
+msgstr "Salen del tamaño de la isla."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Fewest sea hexes between islands"
+msgstr "Mínimo de hexágonos de mar entre islas"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Most sea hexes from an islet to the starting island"
+msgstr "Máximo de hexágonos de mar de un islote a la isla de inicio"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Points for the biggest building on each islet"
+msgstr "Puntos para el mayor edificio de cada islote"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "0 turns it off."
+msgstr "0 lo desactiva."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sailing: sea routes"
+msgstr "Navegación: rutas marítimas"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid ""
+"Routes go over open sea, never along a beach, and leave the island from a "
+"coast corner with your building or road. With ages, they also need the Age "
+"of the Sea."
+msgstr "Las rutas van por mar abierto, nunca por la playa, y salen de la isla desde una esquina de la costa con un edificio o camino tuyo. Con edades, además piden la Edad del Mar."
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sea routes count for the royal road"
+msgstr "Las rutas marítimas cuentan para el Camino más largo"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "One island"
+msgstr "Una sola isla"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Mother island and islets"
+msgstr "Isla madre e islotes"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sailing"
+msgstr "Navegación"
+
+#: lobby/setting_labels.py
+msgid "Segments per sea route bought"
+msgstr "Tramos por ruta marítima comprada"
+
+#: lobby/setting_labels.py
+msgid "A paid route builds the first segment; the others are free to build later."
+msgstr "Una ruta pagada construye el primer tramo; los demás se construyen gratis después."

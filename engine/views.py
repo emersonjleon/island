@@ -23,7 +23,7 @@ __all__ = ["project_state", "filter_events", "register_buildable_provider", "Bui
 
 board_for = sight.board_for
 
-BuildableProvider = Callable[[GameState, int], dict[str, list[int]]]
+BuildableProvider = Callable[[GameState, int], dict[str, Any]]
 _buildable_provider: BuildableProvider | None = None
 
 
@@ -85,7 +85,7 @@ def _construction_view(c: Construction) -> dict[str, Any]:
             "t0": c.started_ms, "t1": c.done_ms, "paid": _res(c.paid), "setup": c.setup}
 
 
-def _buildable(state: GameState, viewer: int) -> dict[str, list[int]] | None:
+def _buildable(state: GameState, viewer: int) -> dict[str, Any] | None:
     if _buildable_provider is not None:
         return _buildable_provider(state, viewer)
     cached = state.buildable_cache.get(viewer)

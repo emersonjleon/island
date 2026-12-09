@@ -111,6 +111,35 @@ def choose_builder(state: GameState, seat: int, kind: BuildKind, target: int, se
     raise RuleError("build.need_settler", params)
 
 
+# ------------------------------------------------------------- sea routes
+def _free_routes(state: GameState) -> dict[str, int]:
+    return state.ext.setdefault("navigation", {}).setdefault("free_routes", {})
+
+
+def _route_segments(state: GameState, seat: int, paid: bool) -> None:
+    """A paid route gives ``segments_per_purchase - 1`` free ones (no more than the pieces
+    left after it); a free route uses one up."""
+    free = _free_routes(state)
+    key = str(seat)
+    if paid:
+        extra = state.settings.navigation.segments_per_purchase - 1
+        left = state.player(seat).pieces_left.get(BuildKind.ROUTE, 0) - 1
+        free[key] = free.get(key, 0) + max(0, min(extra, left))
+    else:
+        free[key] = free.get(key, 0) - 1
+
+
+def _route_cancelled(state: GameState, c: Construction) -> None:
+    """Undo :func:`_route_segments`: a cancelled paid route takes back the free segments it
+    gave (those still unused); a cancelled free route gives its segment back."""
+    free = _free_routes(state)
+    key = str(c.seat)
+    if any(c.paid.values()):
+        free[key] = max(0, free.get(key, 0) - (state.settings.navigation.segments_per_purchase - 1))
+    else:
+        free[key] = free.get(key, 0) + 1
+
+
 # -------------------------------------------------------------------- start
 def build_time(state: GameState, kind: BuildKind, setup: bool, seat: int | None = None) -> int:
     """``build.time_ms.<kind>``, times the player's age bonus (``build_time_pct``)."""
@@ -134,6 +163,8 @@ def start_construction(state: GameState, seat: int, kind: BuildKind, target: int
     if kind is BuildKind.ROAD and pl.free_roads(state, seat) > 0:
         free = state.ext["devcards"]["free_roads"]
         free[str(seat)] -= 1                 # used up even if the build is cancelled later
+    if kind is BuildKind.ROUTE:
+        _route_segments(state, seat, paid=any(cost.values()))
     if kind in (BuildKind.CITY, BuildKind.MEGACITY) and not setup:
         dev_effects.use_architect(state, seat)   # the discount goes with this build
     for r in Resource:
@@ -179,6 +210,8 @@ def cancel_construction(state: GameState, c: Construction, reason: str, now_ms: 
         p.hand[r] += refund[r]
         state.bank[r] += c.paid.get(r, 0) - refund[r]
     p.pieces_left[c.kind] = p.pieces_left.get(c.kind, 0) + 1
+    if c.kind is BuildKind.ROUTE:
+        _route_cancelled(state, c)
     events: list[Event] = [ConstructionCancelled(at=now_ms, id=c.id, seat=c.seat, reason=reason, refund=refund)]
     if any(refund.values()):
         events.append(_hand(state, c.seat, now_ms))

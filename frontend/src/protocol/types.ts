@@ -44,7 +44,9 @@ export interface PlayerView {
   /** Stage 2: the player gave up (their pieces stay, they no longer play). */
   resigned?: boolean;
 }
-export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[] }
+export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[];
+  /** Sea routes the viewer may still start at no cost (``navigation.segments_per_purchase``). */
+  free_routes?: number }
 
 export interface GameStateView {
   phase: "setup" | "running" | "finished";
