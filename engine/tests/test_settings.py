@@ -224,7 +224,7 @@ class StageTest(unittest.TestCase):
 
     def test_later_stage_enum_value_rejected(self) -> None:
         for raw in ({"board": {"layout": "beginner"}}, {"board": {"shape": "hexagon"}},
-                    {"clock": {"dice_mode": "deck"}}, {"setup": {"mode": "snake_click"}},
+                    {"setup": {"mode": "snake_click"}},
                     {"robber": {"move_on_seven": "player"}}):
             with self.subTest(raw=raw), self.assertRaises(ValidationError) as ctx:
                 GameSettings.model_validate(raw)

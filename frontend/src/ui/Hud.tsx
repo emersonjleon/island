@@ -296,6 +296,11 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
             <strong class="hud-sum">{s.last_roll.reduce((a, b) => a + b, 0)}</strong>
           </span>
         )}
+        {s.dice_deck?.left !== undefined && (
+          <span class="hud-deck-left" title={t("hud:clock.deckLeft", { count: s.dice_deck.left })}>
+            🂠 {s.dice_deck.left}
+          </span>
+        )}
         {timeLeft !== null && (
           <span class={`hud-time-left${timeLeft <= LAST_MINUTES_MS ? " soon" : ""}`} title={t("hud:clock.timeLeft")}>
             ⏳ {clockText(timeLeft)}

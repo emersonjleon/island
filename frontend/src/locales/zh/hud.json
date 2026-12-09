@@ -347,6 +347,8 @@
     "points_other": "{{count}} 分"
   },
   "clock": {
-    "timeLeft": "本局剩余时间"
+    "timeLeft": "本局剩余时间",
+    "deckLeft_one": "骰子牌堆还剩 {{count}} 张",
+    "deckLeft_other": "骰子牌堆还剩 {{count}} 张"
   }
 }

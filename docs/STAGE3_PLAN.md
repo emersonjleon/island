@@ -149,6 +149,9 @@ Split in two pull requests.
   (`victory.time_limit_ms`, 2026-12-02: counted from the game's start; when it runs
   out the leader wins, a tie going to whoever reached that score first; the clock
   shows the time left and the results say the time ran out).
+  Dice deck (`clock.dice_mode = deck`, 2026-12-04: every combination of the dice once
+  per deck, shuffled again when `clock.deck_reshuffle_at` cards are left; the clock
+  shows the cards left) and the pause after a 7 (`clock.pause_after_seven_ms`).
 
 ## Order and dependencies
 

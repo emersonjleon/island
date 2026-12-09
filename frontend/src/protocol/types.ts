@@ -76,6 +76,8 @@ export interface GameStateView {
   visibility?: { map: string; hidden_numbers: boolean; seen?: number[]; in_sight?: number[] };
   /** Stage 3: each player's age and research in progress (when ages are on). */
   ages?: import("../state/ages").AgesView;
+  /** Dice deck games: cards left in the deck (empty object when the game rolls dice). */
+  dice_deck?: { left?: number };
   largest_population?: import("../state/ages").PopulationView;
 }
 
