@@ -2,15 +2,21 @@
 // a cottage, a town hall with a tower, and a walled city with three towers and a
 // gold dome. Walls carry the player colour, roofs a darker shade of it, so pieces stay
 // easy to tell apart at a glance. ``alpha`` below 1 draws a piece under construction.
+// The megacity dome is a deep antique gold, shaded on the right with a highlight and a
+// glint on the left, so it reads as metal and stands out on the yellow wheat fields.
 // With ages on, the owner's age shows as a pennant on the highest roof: cream in
-// Age II, gold with a split tail in Age III (none in Age I).
+// Age II; in Age III a longer swallowtail in the owner's colour with a white stripe,
+// a white hoist edge and a gold finial (none in Age I).
 import type { Graphics } from "pixi.js";
 
 import * as P from "./palette";
 
 const WINDOW = 0xffe9a3;
-const GOLD = 0xf0c94f;
-const GOLD_DARK = 0xa67c1a;
+const GOLD = 0xb5801c;
+const GOLD_DARK = 0x5e3f0a;
+const GOLD_LIGHT = 0xf6d67e;
+const GLINT = 0xfffbea;
+const WHITE = 0xffffff;
 const PENNANT_II = 0xfaf3dc;
 const POLE = 0x4a3a22;
 
@@ -59,6 +65,15 @@ class Pen {
     this.g.ellipse(x, y, rx, ry).fill({ color: P.SHADOW, alpha: 0.35 * this.alpha });
   }
 
+  /** A filled shape with no outline; ``a`` scales the piece's alpha. */
+  fill(points: number[], fill: number, a = 1): void {
+    this.g.poly(points).fill({ color: fill, alpha: a * this.alpha });
+  }
+
+  dot(x: number, y: number, r: number, fill: number, a = 1): void {
+    this.g.circle(x, y, r).fill({ color: fill, alpha: a * this.alpha });
+  }
+
   poly(points: number[], fill: number, edge: number): void {
     this.g.poly(points).fill({ color: fill, alpha: this.alpha })
       .stroke({ width: this.line * 0.8, color: edge, alpha: this.alpha, join: "round" });
@@ -73,7 +88,7 @@ export function drawBuilding(g: Graphics, kind: string, x: number, y: number, u:
   if (kind === "settlement") settlement(pen, x, y, u * 0.17, colour, roof);
   else if (kind === "city") city(pen, x, y, u * 0.19, colour, roof);
   else megacity(pen, x, y, u * 0.2, colour, roof);
-  if (age >= 2) for (const [px, py] of peaks(kind, x, y, u)) pennant(pen, px, py, u * 0.17, age);
+  if (age >= 2) for (const [px, py] of peaks(kind, x, y, u)) pennant(pen, px, py, u * 0.17, age, colour);
 }
 
 /** Where the pennants stand: the top of the highest roof(s) of each kind. */
@@ -90,15 +105,69 @@ export function peaks(kind: string, x: number, y: number, u: number): [number, n
   return [-1, 1].map((side): [number, number] => [x + side * s * 1.25, y + s - s * 2.95]);
 }
 
-/** A pole with a flag blowing right; the Age III flag is gold, longer, with a split tail. */
-function pennant(pen: Pen, x: number, y: number, s: number, age: number): void {
-  const pole = s * (age >= 3 ? 1.25 : 1.0);
+/** Perceived brightness of a colour, 0..255. */
+export function brightness(colour: number): number {
+  return Math.round((((colour >> 16) & 0xff) * 299 + ((colour >> 8) & 0xff) * 587 + (colour & 0xff) * 114) / 1000);
+}
+
+/** White details for the Age III flag, or a cool grey when the flag itself is near white. */
+export function trimColour(colour: number): number {
+  return brightness(colour) > 215 ? 0x8a8f96 : WHITE;
+}
+
+/** A pole with a flag blowing right; Age III is longer, in the owner's colour, with white trim. */
+function pennant(pen: Pen, x: number, y: number, s: number, age: number, colour: number): void {
+  const pole = s * (age >= 3 ? 1.3 : 1.0);
   pen.rect(x - s * 0.05, y - pole, s * 0.1, pole, POLE);
   const top = y - pole;
-  const len = s * (age >= 3 ? 1.05 : 0.8);
-  const h = s * 0.42;
-  if (age >= 3) pen.poly([x + s * 0.05, top, x + len, top + h * 0.1, x + len * 0.7, top + h / 2, x + len, top + h * 0.9, x + s * 0.05, top + h], GOLD, GOLD_DARK);
-  else pen.poly([x + s * 0.05, top, x + len, top + h / 2, x + s * 0.05, top + h], PENNANT_II, POLE);
+  if (age < 3) {
+    const len = s * 0.8;
+    const h = s * 0.42;
+    pen.poly([x + s * 0.05, top, x + len, top + h / 2, x + s * 0.05, top + h], PENNANT_II, POLE);
+    return;
+  }
+  const x0 = x + s * 0.05;
+  const len = s * 1.15;
+  const h = s * 0.5;
+  const notch = x0 + len * 0.72;
+  const trim = trimColour(colour);
+  pen.poly([x0, top, x0 + len, top + h * 0.06, notch, top + h / 2, x0 + len, top + h * 0.94, x0, top + h], colour, P.OUTLINE);
+  // A white band along the middle, ending at the notch, and a white hoist edge.
+  const band = h * 0.13;
+  pen.fill([x0, top + h / 2 - band, notch - len * 0.06, top + h / 2 - band, notch, top + h / 2,
+            notch - len * 0.06, top + h / 2 + band, x0, top + h / 2 + band], trim);
+  pen.fill([x0, top + h * 0.04, x0 + s * 0.1, top + h * 0.05, x0 + s * 0.1, top + h * 0.95, x0, top + h * 0.96], trim);
+  // A gold finial on the pole.
+  pen.circle(x, top - s * 0.1, s * 0.08, GOLD, GOLD_DARK);
+  pen.dot(x - s * 0.025, top - s * 0.125, s * 0.028, GLINT);
+}
+
+/** Points along an ellipse arc around (cx, cy), angles in degrees, 0 = right, 90 = up. */
+function arc(cx: number, cy: number, rx: number, ry: number, from: number, to: number, steps = 14): number[] {
+  const pts: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+    pts.push(cx + Math.cos(a) * rx, cy - Math.sin(a) * ry);
+  }
+  return pts;
+}
+
+/** A gold dome on a drum, with shade, a highlight crescent and a glint. */
+function dome(pen: Pen, x: number, base: number, s: number): number {
+  const drum = s * 0.18;
+  pen.wall(x - s * 0.7, base, s * 1.4, drum, GOLD);
+  const cy = base - drum;
+  const rx = s * 0.72;
+  const ry = s * 0.9;
+  pen.poly(arc(x, cy, rx, ry, 0, 180, 24), GOLD, GOLD_DARK);
+  // Shade on the right, a deeper band at the foot.
+  pen.fill([...arc(x, cy, rx, ry, 0, 90, 12), ...arc(x, cy, rx * 0.35, ry, 90, 0, 8)], 0x000000, 0.22);
+  pen.fill([...arc(x, cy, rx, ry, 0, 180, 24), ...arc(x, cy, rx, ry * 0.86, 180, 0, 24)], 0x000000, 0.18);
+  // The highlight crescent on the upper left and a white glint.
+  pen.fill([...arc(x, cy, rx * 0.86, ry * 0.88, 100, 165, 12), ...arc(x - rx * 0.12, cy, rx * 0.6, ry * 0.68, 165, 100, 12)], GOLD_LIGHT, 0.85);
+  pen.dot(x - rx * 0.42, cy - ry * 0.62, s * 0.075, GLINT, 0.95);
+  pen.dot(x - rx * 0.62, cy - ry * 0.3, s * 0.035, GLINT, 0.8);
+  return cy - ry;
 }
 
 function settlement(pen: Pen, x: number, y: number, s: number, wall: number, roof: number): void {
@@ -138,10 +207,10 @@ function megacity(pen: Pen, x: number, y: number, s: number, wall: number, roof:
   }
   // The keep, with a gold dome and spire.
   pen.wall(x - s * 0.65, ground, s * 1.3, s * 2.7, shade(wall, 1.12));
-  pen.rect(x - s * 0.06, ground - s * 4.05, s * 0.12, s * 0.7, GOLD_DARK);
-  pen.circle(x, ground - s * 4.05, s * 0.16, GOLD, GOLD_DARK);
-  pen.poly([x - s * 0.75, ground - s * 2.7, x - s * 0.62, ground - s * 3.15, x - s * 0.3, ground - s * 3.45, x, ground - s * 3.55,
-            x + s * 0.3, ground - s * 3.45, x + s * 0.62, ground - s * 3.15, x + s * 0.75, ground - s * 2.7], GOLD, GOLD_DARK);
+  const peak = dome(pen, x, ground - s * 2.7, s * 0.95);
+  pen.rect(x - s * 0.05, peak - s * 0.42, s * 0.1, s * 0.44, GOLD_DARK);
+  pen.circle(x, peak - s * 0.48, s * 0.13, GOLD, GOLD_DARK);
+  pen.dot(x - s * 0.04, peak - s * 0.52, s * 0.04, GLINT);
   pen.rect(x - s * 0.2, ground - s * 2.35, s * 0.4, s * 0.5, WINDOW, true);
   pen.rect(x - s * 0.2, ground - s * 1.6, s * 0.4, s * 0.5, WINDOW, true);
   // The curtain wall in front, with battlements and a gate.
