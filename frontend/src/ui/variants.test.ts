@@ -13,4 +13,10 @@ describe("variantHelpKeys", () => {
   it("explains the fog and hidden numbers", () => {
     expect(variantHelpKeys({ visibility: { map: "explored", hidden_numbers: true } })).toEqual(["fog", "numbers"]);
   });
+
+  it("adds sailing and island dominion for the islands preset", () => {
+    expect(variantHelpKeys({ ages: { enabled: true }, navigation: { enabled: true }, board: { islands: { layout: "mother", dominion_points: 1 } } }))
+      .toEqual(["ages", "sailing_ages", "dominion"]);
+    expect(variantHelpKeys({ navigation: { enabled: true } })).toEqual(["sailing"]);
+  });
 });

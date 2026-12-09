@@ -327,7 +327,10 @@
       "settlers": "Settlers stay all game: every building needs one of your settlers on the spot. Buy more with the Settler button; at rest they gather on their number.",
       "population": "Largest population: {{population}} points for whoever has the most settlers, like the royal road.",
       "fog": "Hidden island: only what you see now is clear; land you saw before stays under the mist.",
-      "numbers": "Hidden numbers: you see only the numbers you discover yourself, next to your buildings or under your settlers."
+      "numbers": "Hidden numbers: you see only the numbers you discover yourself, next to your buildings or under your settlers.",
+      "sailing": "Sea routes ({{route}}): build them on the sea from your coast, like roads, and settle on other islands. Key N.",
+      "sailing_ages": "Sea routes ({{route}}) open in the Age of the Sea: build them on the sea from your coast, like roads, and settle on the islets. Key N.",
+      "dominion": "Islands: the biggest building on each islet is worth {{dominion}} point; a bigger one takes it. F switches between the main island and the whole map."
     }
   },
   "settler": {

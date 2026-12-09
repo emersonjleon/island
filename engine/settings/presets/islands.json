@@ -1,0 +1,8 @@
+{
+  "clock": {"roll_interval_ms": 15000},
+  "board": {"land_hexes": 35, "islands": {"layout": "mother"}},
+  "navigation": {"enabled": true},
+  "ages": {"enabled": true},
+  "robber": {"fish_ransom": 2},
+  "victory": {"target": 16}
+}

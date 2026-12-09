@@ -105,10 +105,13 @@ class MotherIslandTest(unittest.TestCase):
 
 
 class IslandSettingsTest(unittest.TestCase):
-    def test_hidden_until_a_later_stage(self) -> None:
-        with self.assertRaises(ValidationError) as ctx:
-            load_preset("classic", {"board": {"land_hexes": 35, "islands": {"layout": "mother"}}})
-        self.assertIn("settings.later_stage", str(ctx.exception))
+    def test_offered_with_the_islands_preset(self) -> None:
+        s = load_preset("islands")   # the lobby's implemented stage: no override needed
+        self.assertEqual(s.board.islands.layout, "mother")
+        self.assertEqual(s.board.main_island_hexes, 19)
+        self.assertTrue(s.navigation.enabled)
+        self.assertTrue(s.ages.enabled)
+        self.assertEqual(s.victory.target, 16)
 
     def test_starting_island_too_small(self) -> None:
         for land, count, size in ((20, 4, 4), (15, 2, 7)):

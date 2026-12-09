@@ -49,6 +49,8 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "clock.dice_mode=deck", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
     "visibility.scores=hidden_until_end", "robber.steal_rounding=ceil",
     "ages",                                                                      # WP26
+    "board.islands", "navigation", "economy.costs.route", "pieces.routes",
+    "build.time_ms.route",                                                       # islands WP40/WP41
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
 as the packages implementing them land. Emptied when ``IMPLEMENTED_STAGE`` reaches their stage."""

@@ -327,7 +327,10 @@
       "settlers": "Los colonos se quedan toda la partida: cada construcción necesita a uno de tus colonos en el lugar. Compra más con el botón Colono; quietos, recolectan con su número.",
       "population": "Mayor población: {{population}} puntos para quien tenga más colonos, como el Camino Real.",
       "fog": "Isla oculta: solo lo que ves ahora se ve claro; la tierra que viste antes queda bajo la niebla.",
-      "numbers": "Números ocultos: solo ves los números que tú descubres, junto a tus edificios o bajo tus colonos."
+      "numbers": "Números ocultos: solo ves los números que tú descubres, junto a tus edificios o bajo tus colonos.",
+      "sailing": "Rutas marítimas ({{route}}): constrúyelas sobre el mar desde tu costa, como caminos, y funda poblados en otras islas. Tecla N.",
+      "sailing_ages": "Las rutas marítimas ({{route}}) se abren en la Edad del Mar: constrúyelas sobre el mar desde tu costa, como caminos, y funda poblados en los islotes. Tecla N.",
+      "dominion": "Islas: el mayor edificio de cada islote vale {{dominion}} punto; uno más grande se lo quita. F alterna entre la isla principal y todo el mapa."
     }
   },
   "settler": {

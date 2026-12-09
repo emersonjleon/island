@@ -81,9 +81,8 @@ class RouteRulesTest(unittest.TestCase):
         self.assertNotIn("routes", views.pieces_view(state, None, None))
         self.assertEqual(rejects(state, 0, RT, placement.sea_edges(state)[0]), "build.no_navigation")
 
-    def test_settings_hidden_before_stage_3(self) -> None:
-        with self.assertRaises(Exception):
-            parse_settings(NAV)
+    def test_settings_offered_now(self) -> None:
+        self.assertTrue(parse_settings(NAV).navigation.enabled)
 
     def test_build_a_route_from_a_coast_settlement(self) -> None:
         state = new_state()

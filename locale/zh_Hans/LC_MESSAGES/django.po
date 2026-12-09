@@ -2524,3 +2524,75 @@ msgstr "掷出 7 后的额外秒数"
 #: lobby/setting_labels.py
 msgid "The next roll waits this much longer after a 7, to deal with the raider."
 msgstr "掷出 7 后，下一次掷骰会多等这么久，以便应对掠夺者。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Islands"
+msgstr "群岛"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "A mother island with small islets around it, with ages: from the Age of the Sea, build sea routes to reach the islets. The biggest building on each islet is worth 1 point. 16 points."
+msgstr "一座主岛和周围的小岛，带有时代：从海洋时代起修建海上航线前往小岛。每座小岛上最大的建筑值 1 分。16 分。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sea routes"
+msgstr "海上航线"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Only used when sailing is on."
+msgstr "仅在开启航海时使用。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Mother island: a starting island and small islets around it."
+msgstr "主岛：一座起始岛及其周围的小岛。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Islets"
+msgstr "小岛"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Land hexes per islet"
+msgstr "每座小岛的陆地格数"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "They come out of the island size."
+msgstr "从岛屿大小中扣除。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Fewest sea hexes between islands"
+msgstr "岛屿之间最少的海洋格数"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Most sea hexes from an islet to the starting island"
+msgstr "小岛到起始岛最多的海洋格数"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Points for the biggest building on each islet"
+msgstr "每座小岛上最大建筑的得分"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "0 turns it off."
+msgstr "0 表示关闭。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sailing: sea routes"
+msgstr "航海：海上航线"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "With ages, sea routes also need the Age of the Sea."
+msgstr "开启时代时，海上航线还需要海洋时代。"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sea routes count for the royal road"
+msgstr "海上航线计入皇家大道"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "One island"
+msgstr "单一岛屿"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Mother island and islets"
+msgstr "主岛和小岛"
+
+#: lobby/presets.py lobby/setting_labels.py
+msgid "Sailing"
+msgstr "航海"
