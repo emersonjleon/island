@@ -1405,9 +1405,6 @@ msgstr "移动之后"
 msgid "To a random neighbouring hex"
 msgstr "移到随机的相邻六边形"
 
-msgid "The player who rolled moves it"
-msgstr "由掷骰的玩家移动"
-
 msgid "Only for the first settlements"
 msgstr "仅限首批村庄"
 
@@ -2524,6 +2521,46 @@ msgstr "掷出 7 后的额外秒数"
 #: lobby/setting_labels.py
 msgid "The next roll waits this much longer after a 7, to deal with the raider."
 msgstr "掷出 7 后，下一次掷骰会多等这么久，以便应对掠夺者。"
+
+#: lobby/setting_labels.py
+msgid "A player places it"
+msgstr "由一名玩家放置"
+
+#: lobby/setting_labels.py
+msgid "The player with the fewest points"
+msgstr "分数最少的玩家"
+
+#: lobby/setting_labels.py
+msgid "Each player in turn"
+msgstr "玩家轮流"
+
+#: lobby/setting_labels.py
+msgid "A random player"
+msgstr "随机一名玩家"
+
+#: lobby/setting_labels.py
+msgid "Who places the raider on a 7"
+msgstr "掷出 7 时由谁放置掠夺者"
+
+#: lobby/setting_labels.py
+msgid "When a player places the raider on a 7."
+msgstr "当掷出 7 时由玩家放置掠夺者。"
+
+#: lobby/setting_labels.py
+msgid "Seconds to place the raider"
+msgstr "放置掠夺者的秒数"
+
+#: lobby/setting_labels.py
+msgid "If that player does not choose in time, the raider moves by itself."
+msgstr "如果该玩家未及时选择，掠夺者会自行移动。"
+
+#: lobby/setting_labels.py
+msgid "Cards stolen by whoever places the raider"
+msgstr "放置掠夺者的玩家偷取的卡牌数"
+
+#: lobby/setting_labels.py
+msgid "Taken from a player beside the chosen hex (0 = none)."
+msgstr "从所选六边形旁的一名玩家处偷取（0 = 不偷）。"
 
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Islands"

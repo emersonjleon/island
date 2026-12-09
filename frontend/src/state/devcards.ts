@@ -70,7 +70,11 @@ export function tierCostKey(tier: number): string {
 }
 
 /** Hexes a ``kind`` knight may move the robber (engine: devcards.knight_reach). */
-export function knightReach(settings: Record<string, unknown>, kind: DevCardKind): number {
+/** What the robber pick mode is for: a knight card, or placing the robber after a 7 (``move_robber``). */
+export type RobberPick = DevCardKind | "seven";
+
+export function knightReach(settings: Record<string, unknown>, kind: RobberPick): number {
+  if (kind === "seven") return Infinity;
   const d = devSettings(settings);
   if (kind === "veteran_knight") return d.veteran_max_distance ?? 4;
   if (kind === "elite_knight") return d.elite_max_distance ?? 5;
@@ -121,7 +125,7 @@ function hexDistance(a: { q: number; r: number }, b: { q: number; r: number }): 
 
 /** Hexes a knight may send the robber to (engine: devcards._knight_target). */
 export function knightHexes(board: BoardMsg, state: GameStateView, settings: Record<string, unknown>,
-  kind: DevCardKind = "knight"): number[] {
+  kind: RobberPick = "knight"): number[] {
   const rs = (settings["robber"] as RobberSettings | undefined) ?? {};
   if (rs.enabled === false || state.robber === null) return [];
   const start = board.hexes[state.robber];

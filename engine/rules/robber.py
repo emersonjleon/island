@@ -24,8 +24,8 @@ and ``settings.robber.enabled``. Nothing is produced on that roll.
    sea never; with ``settlers.block_robber`` no hex with a settler on a corner).
    With no legal neighbour it stays. Before moving, with ``stay_pct`` > 0 it stays put
    with that chance (one ``rng.randbelow(100)`` draw, skipped at 0 and 100 %).
-   ``RobberMoved`` is emitted in every case (``from_hex == to_hex`` when it stayed). Other ``move_on_seven`` values
-   (stage 3) leave the robber where it is and emit nothing.
+   ``RobberMoved`` is emitted in every case (``from_hex == to_hex`` when it stayed).
+   ``move_on_seven == "player"`` (stage 3): a player places it, see :mod:`engine.rules.seven_mover`.
 
 Event order (before_move): ``RobberStole``, ``Hand`` per target, then ``RobberMoved``.
 Later: knight moves (``move(by=seat, max_dist)``).
@@ -43,7 +43,7 @@ from engine.settings.enums import (
 )
 from engine.state import GameState
 
-__all__ = ["is_spared", "legal_neighbours", "move_on_seven", "move_random", "stays_put", "on_seven", "steal_count", "steal_random", "targets"]
+__all__ = ["auto_seven", "is_spared", "legal_neighbours", "move_on_seven", "steal_from_targets", "move_random", "stays_put", "on_seven", "steal_count", "steal_random", "targets"]
 
 
 def _adjacent_seats(state: GameState, hex_id: int | None) -> set[int]:
@@ -124,7 +124,7 @@ def _fish_ransom(state: GameState, seat: int) -> dict[Resource, int] | None:
     return {Resource.FISH: ransom}
 
 
-def _steal_from_targets(state: GameState, hex_id: int | None, now_ms: int) -> list[Event]:
+def steal_from_targets(state: GameState, hex_id: int | None, now_ms: int) -> list[Event]:
     events: list[Event] = []
     to_bank = state.settings.robber.stolen_to_bank
     for seat in targets(state, hex_id):
@@ -192,16 +192,21 @@ def move_on_seven(state: GameState, now_ms: int) -> list[Event]:
     return move_random(state, now_ms)
 
 
+def auto_seven(state: GameState, now_ms: int) -> list[Event]:
+    """A 7 with the robber moving by itself: steal from the targets and move it at random."""
+    if state.settings.robber.adjacency_timing is AdjacencyTiming.AFTER_MOVE:
+        events = move_on_seven(state, now_ms)
+        return events + steal_from_targets(state, state.robber_hex, now_ms)
+    return steal_from_targets(state, state.robber_hex, now_ms) + move_on_seven(state, now_ms)
+
+
 def on_seven(state: GameState, now_ms: int) -> list[Event]:
-    """Steal from the targets and move the robber (see the module docstring)."""
+    """Steal from the targets and move the robber (see the module docstring); with
+    ``move_on_seven = player`` a player places it (:mod:`engine.rules.seven_mover`)."""
     rs = state.settings.robber
     if not rs.enabled:
         return []
-    moves = rs.move_on_seven is MoveOnSeven.RANDOM_NEIGHBOUR
-    if rs.adjacency_timing is AdjacencyTiming.AFTER_MOVE:
-        events = move_on_seven(state, now_ms) if moves else []
-        return events + _steal_from_targets(state, state.robber_hex, now_ms)
-    events = _steal_from_targets(state, state.robber_hex, now_ms)
-    if moves:
-        events += move_on_seven(state, now_ms)
-    return events
+    if rs.move_on_seven is MoveOnSeven.PLAYER:
+        from engine.rules import seven_mover  # lazy: seven_mover imports this module
+        return seven_mover.on_seven(state, now_ms)
+    return auto_seven(state, now_ms)

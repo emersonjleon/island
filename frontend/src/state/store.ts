@@ -203,6 +203,14 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       break;
     case "robber_moved":
       state.robber = ev.to_hex as number | null;   // null: it went where this player cannot see
+      // The choice after a 7 ran out (a knight played meanwhile leaves it open).
+      if (state.robber_choice?.until !== undefined && num(ev.at ?? state.now) >= state.robber_choice.until) state.robber_choice = {};
+      break;
+    case "robber_choice":
+      state.robber_choice = { seat: num(ev.seat), until: num(ev.until) };
+      break;
+    case "robber_placed":
+      state.robber_choice = {};
       break;
     case "revealed":
       if (state.viewer === num(ev.seat)) {

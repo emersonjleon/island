@@ -199,6 +199,7 @@
       }
     ],
     "robber": 4,
+    "robber_choice": {},
     "settlers": [],
     "stats": {
       "produced": {

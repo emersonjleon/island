@@ -81,5 +81,11 @@
   "dev_harvest": "{{who}} took {{res}} with a bountiful harvest",
   "dev_harvest_you": "You took {{res}} with a bountiful harvest",
   "dev_tribute": "{{who}} collected a tribute of {{count}} cards",
-  "dev_tribute_you": "You collected a tribute of {{count}} cards"
+  "dev_tribute_you": "You collected a tribute of {{count}} cards",
+  "robber_choice": "{{who}} places the raider",
+  "robber_choice_you": "You place the raider: choose a hex",
+  "robber_placed": "{{who}} placed the raider",
+  "robber_placed_you": "You placed the raider",
+  "robber_placed_robbed": "{{who}} placed the raider and robbed {{victim}}",
+  "robber_placed_robbed_you": "You placed the raider and robbed {{victim}}"
 }

@@ -15,7 +15,7 @@ from engine.errors import RuleError
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 
 __all__ = [
-    "MoveSettler", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "Resign", "Command", "COMMAND_TYPES",
+    "MoveSettler", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Resign", "Command", "COMMAND_TYPES",
     "parse_command", "command_json_schema", "ENVELOPE_KEYS",
 ]
 
@@ -159,25 +159,33 @@ class CancelAge(_Cmd):
     a: Literal["cancel_age"] = "cancel_age"
 
 
+class MoveRobber(_Cmd):
+    """Place the robber on ``hex`` after a 7, when this player was chosen to move it
+    (``robber.move_on_seven = player``); ``victim`` when several players could be robbed there."""
+    a: Literal["move_robber"] = "move_robber"
+    hex: Id
+    victim: Id | None = None
+
+
 class Resign(_Cmd):
     """Give up: the player leaves the game for good (see :mod:`engine.rules.resign`)."""
     a: Literal["resign"] = "resign"
 
 
 Command = Annotated[MoveSettler | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard | PostOffer | CancelOffer
-                    | AcceptOffer | BuySettler | AdvanceAge | CancelAge | Resign,
+                    | AcceptOffer | BuySettler | AdvanceAge | CancelAge | MoveRobber | Resign,
                     Field(discriminator="a")]
 COMMAND_TYPES: dict[str, type[_Cmd]] = {
     "move_settler": MoveSettler, "build": Build, "cancel_build": CancelBuild, "bank_trade": BankTrade,
     "buy_dev_card": BuyDevCard, "play_dev_card": PlayDevCard, "post_offer": PostOffer, "cancel_offer": CancelOffer,
     "accept_offer": AcceptOffer, "buy_settler": BuySettler, "advance_age": AdvanceAge, "cancel_age": CancelAge,
-    "resign": Resign,
+    "move_robber": MoveRobber, "resign": Resign,
 }
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(Command)
 
 
 def parse_command(raw: Any) -> (MoveSettler | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard
-                                | PostOffer | CancelOffer | AcceptOffer | BuySettler | Resign):
+                                | PostOffer | CancelOffer | AcceptOffer | BuySettler | MoveRobber | Resign):
     """Validate a raw intent dict. Raises ``RuleError("command.invalid", {...})``.
 
     params: ``{"action": <a or None>, "errors": [{"loc": "dotted.path", "type": "..."}]}``.

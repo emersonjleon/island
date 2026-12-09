@@ -758,9 +758,22 @@
     },
     {
       "at": 31000,
+      "k": "robber_choice",
+      "seat": 0,
+      "until": 51000
+    },
+    {
+      "at": 31000,
       "from_hex": 9,
       "k": "robber_moved",
       "to_hex": 10
+    },
+    {
+      "at": 31000,
+      "k": "robber_placed",
+      "seat": 0,
+      "stolen": 0,
+      "victim": null
     },
     {
       "at": 511000,

@@ -81,5 +81,11 @@
   "dev_harvest": "{{who}} tomó {{res}} con una cosecha abundante",
   "dev_harvest_you": "Tomaste {{res}} con una cosecha abundante",
   "dev_tribute": "{{who}} cobró un tributo de {{count}} cartas",
-  "dev_tribute_you": "Cobraste un tributo de {{count}} cartas"
+  "dev_tribute_you": "Cobraste un tributo de {{count}} cartas",
+  "robber_choice": "{{who}} coloca al saqueador",
+  "robber_choice_you": "Te toca colocar al saqueador: elige un hexágono",
+  "robber_placed": "{{who}} colocó al saqueador",
+  "robber_placed_you": "Colocaste al saqueador",
+  "robber_placed_robbed": "{{who}} colocó al saqueador y le robó a {{victim}}",
+  "robber_placed_robbed_you": "Colocaste al saqueador y le robaste a {{victim}}"
 }

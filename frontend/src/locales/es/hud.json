@@ -364,5 +364,9 @@
     "timeLeft": "Tiempo que le queda a la partida",
     "deckLeft_one": "Queda {{count}} carta en el mazo de dados",
     "deckLeft_other": "Quedan {{count}} cartas en el mazo de dados"
+  },
+  "robberChoice": {
+    "you": "Coloca al saqueador ({{secs}} s)",
+    "other": "{{who}} está colocando al saqueador ({{secs}} s)"
   }
 }

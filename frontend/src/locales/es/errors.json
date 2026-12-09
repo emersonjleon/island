@@ -118,5 +118,12 @@
     "cannot_afford": "No te alcanzan los recursos para la siguiente edad",
     "not_advancing": "No estás subiendo de edad",
     "locked": "Eso requiere la edad {{age}}"
+  },
+  "robber": {
+    "no_choice": "No te toca colocar al saqueador",
+    "bad_hex": "El saqueador no puede ir ahí",
+    "blocked_by_settler": "Un colono protege ese hexágono: el saqueador no puede ir ahí",
+    "need_victim": "Elige a quién robar",
+    "bad_victim": "Ese jugador no tiene edificios junto a ese hexágono"
   }
 }

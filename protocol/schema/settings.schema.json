@@ -1979,6 +1979,33 @@
           "title": "Require Over Limit",
           "type": "boolean"
         },
+        "seven_move_ms": {
+          "default": 20000,
+          "description": "Time that player has to choose; then the robber moves by itself as usual.",
+          "label": "settings.robber.seven_move_ms",
+          "maximum": 3600000,
+          "minimum": 1000,
+          "stage": 3,
+          "title": "Seven Move Ms",
+          "type": "integer"
+        },
+        "seven_mover": {
+          "$ref": "#/$defs/SevenMover",
+          "default": "fewest_points",
+          "description": "With ``move_on_seven = player``: who places the robber on a 7 (ties among the fewest\npoints: a random one of them).",
+          "label": "settings.robber.seven_mover",
+          "stage": 3
+        },
+        "seven_steal": {
+          "default": 1,
+          "description": "Cards that player steals from a player beside the chosen hex (0 = none).",
+          "label": "settings.robber.seven_steal",
+          "maximum": 20,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Seven Steal",
+          "type": "integer"
+        },
         "spare_setup": {
           "default": true,
           "description": "Players still building their setup settlements and roads are never robbed (sevens, knights or monopoly).",
@@ -2292,6 +2319,16 @@
       },
       "title": "SetupSettings",
       "type": "object"
+    },
+    "SevenMover": {
+      "description": "Who places the robber on a 7 when ``robber.move_on_seven`` is ``player``.",
+      "enum": [
+        "fewest_points",
+        "rotation",
+        "random"
+      ],
+      "title": "SevenMover",
+      "type": "string"
     },
     "ShortageRule": {
       "enum": [
@@ -2709,9 +2746,14 @@
     "economy.costs.settler",
     "navigation",
     "pieces.routes",
+    "robber.adjacency_timing=after_move",
     "robber.fish_ransom",
     "robber.friendly_min_points",
     "robber.may_enter_fishing",
+    "robber.move_on_seven=player",
+    "robber.seven_move_ms",
+    "robber.seven_mover",
+    "robber.seven_steal",
     "robber.steal_rounding=ceil",
     "robber.stolen_to_bank",
     "settlers.block_robber",

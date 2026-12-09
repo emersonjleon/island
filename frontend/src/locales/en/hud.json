@@ -364,5 +364,9 @@
     "timeLeft": "Time left in the game",
     "deckLeft_one": "{{count}} card left in the dice deck",
     "deckLeft_other": "{{count}} cards left in the dice deck"
+  },
+  "robberChoice": {
+    "you": "Place the raider ({{secs}} s)",
+    "other": "{{who}} is placing the raider ({{secs}} s)"
   }
 }

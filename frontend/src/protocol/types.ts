@@ -86,6 +86,8 @@ export interface GameStateView {
   ages?: import("../state/ages").AgesView;
   /** Dice deck games: cards left in the deck (empty object when the game rolls dice). */
   dice_deck?: { left?: number };
+  /** Stage 3 (``robber.move_on_seven = player``): who is placing the robber after a 7, and until when (empty when nobody). */
+  robber_choice?: { seat?: number; until?: number };
   largest_population?: import("../state/ages").PopulationView;
 }
 
@@ -119,6 +121,7 @@ export type Intent =
   | { a: "buy_settler"; vertex?: number }
   | { a: "advance_age" }
   | { a: "cancel_age" }
+  | { a: "move_robber"; hex: number; victim?: number }
   | { a: "play_dev_card"; card: DevCardKind; hex?: number; victim?: number; resources?: Resource[]; resource?: Resource }
   | { a: "post_offer"; give: ResMap; get: ResMap }
   | { a: "cancel_offer"; offer: number }

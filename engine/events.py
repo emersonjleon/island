@@ -29,7 +29,7 @@ from engine.settings.models import VisibilitySettings
 
 __all__ = [
     "Event", "AnyEvent", "EVENT_TYPES", "parse_event", "event_json_schema",
-    "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "Hand", "SettlerLanded",
+    "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "RobberChoice", "RobberPlaced", "Hand", "SettlerLanded",
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerLeft", "ConstructionStarted",
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
@@ -128,6 +128,23 @@ class RobberMoved(Event):
     k: Literal["robber_moved"] = "robber_moved"
     from_hex: int | None
     to_hex: int
+
+
+class RobberChoice(Event):
+    """On a 7 with ``robber.move_on_seven = player``: ``seat`` places the robber before ``until``
+    (else it moves by itself, with a ``RobberMoved``)."""
+    k: Literal["robber_choice"] = "robber_choice"
+    seat: int
+    until: int
+
+
+class RobberPlaced(Event):
+    """``seat`` placed the robber (a ``RobberMoved`` follows) and stole ``stolen`` cards from
+    ``victim`` (None: nobody; the kinds go only to the two players, in ``Hand``)."""
+    k: Literal["robber_placed"] = "robber_placed"
+    seat: int
+    victim: int | None = None
+    stolen: int = 0
 
 
 # ------------------------------------------------------------------- hand
@@ -480,7 +497,7 @@ class IslandDominion(Event):
 
 
 _EVENT_CLASSES: tuple[type[Event], ...] = (
-    ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, Hand, SettlerLanded, SettlerPath,
+    ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerLeft, ConstructionStarted, ConstructionCancelled, Built,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
@@ -489,7 +506,8 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
 EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _EVENT_CLASSES}
 
 AnyEvent = Annotated[
-    ClockStarted | DiceRolled | Produced | RobberStole | RobberMoved | Hand | SettlerLanded | SettlerPath
+    ClockStarted | DiceRolled | Produced | RobberStole | RobberMoved | RobberChoice | RobberPlaced | Hand | SettlerLanded
+    | SettlerPath
     | SettlerStepEvent | SettlerArrived | SettlerLeft | ConstructionStarted | ConstructionCancelled | Built
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
