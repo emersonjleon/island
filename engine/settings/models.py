@@ -47,6 +47,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "robber.fish_ransom", "robber.friendly_min_points", "robber.stolen_to_bank",
     "robber.may_enter_fishing", "victory.time_limit_ms",                         # WP25
     "clock.dice_mode=deck", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
+    "visibility.scores=hidden_until_end", "robber.steal_rounding=ceil",
     "ages",                                                                      # WP26
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,

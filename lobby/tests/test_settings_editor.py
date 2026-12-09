@@ -17,9 +17,8 @@ class EditorTests(TestCase):
         self.assertTrue({"settlers.gather", "settlers.block_robber", "settlers.leave_after_setup", "settlers.max",
                          "economy.costs.settler", "settlers.builder_required", "robber.fish_ransom"} <= paths)
         self.assertTrue({"clock.dice_mode", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
-                         "victory.time_limit_ms"} <= paths)
-        later = {"visibility.scores", "visibility.trade_offers",
-                 "robber.steal_rounding", "robber.move_on_seven", "robber.adjacency_timing"}
+                         "victory.time_limit_ms", "visibility.scores", "robber.steal_rounding"} <= paths)
+        later = {"visibility.trade_offers", "robber.move_on_seven", "robber.adjacency_timing"}
         self.assertEqual(set(LABELS) - paths, later)  # labelled, but only one choice exists yet
 
     def test_reading_inputs(self):
