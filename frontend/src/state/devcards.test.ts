@@ -37,6 +37,7 @@ describe("development card rules on the client", () => {
   it("finds the knight's hexes and whom it can rob", () => {
     expect(knightHexes(board, state(), {})).toEqual([1, 2, 3]);
     expect(knightHexes(board, state(), { robber: { knight_max_distance: 1 } })).toEqual([1]);
+    expect(knightHexes(board, state(), { robber: { knight_max_distance: 1 } }, "seven")).toEqual([1, 2, 3, 4]);  // after a 7: anywhere
     expect(knightHexes(board, state({ robber: 1 }), { robber: { may_enter_desert: false, knight_max_distance: 1 } })).toEqual([2]);
     const s = state({ buildings: [{ vertex: 0, seat: 1, kind: "settlement" }, { vertex: 1, seat: 0, kind: "city" }] });
     expect(knightVictims(board, s, 1, 0)).toEqual([1]);

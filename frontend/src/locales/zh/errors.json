@@ -118,5 +118,12 @@
     "cannot_afford": "你的资源不够升级到下一个时代",
     "not_advancing": "你没有在升级时代",
     "locked": "这需要第 {{age}} 时代"
+  },
+  "robber": {
+    "no_choice": "现在不是你放置掠夺者的时候",
+    "bad_hex": "掠夺者不能去那里",
+    "blocked_by_settler": "有定居者守护该六边形：掠夺者不能去那里",
+    "need_victim": "请选择要抢夺的对象",
+    "bad_victim": "该玩家在那个六边形旁没有建筑"
   }
 }

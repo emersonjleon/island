@@ -18,7 +18,7 @@ from pydantic_core import PydanticCustomError, PydanticUndefined
 from .enums import (
     AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind,
     DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, Rounding,
-    RobberStart, ScoreVisibility, SeatOrder, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
+    RobberStart, ScoreVisibility, SeatOrder, SevenMover, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
     TradeOffers, value_stage,
 )
 from .resolve import STANDARD_NUMBER_TOKENS, resolve_board_counts
@@ -48,6 +48,8 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "robber.may_enter_fishing", "victory.time_limit_ms",                         # WP25
     "clock.dice_mode=deck", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
     "visibility.scores=hidden_until_end", "robber.steal_rounding=ceil",
+    "robber.move_on_seven=player", "robber.seven_mover", "robber.seven_move_ms", "robber.seven_steal",
+    "robber.adjacency_timing=after_move",
     "ages",                                                                      # WP26
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
@@ -399,6 +401,13 @@ class RobberSettings(_Group):
     adjacency_timing: AdjacencyTiming = setting(AdjacencyTiming.BEFORE_MOVE, label="settings.robber.adjacency_timing")
     stolen_to_bank: bool = setting(True, label="settings.robber.stolen_to_bank", stage=3)
     move_on_seven: MoveOnSeven = setting(MoveOnSeven.RANDOM_NEIGHBOUR, label="settings.robber.move_on_seven")
+    seven_mover: SevenMover = setting(SevenMover.FEWEST_POINTS, label="settings.robber.seven_mover", stage=3)
+    """With ``move_on_seven = player``: who places the robber on a 7 (ties among the fewest
+    points: a random one of them)."""
+    seven_move_ms: int = setting(20000, label="settings.robber.seven_move_ms", stage=3, ge=1000, le=_MAX_MS)
+    """Time that player has to choose; then the robber moves by itself as usual."""
+    seven_steal: int = setting(1, label="settings.robber.seven_steal", stage=3, ge=0, le=20)
+    """Cards that player steals from a player beside the chosen hex (0 = none)."""
     stay_pct: int = setting(25, label="settings.robber.stay_pct", ge=0, le=100)
     """Chance (int %) that the robber stays where it is on a 7 instead of moving (Emerson, Nov 28, 2026)."""
     may_enter_fishing: bool = setting(False, label="settings.robber.may_enter_fishing", stage=3)

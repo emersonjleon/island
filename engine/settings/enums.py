@@ -11,7 +11,7 @@ from enum import Enum, StrEnum
 __all__ = [
     "Resource", "Terrain", "TERRAIN_RESOURCE", "PRODUCING_TERRAINS", "BuildKind", "DevCardKind",
     "SeatOrder", "BoardShape", "BoardLayout", "RobberStart", "DiceMode", "StartTrigger",
-    "ShortageRule", "ConflictRule", "SetupMode", "MoveOnSeven", "AdjacencyTiming", "Rounding",
+    "ShortageRule", "ConflictRule", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding",
     "Landing", "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility",
     "ScoreVisibility", "ProductionLog", "TradeOffers", "Cooldown",
     "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage", "IslandLayout",
@@ -131,6 +131,13 @@ class SetupMode(StrEnum):
 class MoveOnSeven(StrEnum):
     RANDOM_NEIGHBOUR = "random_neighbour"
     PLAYER = "player"
+
+
+class SevenMover(StrEnum):
+    """Who places the robber on a 7 when ``robber.move_on_seven`` is ``player``."""
+    FEWEST_POINTS = "fewest_points"
+    ROTATION = "rotation"
+    RANDOM = "random"
 
 
 class AdjacencyTiming(StrEnum):

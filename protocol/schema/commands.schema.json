@@ -273,6 +273,41 @@
       "title": "DevCardKind",
       "type": "string"
     },
+    "MoveRobber": {
+      "additionalProperties": false,
+      "description": "Place the robber on ``hex`` after a 7, when this player was chosen to move it\n(``robber.move_on_seven = player``); ``victim`` when several players could be robbed there.",
+      "properties": {
+        "a": {
+          "const": "move_robber",
+          "default": "move_robber",
+          "title": "A",
+          "type": "string"
+        },
+        "hex": {
+          "minimum": 0,
+          "title": "Hex",
+          "type": "integer"
+        },
+        "victim": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Victim"
+        }
+      },
+      "required": [
+        "hex"
+      ],
+      "title": "MoveRobber",
+      "type": "object"
+    },
     "MoveSettler": {
       "additionalProperties": false,
       "description": "Walk ``settler`` to ``to_vertex``. ``replace`` re-paths (after the current\nedge); ``append`` queues the path after the already-queued one.",
@@ -463,6 +498,7 @@
       "cancel_age": "#/$defs/CancelAge",
       "cancel_build": "#/$defs/CancelBuild",
       "cancel_offer": "#/$defs/CancelOffer",
+      "move_robber": "#/$defs/MoveRobber",
       "move_settler": "#/$defs/MoveSettler",
       "play_dev_card": "#/$defs/PlayDevCard",
       "post_offer": "#/$defs/PostOffer",
@@ -506,6 +542,9 @@
     },
     {
       "$ref": "#/$defs/CancelAge"
+    },
+    {
+      "$ref": "#/$defs/MoveRobber"
     },
     {
       "$ref": "#/$defs/Resign"

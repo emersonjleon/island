@@ -2,14 +2,14 @@
 // intents (move_settler, build) and camera moves. It reads the store, never
 // changes it, and only knows the renderer through the Renderer interface.
 import { BoardGeometry, dist2, walkableNeighbours, type Pt } from "../board/geometry";
-import { EDGE_KINDS, type BuildKind, type DevCardKind, type Intent, type SettlerView } from "../protocol/types";
+import { EDGE_KINDS, type BuildKind, type Intent, type SettlerView } from "../protocol/types";
 import type { Overlays, Renderer } from "../render/Renderer";
 import { settlerPosition } from "../sim/interp";
 import type { GameStore } from "../state/store";
 import { type Action, type Bindings, comboOf, keymap } from "./bindings";
 import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
-import { devPlayer, knightHexes } from "../state/devcards";
+import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
 
 export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route";
 /** What a pick mode places: a building, or the robber (knight card). */
@@ -38,7 +38,7 @@ export interface InputOptions {
   /** The camera framing changed (the HUD updates its button). */
   onFit?: () => void;
   /** Robber mode picked a hex (knight card). */
-  onRobber?: (hex: number, card: DevCardKind) => void;
+  onRobber?: (hex: number, card: RobberPick) => void;
   /** Actions the HUD owns (open_trade, buy_dev_card, buy_settler). */
   onAction?: (action: Action) => void;
   /** Show a right-click menu at a screen point; returns a close function. */
@@ -97,7 +97,7 @@ export class InputController {
   private pending = new Map<number, PendingBuild>();
   private geo: BoardGeometry | null = null;
   /** The knight card the robber pick mode is for (knight, veteran or elite). */
-  private robberCard: DevCardKind = "knight";
+  private robberCard: RobberPick = "knight";
   private overlayKey = "";
   private modeCount = -1;
   private modeFree = 0;
@@ -512,8 +512,8 @@ export class InputController {
   }
 
   /** Build ``kind`` at ``target``: build now if a settler stands there, else walk one there first. */
-  /** Knight card: pick the hex the robber goes to (the HUD then plays the card). */
-  startRobber(card: DevCardKind = "knight"): void {
+  /** Knight card, or placing the robber after a 7: pick the hex the robber goes to (the HUD then sends it). */
+  startRobber(card: RobberPick = "knight"): void {
     this.robberCard = card;
     if (this.mode?.kind === "robber") return;
     this.toggleMode("robber");
@@ -776,6 +776,7 @@ export class InputController {
     const mine = this.mine();
     this.selected = this.selected.filter((id) => mine.some((s) => s.id === id));
     if (!this.selected.length && mine.length) this.selected = [mine[0]!.id];
+    this.watchRobberChoice();
     if (this.mode) this.refreshMode();
     this.watchSetupRoad();
     this.watchFreeRoads();
@@ -784,6 +785,12 @@ export class InputController {
     if (!this.mode) this.walkKeys();
     this.runPendingBuilds();
     this.pushOverlays();
+  }
+
+  /** Leave the robber pick mode for a 7 once this player's choice is over (placed, or the time ran out). */
+  private watchRobberChoice(): void {
+    if (this.mode?.kind !== "robber" || this.robberCard !== "seven") return;
+    if (this.state?.robber_choice?.seat !== this.opts.store.seat) this.setMode(null);
   }
 
   private cameraKeys(dtMs: number): void {

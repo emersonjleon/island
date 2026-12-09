@@ -21,7 +21,8 @@ from typing import Any
 from engine.rng import Rng
 from engine.board import coords
 from engine import sight
-from engine.rules import age_state, ages, construction, dev_effects, devcards, movement, placement, robber, settlers, trade, trade_board
+from engine.rules import (age_state, ages, construction, dev_effects, devcards, movement, placement, robber, settlers,
+                          seven_mover, trade, trade_board)
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 from engine.state import GameState, Settler
 
@@ -101,10 +102,30 @@ class Bot:
                     return {"a": "bank_trade", "give": {g.value: ratio}, "get": {want.value: 1}}
         return None
 
+    def place_robber(self, state: GameState) -> Intent:
+        """Where it puts the robber after a 7 it was chosen for: the hex beside the most
+        players it could rob (then the most pips), robbing the one holding the most cards."""
+        options = seven_mover.legal_hexes(state)
+        own = {v for v, b in state.buildings.items() if b.seat == self.seat}
+
+        def score(h: int) -> tuple[int, int, int]:
+            mine = any(v in own for v in state.board.board.hex_vertices[h])
+            return (-int(mine), len(seven_mover.victims(state, self.seat, h)), pips(state.board.token[h], state))
+
+        h = max(options, key=score) if options else state.robber_hex or 0
+        intent: Intent = {"a": "move_robber", "hex": h}
+        near = seven_mover.victims(state, self.seat, h) if options else []
+        if near:
+            intent["victim"] = max(near, key=lambda s: state.player(s).hand_count)
+        return intent
+
     # ----------------------------------------------------------------- setup
     def decide(self, state: GameState) -> list[Intent]:
         if state.phase == "finished":
             return []
+        choice = seven_mover.pending(state)
+        if choice is not None and choice["seat"] == self.seat:
+            return [self.place_robber(state)]
         p = state.player(self.seat)
         if p.setup_done:
             return self.network(state)

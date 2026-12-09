@@ -1488,9 +1488,6 @@ msgstr "Después de moverse"
 msgid "To a random neighbouring hex"
 msgstr "A un hexágono vecino al azar"
 
-msgid "The player who rolled moves it"
-msgstr "Lo mueve quien sacó el 7"
-
 msgid "Only for the first settlements"
 msgstr "Solo para los primeros poblados"
 
@@ -2719,3 +2716,43 @@ msgstr "Segundos extra después de un 7"
 #: lobby/setting_labels.py
 msgid "The next roll waits this much longer after a 7, to deal with the raider."
 msgstr "La siguiente tirada espera este tiempo más después de un 7, para atender al saqueador."
+
+#: lobby/setting_labels.py
+msgid "A player places it"
+msgstr "Lo coloca un jugador"
+
+#: lobby/setting_labels.py
+msgid "The player with the fewest points"
+msgstr "El jugador con menos puntos"
+
+#: lobby/setting_labels.py
+msgid "Each player in turn"
+msgstr "Cada jugador por turnos"
+
+#: lobby/setting_labels.py
+msgid "A random player"
+msgstr "Un jugador al azar"
+
+#: lobby/setting_labels.py
+msgid "Who places the raider on a 7"
+msgstr "Quién coloca al saqueador con un 7"
+
+#: lobby/setting_labels.py
+msgid "When a player places the raider on a 7."
+msgstr "Cuando un jugador coloca al saqueador con un 7."
+
+#: lobby/setting_labels.py
+msgid "Seconds to place the raider"
+msgstr "Segundos para colocar al saqueador"
+
+#: lobby/setting_labels.py
+msgid "If that player does not choose in time, the raider moves by itself."
+msgstr "Si ese jugador no elige a tiempo, el saqueador se mueve solo."
+
+#: lobby/setting_labels.py
+msgid "Cards stolen by whoever places the raider"
+msgstr "Cartas que roba quien coloca al saqueador"
+
+#: lobby/setting_labels.py
+msgid "Taken from a player beside the chosen hex (0 = none)."
+msgstr "Se toman de un jugador junto al hexágono elegido (0 = ninguna)."

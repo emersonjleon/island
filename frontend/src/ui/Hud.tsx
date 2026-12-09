@@ -8,11 +8,11 @@ import { useEffect, useState } from "preact/hooks";
 import type { Action, Bindings } from "../input/bindings";
 import type { ModeInfo } from "../input/controller";
 import type { LinkInfo } from "../net/connection";
-import type { BuildKind, DevCardKind, Intent, Resource } from "../protocol/types";
+import type { BuildKind, Intent, Resource } from "../protocol/types";
 import { playerColour } from "../render2d/palette";
 import type { GameStore } from "../state/store";
 import "./hud.css";
-import { cardCount, devPlayer, knightVictims } from "../state/devcards";
+import { cardCount, devPlayer, knightVictims, type RobberPick } from "../state/devcards";
 import { ChatPanel, ChatToggle, type GameChat } from "../chat/ChatDock";
 import { DevCardsDialog, VictimDialog } from "./DevCards";
 import { Dialog, useEscape } from "./Dialog";
@@ -43,7 +43,7 @@ export interface HudControls {
   /** What the camera button shows next ("home", "all"), or null on a single island. */
   nextFit?(): "home" | "all" | null;
   /** Knight card (or veteran / elite knight): let the player pick the robber's hex on the board. */
-  startRobber(card?: DevCardKind): void;
+  startRobber(card?: RobberPick): void;
 }
 
 export interface HudProps {
@@ -81,7 +81,7 @@ export interface HudHandle {
   notifyText(text: string): void;
   openTrade(): void;
   /** The player picked the robber's hex for a knight: play it (asking whom to rob if needed). */
-  robberPicked(hex: number, card?: DevCardKind): void;
+  robberPicked(hex: number, card?: RobberPick): void;
   /** Buy a development card (keyboard shortcut). */
   buyCard(): void;
   /** Buy a settler (keyboard shortcut; settlers variation). */
@@ -111,7 +111,7 @@ function Hud(props: HudProps & { handle: HudHandle }) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dialog, setDialog] = useState<"trade" | "keys" | "dev" | "stats" | "resign" | "fullscreen" | "help" | "prices" | null>(null);
   const [overHidden, setOverHidden] = useState(false);
-  const [victim, setVictim] = useState<{ hex: number; victims: number[]; card: DevCardKind } | null>(null);
+  const [victim, setVictim] = useState<{ hex: number; victims: number[]; card: RobberPick } | null>(null);
   const [bindings, setBindings] = useState(props.bindings);
 
   useEffect(() => {
@@ -124,6 +124,8 @@ function Hud(props: HudProps & { handle: HudHandle }) {
         if (lines.length) setLog((old) => [...old, ...lines].slice(-LOG_KEEP));
         // A build of yours that stops is easy to miss in the log: pop it up too.
         for (const ev of store.lastEvents) {
+          // Chosen to place the robber after a 7: go straight to picking its hex.
+          if (ev.k === "robber_choice" && ev.seat === store.seat && store.state?.phase === "running") props.controls.startRobber("seven");
           if (ev.k === "construction_cancelled" && ev.seat === store.seat && ev.reason !== "cancelled") {
             const line = logLine(t, ev, name, store.seat);
             if (line) handle.notifyText(line.text);
@@ -165,9 +167,11 @@ function Hud(props: HudProps & { handle: HudHandle }) {
       const s = store.state;
       const seat = store.seat;
       if (!s || seat === null || !store.board) return;
-      const robbable = knightVictims(store.board, s, hex, seat, store.settings).filter((v) => (store.player(v)?.hand_count ?? 1) > 0);
+      const steals = card !== "seven" || sevenSteal(store.settings) > 0;
+      const robbable = steals ? knightVictims(store.board, s, hex, seat, store.settings).filter((v) => (store.player(v)?.hand_count ?? 1) > 0) : [];
+      const victim = robbable.length ? { victim: robbable[0] } : {};
       if (robbable.length > 1) setVictim({ hex, victims: robbable, card });
-      else props.send({ a: "play_dev_card", card, hex, ...(robbable.length ? { victim: robbable[0] } : {}) });
+      else props.send(card === "seven" ? { a: "move_robber", hex, ...victim } : { a: "play_dev_card", card, hex, ...victim });
     };
   }, [handle, t, store, props]);
 
@@ -267,10 +271,13 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
       : feed.mode.prompt ? (props.touch ? "input:mode.setupRoadTouch" : "input:mode.setupRoadHelp")
       : props.touch ? "input:mode.touchHelp" : "input:mode.help";
     const title = feed.mode.prompt ? "input:mode.setupRoad" : feed.mode.free ? "input:mode.freeRoad" : `input:mode.${feed.mode.kind}`;
+    const choice = s.robber_choice;
+    const choiceSecs = feed.mode.kind === "robber" && choice?.seat === store.seat && choice.until !== undefined
+      ? Math.max(0, Math.ceil((choice.until - now()) / 1000)) : null;
     body = (
       <>
         <span class={`hud-mode mode-${feed.mode.kind}${feed.mode.prompt || feed.mode.free ? " prompt" : ""}`}>
-          <strong>{t(title, { count: feed.mode.free ?? 0 })}</strong> <span>{t(help)}</span>
+          <strong>{t(title, { count: feed.mode.free ?? 0 })}{choiceSecs !== null && ` (${choiceSecs} s)`}</strong> <span>{t(help)}</span>
         </span>
         <button type="button" class="hud-cancel" onClick={() => props.controls.action("cancel")}>{t("hud:action.cancel")}</button>
       </>
@@ -289,6 +296,7 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
     const share = countdownShare(s.next_roll_at, n, rollInterval(store.settings));
     const secs = s.next_roll_at === null ? 0 : Math.max(0, Math.ceil((s.next_roll_at - n) / 1000));
     const timeLeft = timeLimitLeft(store.settings, n);
+    const choice = s.robber_choice;
     body = (
       <>
         <Ring share={share} label={String(secs)} title={t("hud:dice.next")} />
@@ -301,6 +309,16 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
         {s.dice_deck?.left !== undefined && (
           <span class="hud-deck-left" title={t("hud:clock.deckLeft", { count: s.dice_deck.left })}>
             🂠 {s.dice_deck.left}
+          </span>
+        )}
+        {choice?.seat !== undefined && choice.until !== undefined && (
+          <span class="hud-robber-choice">
+            {choice.seat === store.seat
+              ? <button type="button" class="primary" onClick={() => props.controls.startRobber("seven")}>
+                  {t("hud:robberChoice.you", { secs: Math.max(0, Math.ceil((choice.until - n) / 1000)) })}
+                </button>
+              : t("hud:robberChoice.other", { who: store.player(choice.seat)?.name ?? "?",
+                  secs: Math.max(0, Math.ceil((choice.until - n) / 1000)) })}
           </span>
         )}
         {timeLeft !== null && (
@@ -426,6 +444,12 @@ function Log({ t, lines }: { t: TFunction; lines: LogLine[] }) {
 
 // ------------------------------------------------------------------ time limit
 const LAST_MINUTES_MS = 120_000;
+
+/** Cards whoever places the robber after a 7 steals (``robber.seven_steal``, default 1). */
+export function sevenSteal(settings: Record<string, unknown>): number {
+  const n = (settings["robber"] as Record<string, unknown> | undefined)?.["seven_steal"];
+  return typeof n === "number" ? n : 1;
+}
 
 /** Game ms left before the time limit (``victory.time_limit_ms``, counted from the game's start), or null. */
 export function timeLimitLeft(settings: Record<string, unknown>, now: number): number | null {

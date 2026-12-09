@@ -49,7 +49,7 @@ __all__ = [
     "command_handler", "timer_handler", "on_new_game", "after_step", "connect", "emit",
     "new_game", "apply", "advance", "next_wakeup", "temporary_registry", "set_check_rejects",
     "derive_seeds", "RULE_MODULES",
-    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT",
+    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE",
     "SIG_SETTLER_DEPARTING", "SIG_BUILT", "SIG_PRODUCED",
 ]
 
@@ -64,6 +64,7 @@ TIMER_SETTLER_ARRIVE = "settler_arrive"         # payload {"settler"}   handler:
 TIMER_CONSTRUCTION_DONE = "construction_done"   # payload {"construction"} handler: rules.construction
 TIMER_AGE_DONE = "age_done"                     # payload {"seat"}      handler: rules.ages
 TIMER_TIME_LIMIT = "time_limit"                 # payload {}            handler: rules.victory
+TIMER_ROBBER_CHOICE = "robber_choice"           # payload {}            handler: rules.seven_mover
 
 SIG_SETTLER_DEPARTING = "settler_departing"
 """Emitted by movement when a settler starts walking off a vertex.
@@ -81,7 +82,8 @@ SIG_PRODUCED = "produced"
 (seat -> cards received, non-zero only). Listener: stats (totals per player)."""
 
 RULE_MODULES: tuple[str, ...] = (
-    "setup", "movement", "placement", "construction", "dice", "production", "robber", "trade", "victory",
+    "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
+    "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
     "largest_population", "dominion",
 )

@@ -81,5 +81,11 @@
   "dev_harvest": "{{who}} 通过大丰收拿取了 {{res}}",
   "dev_harvest_you": "你通过大丰收拿取了 {{res}}",
   "dev_tribute": "{{who}} 收取了 {{count}} 张牌的进贡",
-  "dev_tribute_you": "你收取了 {{count}} 张牌的进贡"
+  "dev_tribute_you": "你收取了 {{count}} 张牌的进贡",
+  "robber_choice": "{{who}} 正在放置掠夺者",
+  "robber_choice_you": "轮到你放置掠夺者：请选择一个六边形",
+  "robber_placed": "{{who}} 放置了掠夺者",
+  "robber_placed_you": "你放置了掠夺者",
+  "robber_placed_robbed": "{{who}} 放置了掠夺者并抢夺了 {{victim}}",
+  "robber_placed_robbed_you": "你放置了掠夺者并抢夺了 {{victim}}"
 }

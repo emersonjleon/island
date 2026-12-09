@@ -14,6 +14,21 @@ function baseState(): GameStateView {
   };
 }
 
+describe("placing the robber after a 7", () => {
+  it("tracks who chooses until it is placed or the time runs out", () => {
+    const s = baseState();
+    applyEvent(s, { k: "robber_choice", at: 1000, seat: 1, until: 21000 });
+    expect(s.robber_choice).toEqual({ seat: 1, until: 21000 });
+    applyEvent(s, { k: "robber_moved", at: 5000, from_hex: 9, to_hex: 4 });   // a knight meanwhile
+    expect(s.robber_choice).toEqual({ seat: 1, until: 21000 });
+    applyEvent(s, { k: "robber_moved", at: 21000, from_hex: 4, to_hex: 5 });
+    expect(s.robber_choice).toEqual({});
+    applyEvent(s, { k: "robber_choice", at: 30000, seat: 0, until: 50000 });
+    applyEvent(s, { k: "robber_placed", at: 31000, seat: 0, victim: null, stolen: 0 });
+    expect(s.robber_choice).toEqual({});
+  });
+});
+
 describe("GameStore contract with the Python fixtures", () => {
   it("loads board and state fixtures", () => {
     const store = new GameStore();

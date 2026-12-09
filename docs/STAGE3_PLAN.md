@@ -152,6 +152,13 @@ Split in two pull requests.
   Dice deck (`clock.dice_mode = deck`, 2026-12-04: every combination of the dice once
   per deck, shuffled again when `clock.deck_reshuffle_at` cards are left; the clock
   shows the cards left) and the pause after a 7 (`clock.pause_after_seven_ms`).
+  Scores hidden until the end (`visibility.scores`) and rounding the raider's take up
+  (`robber.steal_rounding = ceil`). A player places the robber on a 7
+  (`robber.move_on_seven = player`, 2026-12-09: `robber.seven_mover` picks who, by default
+  the player with the fewest points, or each player in turn, or a random one; they have
+  `robber.seven_move_ms`, 20 s by default, to choose any legal hex, else the robber moves by
+  itself; they steal `robber.seven_steal` cards, 1 by default, from a player beside it), and
+  `robber.adjacency_timing = after_move`.
 
 ## Order and dependencies
 

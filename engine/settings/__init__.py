@@ -11,7 +11,7 @@ Typical use::
 from .enums import (
     LATER_STAGE_VALUES, PRODUCING_TERRAINS, STAGE_LATER, TERRAIN_RESOURCE, AdjacencyTiming, BoardLayout,
     BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind, DiceMode, InfoVisibility,
-    Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, RobberStart, Rounding, ScoreVisibility,
+    Landing, MapVisibility, MoveOnSeven, SevenMover, ProductionLog, Resource, RobberStart, Rounding, ScoreVisibility,
     SeatOrder, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain, TradeOffers, IslandLayout, value_stage,
 )
 from .loading import merge_overrides, parse_settings
@@ -38,7 +38,7 @@ __all__ = [
     # enums
     "Resource", "Terrain", "TERRAIN_RESOURCE", "PRODUCING_TERRAINS", "BuildKind", "DevCardKind",
     "SeatOrder", "BoardShape", "BoardLayout", "RobberStart", "DiceMode", "StartTrigger", "ShortageRule",
-    "ConflictRule", "SetupMode", "MoveOnSeven", "AdjacencyTiming", "Rounding", "Landing",
+    "ConflictRule", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding", "Landing",
     "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility", "ScoreVisibility", "ProductionLog",
     "TradeOffers", "Cooldown", "IslandLayout", "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage",
     # models

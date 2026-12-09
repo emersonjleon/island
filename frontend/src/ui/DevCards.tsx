@@ -7,6 +7,7 @@ import type { BuildKind, DevCard, DevCardKind, Intent, Resource } from "../proto
 import { agePlayer } from "../state/ages";
 import { DEV_KINDS, KNIGHT_KINDS, TIERS, architectCount, cardHelpValues, devPlayer, harvestRule, plentyCount, tierCostKey,
   tiersOn, whyNot } from "../state/devcards";
+import type { RobberPick } from "../state/devcards";
 import type { GameStore } from "../state/store";
 import { Dialog, useEscape } from "./Dialog";
 import { ResChips, ResIcon } from "./icons";
@@ -176,7 +177,7 @@ function ResourcePicker({ t, value, onChange, noFish }: { t: TFunction; value: R
 }
 
 export function VictimDialog({ store, t, hex, victims, card = "knight", send, onClose }: {
-  store: GameStore; t: TFunction; hex: number; victims: number[]; card?: DevCardKind;
+  store: GameStore; t: TFunction; hex: number; victims: number[]; card?: RobberPick;
   send: (intent: Intent) => string | null; onClose(): void;
 }) {
   useEscape(onClose);
@@ -184,7 +185,7 @@ export function VictimDialog({ store, t, hex, victims, card = "knight", send, on
     <Dialog title={t("hud:dev.victimTitle")} t={t} closeKey="hud:dev.close" onClose={onClose}>
       <div class="choices">
         {victims.map((v) => (
-          <button key={v} type="button" onClick={() => { send({ a: "play_dev_card", card, hex, victim: v }); onClose(); }}>
+          <button key={v} type="button" onClick={() => { send(card === "seven" ? { a: "move_robber", hex, victim: v } : { a: "play_dev_card", card, hex, victim: v }); onClose(); }}>
             {store.player(v)?.name ?? "?"} · {t("hud:scores.cards", { count: store.player(v)?.hand_count ?? 0 })}
           </button>
         ))}

@@ -122,7 +122,7 @@ def fixtures() -> dict[str, Any]:
                      board=standard_board(), on_events=fog_batches.append)
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
-    ages_batches = _ages_batches() + _islands_batches()
+    ages_batches = _ages_batches() + _islands_batches() + _seven_mover_batches()
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -192,6 +192,18 @@ def _islands_batches() -> list[tuple[list[Any], Any]]:
     st.players[0].pieces_left[BuildKind.SETTLEMENT] -= 1
     st.players[0].points += st.settings.victory.building_points.settlement
     return [(dominion.update_dominion(st, st.now_ms), st)]
+
+
+def _seven_mover_batches() -> list[tuple[list[Any], Any]]:
+    """A game where a player places the robber on a 7 (bots), until one has placed it."""
+    batches: list[list[Any]] = []
+    settings = make_settings({"robber": {"move_on_seven": "player", "stay_pct": 0}})
+    sim = Simulation(settings, make_seats(FIXTURE_SEATS), FIXTURE_SEED,
+                     [make_bot("greedy", i, FIXTURE_SEED * 1000 + i) for i in range(FIXTURE_SEATS)],
+                     board=standard_board(), on_events=batches.append)
+    while not sim.state.finished and not any(e.k == "robber_placed" for b in batches for e in b):
+        sim.step()
+    return [(b, sim.state) for b in batches]
 
 
 def age_state_of(state: Any) -> int:

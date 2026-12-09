@@ -118,5 +118,12 @@
     "cannot_afford": "You cannot afford the next age",
     "not_advancing": "You are not advancing to an age",
     "locked": "That needs age {{age}}"
+  },
+  "robber": {
+    "no_choice": "It isn't your turn to place the raider",
+    "bad_hex": "The raider can't go there",
+    "blocked_by_settler": "A settler guards that hex: the raider can't go there",
+    "need_victim": "Choose whom to rob",
+    "bad_victim": "That player has no building next to that hex"
   }
 }
