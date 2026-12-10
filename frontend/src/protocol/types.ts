@@ -5,7 +5,7 @@ export const PROTO = 1;
 
 export type Resource = "lumber" | "brick" | "wool" | "grain" | "ore" | "fish";
 export type ResMap = Partial<Record<Resource, number>>;
-export type BuildKind = "road" | "settlement" | "city" | "megacity" | "route";
+export type BuildKind = "road" | "settlement" | "city" | "megacity" | "route" | "boat";
 /** Pieces that go on an edge (the rest go on a vertex). */
 export const EDGE_KINDS: readonly BuildKind[] = ["road", "route"];
 export type Terrain = "forest" | "pasture" | "fields" | "hills" | "mountains" | "desert";
@@ -44,7 +44,7 @@ export interface PlayerView {
   /** Stage 2: the player gave up (their pieces stay, they no longer play). */
   resigned?: boolean;
 }
-export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[];
+export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[]; boats?: number[];
   /** Sea routes the viewer may still start at no cost (``navigation.segments_per_purchase``). */
   free_routes?: number }
 
@@ -58,6 +58,8 @@ export interface GameStateView {
   roads: { edge: number; seat: number }[];
   /** Sea routes (only in games with ``navigation.enabled``). */
   routes?: { edge: number; seat: number }[];
+  /** Fishing boats (only in games with ``navigation.enabled``). */
+  boats?: { vertex: number; seat: number }[];
   settlers: SettlerView[];
   constructions: ConstructionView[];
   robber: number | null;

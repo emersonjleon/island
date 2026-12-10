@@ -161,6 +161,8 @@ def pieces_view(state: GameState, viewer: int | None, seen: frozenset[int] | Non
         # Sea routes: like roads, but nobody remembers other players' routes out of sight.
         out["routes"] = [{"edge": e, "seat": s} for e, s in sorted(state.routes.items())
                          if shows(s, seen is not None and sight.edge_seen(gb, seen, e))]
+        out["boats"] = [{"vertex": v, "seat": s} for v, s in sorted(state.boats.items())
+                        if shows(s, seen is not None and sight.vertex_seen(gb, seen, v))]
     if seen is not None and viewer is not None and viewer >= 0 and sight.sight_only(state) and sight.remembers(state):
         out.update(_remembered(state, viewer, seen))
     return out

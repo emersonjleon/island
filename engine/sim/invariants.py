@@ -52,11 +52,13 @@ def _pieces(state: GameState) -> list[str]:
     cfg = state.settings.pieces
     limits = {BuildKind.ROAD: cfg.roads, BuildKind.SETTLEMENT: cfg.settlements, BuildKind.CITY: cfg.cities,
               BuildKind.MEGACITY: cfg.megacities,
-              BuildKind.ROUTE: cfg.routes if state.settings.navigation.enabled else 0}
+              BuildKind.ROUTE: cfg.routes if state.settings.navigation.enabled else 0,
+              BuildKind.BOAT: cfg.boats if state.settings.navigation.enabled else 0}
     for p in state.players:
         used = {k: 0 for k in BuildKind}
         used[BuildKind.ROAD] = sum(1 for s in state.roads.values() if s == p.seat)
         used[BuildKind.ROUTE] = sum(1 for s in state.routes.values() if s == p.seat)
+        used[BuildKind.BOAT] = sum(1 for s in state.boats.values() if s == p.seat)
         for b in state.buildings.values():
             if b.seat == p.seat:
                 used[b.kind] += 1

@@ -86,8 +86,8 @@ def choose_builder(state: GameState, seat: int, kind: BuildKind, target: int, se
                    settler: int | None) -> int | None:
     """The builder settler id (None if no builder is required). Raises ``RuleError``.
     ``target`` must already be a valid id for ``kind``."""
-    if not builder_required(state, setup) or kind is BuildKind.ROUTE:
-        return None   # a sea route is built from the network, never by a settler
+    if not builder_required(state, setup) or kind in (BuildKind.ROUTE, BuildKind.BOAT):
+        return None   # sea routes and boats are built from the network, never by a settler
     from engine.rules import movement  # lazy: owned by WP5
     spots = builder_spots(state, kind, target)
     busy = _busy_settlers(state)
@@ -257,6 +257,8 @@ def _place(state: GameState, c: Construction) -> None:
         state.roads[c.target] = c.seat
     elif c.kind is BuildKind.ROUTE:
         state.routes[c.target] = c.seat
+    elif c.kind is BuildKind.BOAT:
+        state.boats[c.target] = c.seat
     elif c.kind is BuildKind.SETTLEMENT:
         state.buildings[c.target] = Building(seat=c.seat, kind=BuildKind.SETTLEMENT)
     else:

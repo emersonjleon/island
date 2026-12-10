@@ -26,6 +26,10 @@ building or the end of an own road, and is connected like a road. Roads and rout
 without an opponent building, a settlement may stand at the end of either, and an edge
 holds a road or a route, never both.
 
+Fishing boats (``navigation.enabled``; with ages ``ages.unlock.boat``) are built in network
+mode on a launch corner: a coast vertex holding an own building or the end of an own road,
+with an own finished sea route leaving it. One boat per corner (Emerson, Dec 10, 2026).
+
 In-progress constructions of *other* players never block a target (first to
 finish wins); the same player cannot build the same kind on the same target twice.
 
@@ -52,7 +56,7 @@ from engine.views import register_buildable_provider
 __all__ = [
     "Mode", "SETUP", "NETWORK", "BUILDABLE_ORDER",
     "cost_of", "free_roads", "free_routes", "build_cost", "missing_resources", "can_afford", "pending_setup", "build_mode", "mode_error",
-    "road_connected", "settlement_error", "road_error", "route_error", "sea_edges", "city_error", "megacity_error", "placement_error",
+    "road_connected", "settlement_error", "road_error", "route_error", "boat_error", "launch_corner", "sea_edges", "city_error", "megacity_error", "placement_error",
     "build_error", "check_build", "legal_targets", "buildable", "buildable_view", "update_buildable",
 ]
 
@@ -62,7 +66,8 @@ NETWORK: Mode = "network"
 BUILDABLE_ORDER = 200
 
 _KEYS = {BuildKind.ROAD: "roads", BuildKind.SETTLEMENT: "settlements", BuildKind.CITY: "cities",
-         BuildKind.MEGACITY: "megacities", BuildKind.ROUTE: "routes"}
+         BuildKind.MEGACITY: "megacities", BuildKind.ROUTE: "routes", BuildKind.BOAT: "boats"}
+_NAVAL = (BuildKind.ROUTE, BuildKind.BOAT)
 
 
 def _err(code: str, kind: BuildKind, target: int | None, **extra: object) -> RuleError:
@@ -121,7 +126,7 @@ def mode_error(state: GameState, seat: int, kind: BuildKind) -> tuple[Mode | Non
     """``(mode, None)`` if ``seat`` may build ``kind`` now, else ``(None, error)``.
     A construction locked behind a later age (``ages.unlock``) gives ``age.locked``."""
     p = state.player(seat)
-    if kind is BuildKind.ROUTE and not state.settings.navigation.enabled:
+    if kind in _NAVAL and not state.settings.navigation.enabled:
         return None, _err("build.no_navigation", kind, None)
     locked = age_state.locked_error(state, seat, kind)
     if locked is not None:
@@ -257,6 +262,27 @@ def route_error(state: GameState, seat: int, edge: int) -> RuleError | None:
     return None
 
 
+def launch_corner(state: GameState, seat: int, v: int) -> bool:
+    """A coast vertex with an own building or own road end and an own finished sea route
+    leaving it: where ``seat`` may moor a fishing boat."""
+    b = state.board.board
+    if not (0 <= v < len(b.vertices)) or not b.land_vertex(v):
+        return False
+    edges = b.vertex_edges[v]
+    if not any(state.routes.get(e) == seat for e in edges):
+        return False
+    return _own_building_at(state, seat, v) or any(state.roads.get(e) == seat for e in edges)
+
+
+def boat_error(state: GameState, seat: int, vertex: int) -> RuleError | None:
+    k = BuildKind.BOAT
+    if not launch_corner(state, seat, vertex):
+        return _err("build.not_launch_corner", k, vertex)
+    if vertex in state.boats:
+        return _err("build.occupied", k, vertex)
+    return None
+
+
 def city_error(state: GameState, seat: int, vertex: int) -> RuleError | None:
     k = BuildKind.CITY
     if not _land_vertex(state, vertex):
@@ -286,6 +312,8 @@ def placement_error(state: GameState, seat: int, kind: BuildKind, target: int, m
         return road_error(state, seat, target, mode, recheck)
     if kind is BuildKind.ROUTE:
         return route_error(state, seat, target)
+    if kind is BuildKind.BOAT:
+        return boat_error(state, seat, target)
     if kind is BuildKind.MEGACITY:
         return megacity_error(state, seat, target)
     return city_error(state, seat, target)
@@ -343,6 +371,8 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
         candidates: list[int] = list(board.land_edges)
     elif kind is BuildKind.ROUTE:
         candidates = sea_edges(state)
+    elif kind is BuildKind.BOAT:
+        candidates = list(board.coastal_vertices)
     elif kind is BuildKind.SETTLEMENT:
         candidates = list(board.land_vertices)
     else:
@@ -352,13 +382,13 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
 
 
 def buildable(state: GameState, seat: int) -> dict[str, Any]:
-    """``{"roads", "settlements", "cities", "megacities"}`` (and ``"routes"`` plus the
+    """``{"roads", "settlements", "cities", "megacities"}`` (and ``"routes"``, ``"boats"`` plus the
     ``"free_routes"`` count with ``navigation.enabled``): what ``seat`` can legally start
     and afford now. During setup the builder position is ignored (the client guides the
     settler)."""
     navigation = state.settings.navigation.enabled
     out: dict[str, Any] = {key: legal_targets(state, seat, kind) for kind, key in _KEYS.items()
-                           if navigation or kind is not BuildKind.ROUTE}
+                           if navigation or kind not in _NAVAL}
     if navigation:
         out["free_routes"] = free_routes(state, seat)
     return out

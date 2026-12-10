@@ -13,7 +13,8 @@
     "settlement": "settlement",
     "city": "city",
     "megacity": "megacity",
-    "route": "sea route"
+    "route": "sea route",
+    "boat": "fishing boat"
   },
   "you": "You",
   "hand": "Your hand",
@@ -25,7 +26,8 @@
     "cost": "Costs {{res}}",
     "free": "Free",
     "megacity": "Megacity",
-    "route": "Sea route"
+    "route": "Sea route",
+    "boat": "Fishing boat"
   },
   "trade": {
     "open": "Trade",
@@ -152,6 +154,7 @@
     "buy_settler": "Buy settler",
     "build_megacity": "Build megacity",
     "build_route": "Build sea route",
+    "build_boat": "Build fishing boat",
     "fit_view": "Starting island / whole map"
   },
   "spectator": "You are watching this game",
@@ -328,8 +331,8 @@
       "population": "Largest population: {{population}} points for whoever has the most settlers, like the royal road.",
       "fog": "Hidden island: only what you see now is clear; land you saw before stays under the mist.",
       "numbers": "Hidden numbers: you see only the numbers you discover yourself, next to your buildings or under your settlers.",
-      "sailing": "Sea routes ({{route}}): build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on other islands. Key N.",
-      "sailing_ages": "Sea routes ({{route}}) open in the Age of the Sea: build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on the islets. Key N.",
+      "sailing": "Sea routes ({{route}}): build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on other islands. Key N. Fishing boats (key L) moor at a corner where your route leaves and give 1 fish each time a number around them comes up.",
+      "sailing_ages": "Sea routes ({{route}}) open in the Age of the Sea: build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on the islets. Key N. Fishing boats (key L) moor at a corner where your route leaves and give 1 fish each time a number around them comes up.",
       "dominion": "Islands: the biggest building on each islet is worth {{dominion}} point; a bigger one takes it. F switches between the main island and the whole map."
     }
   },

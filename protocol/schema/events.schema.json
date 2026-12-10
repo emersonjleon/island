@@ -135,7 +135,8 @@
         "settlement",
         "city",
         "megacity",
-        "route"
+        "route",
+        "boat"
       ],
       "title": "BuildKind",
       "type": "string"
@@ -147,6 +148,13 @@
         "at": {
           "title": "At",
           "type": "integer"
+        },
+        "boats": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Boats",
+          "type": "array"
         },
         "cities": {
           "items": {
