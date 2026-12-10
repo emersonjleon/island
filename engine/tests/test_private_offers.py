@@ -81,14 +81,30 @@ class PrivateOffersTest(unittest.TestCase):
         bot = make_bot("greedy", 2, 1)
         self.assertNotIn({"a": "accept_offer", "offer": oid}, bot.board_trades(s))
 
+    def test_only_the_extra_hard_bot_keeps_offers_from_the_leader(self) -> None:
+        from engine.ai.levels import make_level_bot
+        s = state()
+        for p in s.players:
+            set_hand(s, p.seat)
+        set_hand(s, 0, brick=3)                       # spare brick, missing one resource of its goal
+        s.players[2].points = 4                       # the leader
+        hard, extra = make_level_bot("hard", 0, 1), make_level_bot("extra_hard", 0, 1)
+        self.assertIsNone(hard._offer_to(s))
+        self.assertEqual(extra._offer_to(s), [1, 3])
+        s.players[0].points = 5                       # the bot leads: an open offer
+        self.assertIsNone(extra._offer_to(s))
+        self.assertIsNone(extra._offer_to(state(private=False)))
+
     def test_a_game_with_private_offers_runs(self) -> None:
+        from engine.ai.levels import make_level_bot
         settings = make_settings({"trading": {"private_offers": True}, "visibility": {"trade_offers": "private"},
-                                  "victory": {"target": 6}})
-        sim = Simulation(settings, make_seats(3), 2, [make_bot("greedy", i, 2 + i) for i in range(3)],
-                         board=standard_board())
+                                  "victory": {"target": 8}})
+        seen: list = []
+        sim = Simulation(settings, make_seats(4), 2, [make_level_bot("extra_hard", i, 2 + i) for i in range(4)],
+                         board=standard_board(), on_events=seen.extend)
         while not sim.state.finished:
             sim.step()
-
+        self.assertTrue(any(isinstance(e, OfferPosted) and e.to for e in seen))
 
 if __name__ == "__main__":
     unittest.main()

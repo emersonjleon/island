@@ -373,8 +373,28 @@ class GreedyBot(Bot):
         if len(need) == 1 and spare:
             want = next(iter(need))
             give = max(sorted(spare, key=lambda r: r.value), key=lambda r: spare[r])
-            return [{"a": "post_offer", "give": {give.value: 1}, "get": {want.value: 1}}]
+            offer: Intent = {"a": "post_offer", "give": {give.value: 1}, "get": {want.value: 1}}
+            to = self._offer_to(state)
+            if to:
+                offer["to"] = to
+            return [offer]
         return []
+
+    #: Keep board offers away from the leader (only where ``trading.private_offers`` is on).
+    private_offers = False
+
+    def _offer_to(self, state: GameState) -> list[int] | None:
+        """The players a private offer goes to: everyone still playing but the leader (None:
+        an open offer, when private offers are off or nobody would be left)."""
+        if not (self.private_offers and state.settings.trading.private_offers):
+            return None
+        others = [p for p in state.players if p.seat != self.seat and not p.resigned]
+        if len(others) < 2:
+            return None
+        top = max(p.points for p in others)
+        if top <= state.player(self.seat).points:
+            return None
+        return [p.seat for p in others if p.points < top] or None
 
     def network(self, state: GameState) -> list[Intent]:
         plays = self.dev_card_plays(state)

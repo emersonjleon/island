@@ -22,7 +22,9 @@ Only **extra_hard** (``batch``) still does everything it wants in the same insta
 * **hard** values resources it does not produce yet and harbors it can use, and
   spends cards before a seven can rob them; it acts briskly but at a human pace.
 * **extra_hard** is the same player as hard without the human pace: it looks every
-  0.8 s and sends all its actions at once (this was "hard" before the pacing).
+  0.8 s and sends all its actions at once (this was "hard" before the pacing). In games
+  with private offers (``trading.private_offers``) it is the only level that uses them:
+  its board offers leave out the player in the lead.
 
 With ages on (docs/AGES_DESIGN.md, "Bots"): **easy** advances to the Age of the Sea
 when it can pay, never trades for it and stops there; **medium** treats each age as
@@ -64,6 +66,7 @@ class BotLevel:
     action_jitter_ms: int = 0  # ...plus a random part of this, so the pace is not mechanical
     batch: bool = False       # send every wanted action at once instead of one per look
     idle_pct: int = 0         # chance that a look passes without a decision (a distracted moment)
+    private_offers: bool = False  # with trading.private_offers: keep its board offers away from the leader
 
 
 LEVELS: dict[str, BotLevel] = {
@@ -78,7 +81,7 @@ LEVELS: dict[str, BotLevel] = {
                      action_ms=1200, action_jitter_ms=1200),
     "extra_hard": BotLevel("extra_hard", think_ms=800, mistake_pct=0, trade_pct=100,
                            variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
-                           batch=True),
+                           batch=True, private_offers=True),
 }
 LEVEL_NAMES: tuple[str, ...] = tuple(LEVELS)
 DEFAULT_LEVEL = "medium"
@@ -91,6 +94,7 @@ class LevelBot(GreedyBot):
         super().__init__(seat, seed)
         self.level = level
         self.max_dev_tier = level.max_dev_tier
+        self.private_offers = level.private_offers
 
     # ---------------------------------------------------------------- scoring
     def _produced(self, state: GameState) -> set[Resource]:
