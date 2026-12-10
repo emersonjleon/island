@@ -1,5 +1,5 @@
 {
-  "clock": {"roll_interval_ms": 15000},
+  "clock": {"roll_interval_ms": 12000},
   "board": {"land_hexes": 35, "islands": {"layout": "mother"}},
   "navigation": {"enabled": true},
   "ages": {"enabled": true},

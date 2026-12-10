@@ -1,3 +1,5 @@
 {
-  "robber": {"friendly_min_points": 3}
+  "clock": {"roll_interval_ms": 12000},
+  "robber": {"friendly_min_points": 4},
+  "economy": {"bank": {"per_resource": {"brick": 40, "lumber": 40, "wool": 40, "grain": 40, "ore": 40, "fish": 40}}}
 }

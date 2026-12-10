@@ -215,18 +215,21 @@ class ViewTests(TestCase):
 
     def test_presets_ignore_custom_fields(self):
         self.client.force_login(self.host)
-        self.client.post(reverse("lobby:list"), {"preset": "huge", "max_players": "10", "land_hexes": "37"})
+        self.client.post(reverse("lobby:list"), {"preset": "classic", "max_players": "10", "land_hexes": "37"})
         game = Game.objects.get()
-        self.assertEqual((game.preset, game.overrides), ("huge", {"players": {"max": 10}}))
+        self.assertEqual((game.preset, game.overrides), ("classic", {"players": {"max": 10}}))
         page = self.client.get(reverse("lobby:detail", args=[game.code]))
-        self.assertContains(page, "<dd>60</dd>", html=True)  # 48 land hexes for 8, grown for 10
+        self.assertContains(page, "<dd>48</dd>", html=True)  # 19 land hexes for 4, grown for 10
 
     def test_create_page_shows_every_game_type_with_stats(self):
         self.client.force_login(self.host)
         page = self.client.get(reverse("lobby:list"))
-        for name in ("blitz", "classic", "expanded", "huge", "ages", "custom"):
-            self.assertContains(page, f'value="{name}"')
-        self.assertNotContains(page, 'value="ages_big"')        # other ages types live inside Custom
+        cards = [c["name"] for c in page.context["preset_cards"]]
+        self.assertEqual(cards, ["blitz", "classic", "ages", "custom"])
+        for name in ("ages_big", "expanded", "huge", "islands"):  # other types live inside Custom
+            self.assertNotContains(page, f'value="{name}"')
+            self.assertContains(page, f'data-base-choice="{name}"')
+        self.assertContains(page, 'name="map"')
         self.assertContains(page, 'data-base-choice="ages"')
         self.assertContains(page, 'id="presets-data"')
         self.assertContains(page, 'name="card_limit"')

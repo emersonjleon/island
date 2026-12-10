@@ -4,14 +4,28 @@
 export type KnobValue = number | boolean;
 export type Values = Record<string, KnobValue>;
 
+export interface IslandMap { label: string; islets: number; islet_hexes: number; navigation: boolean }
+
 export interface PresetsData {
   presets: Record<string, { players: number; label?: string; values: Record<string, Values> }>;
   stats: { label: string; knobs: string[] }[];
   custom: string;
+  /** Maps a custom game may choose; islets turn sea routes on. */
+  maps?: Record<string, IslandMap>;
+  /** The form field that edits each summary value in Custom (a quick rule or ``s:<setting>``). */
+  fields?: Record<string, string>;
 }
 
 /** A field as the form reports it: a checkbox state, or the text typed (maybe blank). */
 export type FieldReading = boolean | string | undefined;
+
+/** A yes/no setting read from a select: "1"/"0", or a choice where only "open" means no
+ * (the hidden island); blank keeps the base value. */
+function boolOf(text: string, fallback: boolean): boolean {
+  if (text === "") return fallback;
+  if (text === "1") return true;
+  return text !== "0" && text !== "open";
+}
 
 /** The custom game's values: what the host typed, else the base (Classic) value. */
 export function customValues(base: Values, read: (name: string) => FieldReading): Values {
@@ -19,7 +33,8 @@ export function customValues(base: Values, read: (name: string) => FieldReading)
   for (const [name, fallback] of Object.entries(base)) {
     const reading = read(name);
     if (typeof fallback === "boolean") {
-      out[name] = typeof reading === "boolean" ? reading : fallback;
+      if (typeof reading === "boolean") out[name] = reading;
+      else out[name] = boolOf((reading ?? "").trim(), fallback);
     } else {
       const text = typeof reading === "string" ? reading.trim() : "";
       out[name] = /^\d+$/.test(text) ? Number(text) : fallback;
@@ -37,7 +52,23 @@ export function presetValues(
   const isCustom = preset === data.custom;
   const values = data.presets[isCustom ? base : preset]?.values[String(players)];
   if (!values) return null;
-  return isCustom ? customValues(values, read) : values;
+  if (!isCustom) return values;
+  const field = (name: string) => read(data.fields?.[name] ?? name);
+  return withMap(data, customValues(values, field), values, read);
+}
+
+/** A custom game's values with the chosen map: its islets and sea routes, and (with the
+ * island size left blank) its islets added to the base type's starting island. */
+export function withMap(data: PresetsData, values: Values, base: Values, read: (name: string) => FieldReading): Values {
+  const chosen = read("map");
+  const map = typeof chosen === "string" ? data.maps?.[chosen] : undefined;
+  if (!map || map.islets === base.islets) return values;
+  const out: Values = { ...values, islets: map.islets, navigation: map.navigation };
+  const size = read("land_hexes");
+  if (!(typeof size === "string" && /^\d+$/.test(size.trim())) && typeof base.main_hexes === "number") {
+    out.land_hexes = base.main_hexes + map.islet_hexes;
+  }
+  return out;
 }
 
 /** One summary line: the knobs' values joined with " / ", booleans as yes/no words. */
@@ -85,6 +116,7 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
 
   const read = (name: string): FieldReading => {
     const el = form.elements.namedItem(name);
+    if (el instanceof HTMLSelectElement) return el.value;
     if (!(el instanceof HTMLInputElement)) return undefined;
     return el.type === "checkbox" ? el.checked : el.value;
   };
@@ -114,6 +146,7 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
     }
     const values = presetValues(data, preset, count, read, base());
     if (values && stats) fill(stats, values);
+    syncProxies(proxies, values ?? {}, yes, no);
     if (baseLabel) baseLabel.textContent = data.presets[base()]?.label ?? base();
     fillEditor(form, editor?.placeholders[base()]);
     const baseValues = data.presets[base()]?.values[String(count)];
@@ -157,16 +190,102 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
     });
   }
 
+  // In Custom, "This game" edits its values in place: each row gets controls that stand
+  // for the quick rule or setting below (they are not posted themselves).
+  const proxies = stats ? buildProxies(form, stats, data.fields ?? {}) : [];
+  const statsBox = form.querySelector<HTMLDetailsElement>("#stats-box");
+  if (statsBox && chosen() === data.custom) statsBox.open = true;
+
   form.addEventListener("change", (event) => {
     const target = event.target as HTMLInputElement;
     if (target.name === "preset") {
       if (target.value !== data.custom) setBase(target.value, true);
+      else if (statsBox) statsBox.open = true;
     }
     render();
   });
   form.addEventListener("input", render);
   form.addEventListener("keydown", (event) => onEnter(form, event));
   render();
+}
+
+/** An in-place control of "This game" and the form field it stands for. */
+interface Proxy { control: HTMLInputElement | HTMLSelectElement; real: HTMLInputElement | HTMLSelectElement; knob: string }
+
+function buildProxies(form: HTMLFormElement, stats: HTMLElement, fields: Record<string, string>): Proxy[] {
+  const out: Proxy[] = [];
+  for (const dd of stats.querySelectorAll<HTMLElement>("dd[data-stat]")) {
+    const knobs = (dd.dataset.stat ?? "").split(" ");
+    const reals = knobs.map((k) => {
+      const el = fields[k] ? form.elements.namedItem(fields[k]) : null;
+      return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el : null;
+    });
+    if (reals.some((r) => r === null)) continue;
+    const edit = document.createElement("span");
+    edit.className = "stat-edit";
+    const label = dd.previousElementSibling?.textContent?.trim() ?? "";
+    reals.forEach((real, i) => {
+      if (!real) return;
+      if (i > 0) edit.append(" / ");
+      const control = proxyFor(real);
+      control.setAttribute("aria-label", knobs.length > 1 ? `${label} (${i + 1})` : label);
+      // The proxy's own events stop here: the form hears the change from the real field,
+      // once it holds the new value.
+      const copy = (event: Event) => {
+        event.stopPropagation();
+        if (control instanceof HTMLInputElement && control.type === "checkbox" && real instanceof HTMLInputElement) {
+          real.checked = control.checked;
+        } else {
+          real.value = control.value;
+        }
+        real.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      control.addEventListener("input", copy);
+      control.addEventListener("change", copy);
+      edit.append(control);
+      out.push({ control, real, knob: knobs[i] ?? "" });
+    });
+    dd.append(edit);
+    dd.classList.add("editable");
+  }
+  return out;
+}
+
+function proxyFor(real: HTMLInputElement | HTMLSelectElement): HTMLInputElement | HTMLSelectElement {
+  if (real instanceof HTMLSelectElement) return document.createElement("select");
+  const input = document.createElement("input");
+  input.type = real.type === "checkbox" ? "checkbox" : "text";
+  if (input.type === "text") {
+    input.inputMode = "numeric";
+    input.size = 4;
+  }
+  return input;
+}
+
+/** Proxies show what the game will have: a blank box or a "keep" option shows the
+ * summary's value (a chosen map's islets and sea routes included). */
+function syncProxies(proxies: Proxy[], values: Values, yes: string, no: string): void {
+  for (const { control, real, knob } of proxies) {
+    const shown = values[knob];
+    if (control instanceof HTMLSelectElement && real instanceof HTMLSelectElement) {
+      const texts = [...real.options].map((o) => `${o.value}\u0000${o.text}`).join("\n");
+      if (control.dataset.options !== texts) {
+        control.replaceChildren(...[...real.options].map((o) => new Option(o.text, o.value)));
+        control.dataset.options = texts;
+      }
+      const keep = control.options[0];
+      if (keep && keep.value === "" && typeof shown === "boolean" && [...real.options].some((o) => o.value === "1")) {
+        keep.text = `(${shown ? yes : no})`;
+      }
+      control.value = real.value;
+    } else if (control instanceof HTMLInputElement && real instanceof HTMLInputElement) {
+      if (control.type === "checkbox") control.checked = real.checked;
+      else {
+        control.placeholder = shown === undefined || typeof shown === "boolean" ? real.placeholder : String(shown);
+        if (document.activeElement !== control) control.value = real.value;
+      }
+    }
+  }
 }
 
 /** Enter in the "save as" box saves the settings instead of creating the game. */

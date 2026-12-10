@@ -4,7 +4,7 @@ from typing import Any
 from engine.settings import load_preset
 
 from .forms import KNOB_PATHS
-from .presets import CUSTOM, KNOBS, base_presets
+from .presets import CUSTOM, KNOBS, base_presets, map_of
 from .settings_editor import all_settings
 
 
@@ -16,6 +16,8 @@ def settings_form_data(preset: str, overrides: dict[str, Any]) -> dict[str, str]
     players = current.players.max
     start = load_preset(base, {"players": {"max": players}}, players=players)
     data = {"preset": CUSTOM, "base": base, "max_players": str(players)}
+    if map_of(current) and map_of(current) != map_of(start):
+        data["map"] = map_of(current)
     for knob in KNOBS:
         value, original = knob.read(current), knob.read(start)
         if knob.boolean:

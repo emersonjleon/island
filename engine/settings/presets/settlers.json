@@ -1,3 +1,4 @@
 {
+  "clock": {"roll_interval_ms": 12000},
   "settlers": {"leave_after_setup": false, "builder_required": "always", "gather": true, "block_robber": true}
 }

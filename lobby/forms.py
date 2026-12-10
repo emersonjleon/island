@@ -6,7 +6,9 @@ from pydantic import ValidationError
 from engine.settings import load_preset, merge_overrides
 
 from .models import BOT_LEVELS, COLOURS
-from .presets import CUSTOM, KNOBS, MIN_TABLE, base_presets, preset_label, preset_names, preset_values
+from .presets import (
+    CUSTOM, KNOBS, MAPS, MAPS_BY_NAME, MIN_TABLE, base_presets, map_of, preset_label, preset_names, preset_values,
+)
 from .messages import validation_message
 from .settings_editor import editor_overrides, settings_by_path
 
@@ -30,6 +32,10 @@ class CreateGameForm(forms.Form):
     )
 
     base = forms.ChoiceField(required=False, widget=forms.HiddenInput)
+    map = forms.ChoiceField(
+        label=_("Map"), required=False,
+        help_text=_("Maps with islets turn sea routes on. Islets come on top of the starting island."),
+    )
     bot_level = forms.ChoiceField(label=_("Bot level"), choices=BOT_LEVELS, initial="medium", required=False)
 
     def __init__(self, *args, **kwargs):
@@ -38,6 +44,7 @@ class CreateGameForm(forms.Form):
         self.fields["preset"].initial = "classic"
         self.fields["base"].choices = [(p, p) for p in base_presets()]
         self.fields["base"].initial = "classic"
+        self.fields["map"].choices = [("", _("Same as the game type"))] + [(m.name, m.label) for m in MAPS]
         base = preset_values(self.base_name(), 4) if CUSTOM in preset_names() else {}
         for knob in KNOBS:
             if knob.boolean:
@@ -74,6 +81,7 @@ class CreateGameForm(forms.Form):
         if data["preset"] != CUSTOM:
             return out
         base = preset_values(self.base_name(), data["max_players"])
+        out = merge_overrides(out, self.map_overrides(data["max_players"]))
         for knob in KNOBS:
             value = data.get(knob.name)
             if knob.boolean and value == base[knob.name]:
@@ -82,6 +90,25 @@ class CreateGameForm(forms.Form):
                 continue
             out = merge_overrides(out, knob.override(value))
         return merge_overrides(out, self.editor_changes)
+
+    def map_overrides(self, players: int) -> dict:
+        """The chosen map's settings, unless it is the base type's own map.
+
+        With the island size left blank, the islets are added to the base type's
+        starting island; a typed size is the whole land, islets included."""
+        chosen = MAPS_BY_NAME.get(self.cleaned_data.get("map") or "")
+        if chosen is None:
+            return {}
+        start = load_preset(self.base_name(), {"players": {"max": players}}, players=players)
+        if map_of(start) == chosen.name:
+            return {}
+        out = chosen.overrides(start.board.main_island_hexes)
+        if not chosen.islets:
+            # One island again: the islets' land goes with them.
+            out["board"]["land_hexes"] = start.board.main_island_hexes
+        if self.cleaned_data.get("land_hexes") is not None:
+            out["board"].pop("land_hexes", None)
+        return out
 
     # ------------------------------------------------------- all settings
     editor_changes: dict = {}

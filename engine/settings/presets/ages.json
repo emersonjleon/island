@@ -1,5 +1,5 @@
 {
-  "clock": {"roll_interval_ms": 15000},
+  "clock": {"roll_interval_ms": 12000},
   "ages": {"enabled": true},
   "robber": {"fish_ransom": 2},
   "victory": {"target": 16}

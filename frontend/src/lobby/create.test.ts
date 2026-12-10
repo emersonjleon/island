@@ -56,3 +56,36 @@ describe("savesOnEnter", () => {
     expect(savesOnEnter("a", "save_name")).toBe(false);
   });
 });
+
+describe("maps in a custom game", () => {
+  const withMaps: PresetsData = {
+    presets: {
+      classic: { players: 4, values: { "4": { land_hexes: 19, main_hexes: 19, islets: 0, navigation: false } } },
+    },
+    stats: [],
+    custom: "custom",
+    maps: {
+      single: { label: "One island", islets: 0, islet_hexes: 0, navigation: false },
+      mother: { label: "Mother", islets: 4, islet_hexes: 16, navigation: true },
+    },
+    fields: { navigation: "s:navigation.enabled" },
+  };
+
+  it("adds the islets of the chosen map and turns sea routes on", () => {
+    const read = (n: string) => ({ map: "mother", land_hexes: "" } as Record<string, string>)[n];
+    expect(presetValues(withMaps, "custom", 4, read)).toEqual(
+      { land_hexes: 35, main_hexes: 19, islets: 4, navigation: true });
+  });
+
+  it("keeps a typed island size and the base type's own map", () => {
+    const typed = (n: string) => ({ map: "mother", land_hexes: "40" } as Record<string, string>)[n];
+    expect(presetValues(withMaps, "custom", 4, typed)?.land_hexes).toBe(40);
+    const same = (n: string) => ({ map: "single" } as Record<string, string>)[n];
+    expect(presetValues(withMaps, "custom", 4, same)?.land_hexes).toBe(19);
+  });
+
+  it("reads yes/no settings from their select", () => {
+    const read = (n: string) => ({ "s:navigation.enabled": "1" } as Record<string, string>)[n];
+    expect(presetValues(withMaps, "custom", 4, read)?.navigation).toBe(true);
+  });
+});

@@ -71,7 +71,7 @@ class PremiumOnTests(TestCase):
     def test_form_shows_the_reason(self):
         free = user("free")
         self.client.force_login(free)
-        response = self.client.post(reverse("lobby:list"), {"preset": "expanded", "max_players": "6"})
+        response = self.client.post(reverse("lobby:list"), {"preset": "ages", "max_players": "6"})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Game.objects.exists())
         self.assertContains(response, "need premium")
