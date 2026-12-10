@@ -1307,9 +1307,6 @@ msgstr "分数"
 msgid "Production log"
 msgstr "产出记录"
 
-msgid "Trade offers"
-msgstr "交易报价"
-
 msgid "Shortest road that wins the award"
 msgstr "赢得奖励的最短道路长度"
 
@@ -1438,9 +1435,6 @@ msgstr "仅自己的"
 
 msgid "Seen by everyone"
 msgstr "所有人可见"
-
-msgid "Private offers allowed"
-msgstr "允许私人报价"
 
 msgid "One per dice roll"
 msgstr "每次掷骰一张"

@@ -1390,9 +1390,6 @@ msgstr "Puntuaciones"
 msgid "Production log"
 msgstr "Registro de producción"
 
-msgid "Trade offers"
-msgstr "Ofertas de comercio"
-
 msgid "Shortest road that wins the award"
 msgstr "Camino más corto que gana el premio"
 
@@ -1521,9 +1518,6 @@ msgstr "Solo el propio"
 
 msgid "Seen by everyone"
 msgstr "Las ve todo el mundo"
-
-msgid "Private offers allowed"
-msgstr "Se permiten ofertas privadas"
 
 msgid "One per dice roll"
 msgstr "Uno por tirada"
