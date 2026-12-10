@@ -471,18 +471,20 @@ const BUILDS: BuildButton[] = [
 ];
 const MEGACITY_BUILD: BuildButton = { kind: "megacity", action: "build_megacity" };
 const ROUTE_BUILD: BuildButton = { kind: "route", action: "build_route" };
+const BOAT_BUILD: BuildButton = { kind: "boat", action: "build_boat" };
 
 type BuildButton = { kind: BuildKind; action: Action };
 
 /** The build buttons. The classic row (road, settlement, city) never changes, so it
  * keeps fitting on a phone; the megacity goes in the row of variations below, and only
  * once the player has a city to upgrade (and the game has megacities). The sea route
- * goes there too, in games with sailing (``navigation.enabled``). */
+ * and the fishing boat go there too, in games with sailing (``navigation.enabled``). */
 export function buildButtons(settings: Record<string, unknown>, ownCities: number): { main: BuildButton[]; extra: BuildButton[] } {
   const pieces = settings["pieces"] as Record<string, unknown> | undefined;
   const megacities = typeof pieces?.["megacities"] === "number" ? (pieces["megacities"] as number) : 0;
   const sailing = (settings["navigation"] as Record<string, unknown> | undefined)?.["enabled"] === true;
-  return { main: BUILDS, extra: [...(sailing ? [ROUTE_BUILD] : []), ...(megacities > 0 && ownCities > 0 ? [MEGACITY_BUILD] : [])] };
+  const boats = typeof pieces?.["boats"] === "number" ? (pieces["boats"] as number) : 0;
+  return { main: BUILDS, extra: [...(sailing ? [ROUTE_BUILD] : []), ...(sailing && boats > 0 ? [BOAT_BUILD] : []), ...(megacities > 0 && ownCities > 0 ? [MEGACITY_BUILD] : [])] };
 }
 
 /** Buying a settler (settlers variation): cost, how many you have, the next one's numbers. */

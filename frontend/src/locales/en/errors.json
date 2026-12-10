@@ -12,6 +12,7 @@
     "not_own_city": "That isn't one of your cities",
     "not_own_settlement": "That isn't one of your settlements",
     "not_sea": "A sea route must go along the sea",
+    "not_launch_corner": "A fishing boat goes on a coast corner where your sea route leaves your town or road",
     "not_start_island": "During setup, build on the starting island",
     "not_your_construction": "That isn't your construction",
     "not_your_settler": "That isn't your settler",

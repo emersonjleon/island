@@ -5,7 +5,8 @@
     "settlement": "建造村庄",
     "city": "建造城市",
     "megacity": "建造大都市",
-    "route": "修建海上航线"
+    "route": "修建海上航线",
+    "boat": "建造渔船"
   },
   "mode": {
     "robber": "移动掠夺者",
@@ -22,7 +23,8 @@
     "setupRoadHelp": "选择一条虚线：Tab 或方向键选择，Enter 建造",
     "setupRoadTouch": "轻触旁边的一条虚线",
     "megacity": "建造一座大都市",
-    "route": "修建一条海上航线"
+    "route": "修建一条海上航线",
+    "boat": "停泊一艘渔船"
   },
   "help": "WASD 或方向键：走动 · 右键：走动或建造 · R E C M：建造 · Shift+WASD：镜头",
   "rejected": "无法执行（{{code}}）"

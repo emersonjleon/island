@@ -216,6 +216,7 @@ def _new_player(settings: GameSettings, info: SeatInfo) -> PlayerState:
                    BuildKind.CITY: pieces.cities, BuildKind.MEGACITY: pieces.megacities}
     if settings.navigation.enabled:
         pieces_left[BuildKind.ROUTE] = pieces.routes
+        pieces_left[BuildKind.BOAT] = pieces.boats
     return PlayerState(
         seat=info.seat, info=info, hand=empty_resources(),
         pieces_left=pieces_left,

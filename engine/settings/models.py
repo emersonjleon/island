@@ -53,6 +53,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
+    "economy.costs.boat", "pieces.boats", "build.time_ms.boat",                  # fishing boats WP42
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
 as the packages implementing them land. Emptied when ``IMPLEMENTED_STAGE`` reaches their stage."""
@@ -298,6 +299,9 @@ class CostSettings(_Group):
     route: ResourceMap = setting({Resource.LUMBER: 1, Resource.WOOL: 1},
                                  label="settings.economy.costs.route", stage=3)
     """A sea route (hull and sail)."""
+    boat: ResourceMap = setting({Resource.LUMBER: 1, Resource.WOOL: 1, Resource.FISH: 1},
+                                label="settings.economy.costs.boat", stage=3)
+    """A fishing boat (``navigation.enabled``)."""
 
 
 class ProductionSettings(_Group):
@@ -363,6 +367,8 @@ class PieceSettings(_Group):
     """Megacities upgrade an own city (the city piece returns). 0 disables them."""
     routes: int = setting(30, label="settings.pieces.routes", stage=3, ge=0, le=200)
     """Sea routes (``navigation.enabled``)."""
+    boats: int = setting(3, label="settings.pieces.boats", stage=3, ge=0, le=50)
+    """Fishing boats (``navigation.enabled``). 0 disables them."""
 
 
 # ----------------------------------------------------------------------- build
@@ -372,6 +378,7 @@ class BuildTimeSettings(_Group):
     city: int = setting(10000, label="settings.build.time_ms.city", ge=0, le=600000)
     megacity: int = setting(15000, label="settings.build.time_ms.megacity", ge=0, le=600000)
     route: int = setting(4500, label="settings.build.time_ms.route", stage=3, ge=0, le=600000)
+    boat: int = setting(6000, label="settings.build.time_ms.boat", stage=3, ge=0, le=600000)
 
 
 class BuildSettings(_Group):
@@ -598,7 +605,7 @@ class AgesSettings(_Group):
     enabled: bool = setting(False, label="settings.ages.enabled")
     unlock: dict[BuildKind, Annotated[int, Field(ge=1, le=3)]] = setting(
         {BuildKind.ROAD: 1, BuildKind.SETTLEMENT: 1, BuildKind.CITY: 1, BuildKind.MEGACITY: 3,
-         BuildKind.ROUTE: 2},
+         BuildKind.ROUTE: 2, BuildKind.BOAT: 2},
         label="settings.ages.unlock")
     """The age each construction needs (missing kinds: age I)."""
     dev_tiers: bool = setting(True, label="settings.ages.dev_tiers")
@@ -626,6 +633,9 @@ class NavigationSettings(_Group):
     segments_per_purchase: int = setting(2, label="settings.navigation.segments_per_purchase", ge=1, le=5)
     """Segments one paid sea route gives (Emerson, Dec 9, 2026: two): the first is built
     now, the others are free routes to build later."""
+    boat_fish: int = setting(1, label="settings.navigation.boat_fish", ge=0, le=5)
+    """Fish a fishing boat gets each time the number of a hex around it is rolled (and the
+    robber is not on that hex)."""
 
 
 # -------------------------------------------------------------------- dev cards

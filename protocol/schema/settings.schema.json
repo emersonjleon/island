@@ -342,6 +342,7 @@
             "type": "integer"
           },
           "default": {
+            "boat": 2,
             "city": 1,
             "megacity": 3,
             "road": 1,
@@ -572,7 +573,8 @@
         "settlement",
         "city",
         "megacity",
-        "route"
+        "route",
+        "boat"
       ],
       "title": "BuildKind",
       "type": "string"
@@ -614,6 +616,15 @@
     "BuildTimeSettings": {
       "additionalProperties": false,
       "properties": {
+        "boat": {
+          "default": 6000,
+          "label": "settings.build.time_ms.boat",
+          "maximum": 600000,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Boat",
+          "type": "integer"
+        },
         "city": {
           "default": 10000,
           "label": "settings.build.time_ms.city",
@@ -813,6 +824,26 @@
     "CostSettings": {
       "additionalProperties": false,
       "properties": {
+        "boat": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "default": {
+            "fish": 1,
+            "lumber": 1,
+            "wool": 1
+          },
+          "description": "A fishing boat (``navigation.enabled``).",
+          "label": "settings.economy.costs.boat",
+          "propertyNames": {
+            "$ref": "#/$defs/Resource"
+          },
+          "stage": 3,
+          "title": "Boat",
+          "type": "object"
+        },
         "city": {
           "additionalProperties": {
             "maximum": 1000,
@@ -1686,6 +1717,16 @@
       "additionalProperties": false,
       "description": "Sailing (islands design, WP41). With ages on, sea routes also need\n``ages.unlock.route`` (the Age of the Sea).",
       "properties": {
+        "boat_fish": {
+          "default": 1,
+          "description": "Fish a fishing boat gets each time the number of a hex around it is rolled (and the\nrobber is not on that hex).",
+          "label": "settings.navigation.boat_fish",
+          "maximum": 5,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Boat Fish",
+          "type": "integer"
+        },
         "enabled": {
           "default": false,
           "description": "Sea routes may be built (off by default, also with ages).",
@@ -1719,6 +1760,16 @@
     "PieceSettings": {
       "additionalProperties": false,
       "properties": {
+        "boats": {
+          "default": 3,
+          "description": "Fishing boats (``navigation.enabled``). 0 disables them.",
+          "label": "settings.pieces.boats",
+          "maximum": 50,
+          "minimum": 0,
+          "stage": 3,
+          "title": "Boats",
+          "type": "integer"
+        },
         "cities": {
           "default": 4,
           "label": "settings.pieces.cities",
@@ -2738,13 +2789,16 @@
   "x-early-features": [
     "ages",
     "board.islands",
+    "build.time_ms.boat",
     "build.time_ms.route",
     "clock.deck_reshuffle_at",
     "clock.dice_mode=deck",
     "clock.pause_after_seven_ms",
+    "economy.costs.boat",
     "economy.costs.route",
     "economy.costs.settler",
     "navigation",
+    "pieces.boats",
     "pieces.routes",
     "robber.adjacency_timing=after_move",
     "robber.fish_ransom",

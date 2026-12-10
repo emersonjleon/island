@@ -11,7 +11,7 @@ import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
 import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
 
-export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route";
+export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route" | "boat";
 /** What a pick mode places: a building, or the robber (knight card). */
 export type ModeKind = BuildChoice | "robber";
 
@@ -74,13 +74,13 @@ const CAMERA: Partial<Record<Action, Pt>> = {
 };
 const BUILD_KEYS: Partial<Record<Action, BuildChoice>> = {
   build_road: "road", build_settlement: "settlement", build_city: "city", build_megacity: "megacity",
-  build_route: "route",
+  build_route: "route", build_boat: "boat",
 };
 /** Whether a pick mode places a piece on an edge (road, sea route). */
 const onEdge = (kind: ModeKind): boolean => (EDGE_KINDS as readonly string[]).includes(kind);
 /** How long a finished setup settlement waits for its road candidates before giving up the prompt. */
 const ROAD_PROMPT_MS = 3000;
-const BUILDABLE_FIELD = { road: "roads", settlement: "settlements", city: "cities", megacity: "megacities", route: "routes" } as const;
+const BUILDABLE_FIELD = { road: "roads", settlement: "settlements", city: "cities", megacity: "megacities", route: "routes", boat: "boats" } as const;
 
 interface Awaiting { target: number; at: number }
 interface PendingBuild { kind: BuildChoice; target: number; spots: number[] }
@@ -553,8 +553,8 @@ export class InputController {
     const where: Intent = onEdge(kind)
       ? { a: "build", kind: kind as BuildKind, edge: target }
       : { a: "build", kind: kind as BuildKind, vertex: target };
-    // A sea route is built from the network: it never needs a settler.
-    if (!this.builderRequired() || kind === "route") { this.send(where); return; }
+    // Sea routes and fishing boats are built from the network: they never need a settler.
+    if (!this.builderRequired() || kind === "route" || kind === "boat") { this.send(where); return; }
     const spots = onEdge(kind) ? [...board.edges[target]!.v] : [target];
     const pool = this.selectedSettlers().filter((s) => !this.busy(s.id));
     const free = pool.length ? pool : this.mine().filter((s) => !this.busy(s.id));
@@ -741,7 +741,7 @@ export class InputController {
     let walkTo: number | null = null;
     if (hit?.kind === "vertex") {
       walkTo = hit.id;
-      for (const kind of ["settlement", "city", "megacity"] as const) {
+      for (const kind of ["settlement", "city", "megacity", "boat"] as const) {
         if (this.candidates(kind).includes(hit.id)) items.push({ label: kind, run: () => this.build(kind, hit.id) });
       }
     } else if (hit?.kind === "edge") {

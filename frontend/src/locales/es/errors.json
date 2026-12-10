@@ -12,6 +12,7 @@
     "not_own_city": "Esa no es una de tus ciudades",
     "not_own_settlement": "Ese no es uno de tus poblados",
     "not_sea": "Una ruta marítima debe ir por el mar",
+    "not_launch_corner": "Una lancha pesquera va en una esquina de la costa donde tu ruta marítima sale de tu poblado o camino",
     "not_start_island": "Al empezar, construye en la isla inicial",
     "not_your_construction": "Esa construcción no es tuya",
     "not_your_settler": "Ese colono no es tuyo",

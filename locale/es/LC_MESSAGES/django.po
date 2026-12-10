@@ -2873,3 +2873,23 @@ msgstr "<strong>Partidas rápidas y grandes</strong>: Blitz lanza los dados más
 
 msgid "In Custom you can change the values right here; the full list of rules is below."
 msgstr "En Personalizada puedes cambiar los valores aquí mismo; la lista completa de reglas está más abajo."
+
+#: lobby/setting_labels.py
+msgid "Fishing boat"
+msgstr "Lancha pesquera"
+
+#: lobby/setting_labels.py
+msgid "Fishing boats"
+msgstr "Lanchas pesqueras"
+
+#: lobby/setting_labels.py
+msgid "Only used when sailing is on. 0 means no fishing boats."
+msgstr "Solo se usa con la navegación activada. 0 significa sin lanchas pesqueras."
+
+#: lobby/setting_labels.py
+msgid "Fish per fishing boat catch"
+msgstr "Pescado por pesca de lancha"
+
+#: lobby/setting_labels.py
+msgid "A fishing boat moors at a coast corner where your sea route leaves, and gets this much fish each time the number of a hex around it is rolled."
+msgstr "Una lancha pesquera se amarra en una esquina de la costa de donde sale tu ruta marítima, y recibe este pescado cada vez que sale el número de un hexágono de alrededor."

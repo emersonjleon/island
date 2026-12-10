@@ -5,7 +5,8 @@
     "settlement": "Build settlement",
     "city": "Build city",
     "megacity": "Build megacity",
-    "route": "Build sea route"
+    "route": "Build sea route",
+    "boat": "Build fishing boat"
   },
   "mode": {
     "robber": "Move the raider",
@@ -22,7 +23,8 @@
     "setupRoadHelp": "Pick one of the dashed lines: Tab or arrows to choose, Enter to build",
     "setupRoadTouch": "Tap one of the dashed lines next to it",
     "megacity": "Build a megacity",
-    "route": "Build a sea route"
+    "route": "Build a sea route",
+    "boat": "Moor a fishing boat"
   },
   "help": "WASD or arrows: walk · Right-click: walk or build · R E C M: build · Shift+WASD: camera",
   "rejected": "Not possible ({{code}})"
