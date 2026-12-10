@@ -2,7 +2,7 @@
 // so the client can grey out what the server would refuse; the server still decides.
 import type { GameStateView, ResMap, Resource, TradeOffer } from "../protocol/types";
 
-interface TradingSettings { player_trades?: boolean; max_open_offers?: number }
+interface TradingSettings { player_trades?: boolean; max_open_offers?: number; private_offers?: boolean }
 
 function trading(settings: Record<string, unknown>): TradingSettings {
   return (settings["trading"] as TradingSettings | undefined) ?? {};
@@ -12,13 +12,23 @@ export function playerTradesOn(settings: Record<string, unknown>): boolean {
   return trading(settings).player_trades !== false;
 }
 
+/** Offers to chosen players are allowed (``trading.private_offers``). */
+export function privateOffersOn(settings: Record<string, unknown>): boolean {
+  return trading(settings).private_offers === true;
+}
+
+/** Whether ``seat`` is among the players ``offer`` is for (everyone when it names nobody). */
+export function offerFor(offer: TradeOffer, seat: number | null): boolean {
+  return !offer.to || (seat !== null && offer.to.includes(seat));
+}
+
 export function offersOf(state: GameStateView | null): TradeOffer[] {
   return state?.trade_board?.offers ?? [];
 }
 
-/** Open offers from other players (what the Trade button counts). */
+/** Open offers from other players that this player may take (what the Trade button counts). */
 export function othersOffers(state: GameStateView | null, seat: number | null): TradeOffer[] {
-  return offersOf(state).filter((o) => o.seat !== seat);
+  return offersOf(state).filter((o) => o.seat !== seat && offerFor(o, seat));
 }
 
 function hasCards(hand: ResMap | undefined, need: ResMap): boolean {
@@ -53,6 +63,7 @@ export function whyNotPost(state: GameStateView, seat: number, settings: Record<
 export function whyNotAccept(state: GameStateView, seat: number, offer: TradeOffer): string | null {
   const me = state.players.find((p) => p.seat === seat);
   if (offer.seat === seat) return "offer.own";
+  if (!offerFor(offer, seat)) return "offer.not_for_you";
   if (!me?.setup.done) return "offer.setup_not_done";
   if (me.hand && !hasCards(me.hand, offer.get)) return "offer.cannot_afford";
   const poster = state.players.find((p) => p.seat === offer.seat);

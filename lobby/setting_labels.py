@@ -215,7 +215,8 @@ LABELS = {
     "visibility.dev_cards": (_("Other players' developments"), ""),
     "visibility.scores": (_("Scores"), ""),
     "visibility.production_log": (_("Production log"), ""),
-    "visibility.trade_offers": (_("Trade offers"), ""),
+    "visibility.trade_offers": (_("Who sees offers made to chosen players"),
+                                _("With offers to chosen players on: everyone, or only those players.")),
     # victory
     "victory.target": (_("Points to win"), ""),
     "victory.time_limit_ms": (_("Game time limit (seconds)"),
@@ -233,6 +234,8 @@ LABELS = {
     "trading.player_trades": (_("Trade between players"), ""),
     "trading.offer_expiry_ms": (_("Seconds before an offer expires"), _("Blank: offers stay until taken or cancelled.")),
     "trading.max_open_offers": (_("Open offers per player"), ""),
+    "trading.private_offers": (_("Offers to chosen players"),
+                               _("A player may make an offer that only the players they choose can accept.")),
     # developments
     "dev_cards.deck": (_("Developments in the deck"), ""),
     "dev_cards.refill": (_("Shuffle in a new deck when it runs out"), ""),
@@ -297,7 +300,7 @@ CHOICES = {
     ("ProductionLog", "all"): _("Everyone's"),
     ("ProductionLog", "own"): _("Only your own"),
     ("TradeOffers", "public"): _("Seen by everyone"),
-    ("TradeOffers", "private"): _("Private offers allowed"),
+    ("TradeOffers", "private"): _("Only the chosen players"),
     ("Cooldown", "per_roll"): _("One per dice roll"),
     ("Cooldown", "ms"): _("A number of seconds"),
     ("IslandLayout", "single"): _("One island"),

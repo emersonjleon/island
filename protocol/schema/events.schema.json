@@ -1019,6 +1019,21 @@
         "seat": {
           "title": "Seat",
           "type": "integer"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
         }
       },
       "required": [
@@ -1032,7 +1047,7 @@
     },
     "OfferPosted": {
       "additionalProperties": false,
-      "description": "``seat`` put offer ``offer`` on the trade board: they give ``give`` for ``get``.\n``expires_at``: game ms when it is taken down, or None (stays until taken).",
+      "description": "``seat`` put offer ``offer`` on the trade board: they give ``give`` for ``get``.\n``expires_at``: game ms when it is taken down, or None (stays until taken).\n``to``: the only seats that may accept it (None: anyone). With ``visibility.trade_offers\n= private`` nobody else hears of it.",
       "properties": {
         "at": {
           "title": "At",
@@ -1083,6 +1098,21 @@
         "seat": {
           "title": "Seat",
           "type": "integer"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
         }
       },
       "required": [

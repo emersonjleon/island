@@ -421,7 +421,7 @@
     },
     "PostOffer": {
       "additionalProperties": false,
-      "description": "Put an offer on the trade board (stage 2): the poster gives ``give`` and gets\n``get`` from whoever accepts. Both name at least one resource, never the same one.",
+      "description": "Put an offer on the trade board (stage 2): the poster gives ``give`` and gets\n``get`` from whoever accepts. Both name at least one resource, never the same one.\n``to`` (stage 3, ``trading.private_offers``): only these seats may accept it.",
       "properties": {
         "a": {
           "const": "post_offer",
@@ -452,6 +452,24 @@
           },
           "title": "Give",
           "type": "object"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 20,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
         }
       },
       "required": [

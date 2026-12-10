@@ -1307,9 +1307,6 @@ msgstr "分数"
 msgid "Production log"
 msgstr "产出记录"
 
-msgid "Trade offers"
-msgstr "交易报价"
-
 msgid "Shortest road that wins the award"
 msgstr "赢得奖励的最短道路长度"
 
@@ -1438,9 +1435,6 @@ msgstr "仅自己的"
 
 msgid "Seen by everyone"
 msgstr "所有人可见"
-
-msgid "Private offers allowed"
-msgstr "允许私人报价"
 
 msgid "One per dice roll"
 msgstr "每次掷骰一张"
@@ -2700,3 +2694,23 @@ msgstr "每艘渔船每次捕鱼量"
 #: lobby/setting_labels.py
 msgid "A fishing boat moors at a coast corner where your sea route leaves, and gets this much fish each time the number of a hex around it is rolled."
 msgstr "渔船停在你的海上航线出发的海岸角落，周围六边形的数字每被掷出一次，就获得这么多鱼。"
+
+#: lobby/setting_labels.py
+msgid "Who sees offers made to chosen players"
+msgstr "谁能看到发给指定玩家的报价"
+
+#: lobby/setting_labels.py
+msgid "With offers to chosen players on: everyone, or only those players."
+msgstr "开启指定玩家报价时：所有人可见，或仅这些玩家可见。"
+
+#: lobby/setting_labels.py
+msgid "Only the chosen players"
+msgstr "仅指定的玩家"
+
+#: lobby/setting_labels.py
+msgid "Offers to chosen players"
+msgstr "向指定玩家报价"
+
+#: lobby/setting_labels.py
+msgid "A player may make an offer that only the players they choose can accept."
+msgstr "玩家可以发出只有其指定的玩家才能接受的报价。"

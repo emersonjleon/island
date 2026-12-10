@@ -24,7 +24,7 @@ from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from engine.settings.enums import BuildKind, DevCardKind, InfoVisibility, ProductionLog, Resource, ScoreVisibility
+from engine.settings.enums import BuildKind, DevCardKind, InfoVisibility, ProductionLog, Resource, ScoreVisibility, TradeOffers
 from engine.settings.models import VisibilitySettings
 
 __all__ = [
@@ -79,6 +79,13 @@ class Event(BaseModel):
         if vis.hands is InfoVisibility.COUNTS:
             return self._hand_redacted(field_name)
         return None
+
+
+def _offer_seen(seat: int, to: list[int] | None, viewer: int | None, vis: VisibilitySettings) -> bool:
+    """Whether ``viewer`` hears of an offer of ``seat`` addressed ``to`` (None: everyone)."""
+    if to is None or vis.trade_offers is TradeOffers.PUBLIC:
+        return True
+    return viewer is not None and (viewer == seat or viewer in to)
 
 
 # ------------------------------------------------------------------ clock
@@ -345,13 +352,19 @@ class LargestArmy(Event):
 # ---------------------------------------------------------------- trade board
 class OfferPosted(Event):
     """``seat`` put offer ``offer`` on the trade board: they give ``give`` for ``get``.
-    ``expires_at``: game ms when it is taken down, or None (stays until taken)."""
+    ``expires_at``: game ms when it is taken down, or None (stays until taken).
+    ``to``: the only seats that may accept it (None: anyone). With ``visibility.trade_offers
+    = private`` nobody else hears of it."""
     k: Literal["offer_posted"] = "offer_posted"
     offer: int
     seat: int
     give: ResMap
     get: ResMap
     expires_at: int | None = None
+    to: list[int] | None = None
+
+    def public(self, viewer: int | None, vis: VisibilitySettings) -> dict[str, Any] | None:
+        return self.to_dict() if _offer_seen(self.seat, self.to, viewer, vis) else None
 
 
 class OfferClosed(Event):
@@ -365,6 +378,10 @@ class OfferClosed(Event):
     by: int | None = None
     give: ResMap = Field(default_factory=dict)
     get: ResMap = Field(default_factory=dict)
+    to: list[int] | None = None
+
+    def public(self, viewer: int | None, vis: VisibilitySettings) -> dict[str, Any] | None:
+        return self.to_dict() if _offer_seen(self.seat, self.to, viewer, vis) else None
 
 
 class Buildable(Event):

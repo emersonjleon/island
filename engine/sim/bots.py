@@ -357,6 +357,8 @@ class GreedyBot(Bot):
             if o["seat"] == self.seat:
                 mine = (oid, o)
                 continue
+            if not trade_board.may_accept(o, self.seat):
+                continue
             helps = any(r in need for r in o["give"])
             affordable = all(spare.get(r, 0) >= n for r, n in o["get"].items())
             if helps and affordable and not trade_board.missing(state, o["seat"], o["give"]):

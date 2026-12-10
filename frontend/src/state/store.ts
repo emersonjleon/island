@@ -422,6 +422,7 @@ function applyOfferEvent(state: GameStateView, ev: GameEvent): void {
     board.offers.push({
       id, seat: num(ev.seat), give: { ...(ev.give as ResMap) }, get: { ...(ev.get as ResMap) }, at: num(ev.at),
       expires_at: (ev.expires_at as number | null | undefined) ?? null,
+      to: (ev.to as number[] | null | undefined) ?? null,
     });
     board.offers.sort((a, b) => a.id - b.id);
   }

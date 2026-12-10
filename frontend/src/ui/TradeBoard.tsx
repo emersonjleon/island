@@ -7,7 +7,7 @@ import { useState } from "preact/hooks";
 import type { Intent, ResMap, Resource, TradeOffer } from "../protocol/types";
 import { playerColour } from "../render2d/palette";
 import type { GameStore } from "../state/store";
-import { compact, offersOf, whyNotAccept, whyNotPost } from "../state/tradeboard";
+import { compact, offersOf, privateOffersOn, whyNotAccept, whyNotPost } from "../state/tradeboard";
 import { ResChips, ResIcon, TradeArrow } from "./icons";
 import { RESOURCES, errorText, formatRes } from "./model";
 
@@ -24,14 +24,19 @@ export function TradeBoard({ store, t, now, send }: Props) {
   const hand = store.player(seat)?.hand ?? {};
   const [give, setGive] = useState<ResMap>({});
   const [get, setGet] = useState<ResMap>({});
+  const [to, setTo] = useState<number[]>([]);
   const why = whyNotPost(s, seat, store.settings, give, get);
   const offers = offersOf(s);
+  const others = privateOffersOn(store.settings) ? s.players.filter((p) => p.seat !== seat && !p.resigned) : [];
 
   const post = () => {
-    send({ a: "post_offer", give: compact(give), get: compact(get) });
+    const chosen = to.filter((x) => others.some((p) => p.seat === x));
+    send({ a: "post_offer", give: compact(give), get: compact(get), ...(chosen.length ? { to: chosen } : {}) });
     setGive({});
     setGet({});
+    setTo([]);
   };
+  const toggle = (x: number) => setTo((old) => (old.includes(x) ? old.filter((y) => y !== x) : [...old, x]));
 
   return (
     <div class="trade-board">
@@ -46,6 +51,17 @@ export function TradeBoard({ store, t, now, send }: Props) {
         <TradeArrow />
         <Counter t={t} label={t("hud:offers.youGet")} value={get} onChange={setGet} side="get" />
       </div>
+      {others.length > 0 && (
+        <fieldset class="offer-to">
+          <legend>{t("hud:offers.toLegend")}</legend>
+          {others.map((p) => (
+            <label key={p.seat}>
+              <input type="checkbox" checked={to.includes(p.seat)} onChange={() => toggle(p.seat)} /> {p.name}
+            </label>
+          ))}
+          <small class="muted">{t("hud:offers.toHelp")}</small>
+        </fieldset>
+      )}
       {why && why !== "offer.empty" && <p class="trade-why">{errorText(t, why)}</p>}
       <div class="dialog-buttons">
         <button type="button" class="primary post-offer" disabled={why !== null} onClick={post}>
@@ -74,6 +90,10 @@ function OfferRow({ store, t, now, send, offer }: Props & { offer: TradeOffer })
         {colour && <span class="swatch" style={{ background: `#${playerColour(colour).toString(16).padStart(6, "0")}` }} />}
         <strong>{who}</strong>
         {left !== null && <small>{t("hud:offers.left", { count: left })}</small>}
+        {offer.to && offer.to.length > 0 && (
+          <small class="offer-for">{t("hud:offers.forWho", {
+            who: offer.to.map((x) => (x === seat ? t("hud:youObject") : store.player(x)?.name ?? "?")).join(", ") })}</small>
+        )}
       </span>
       <span class="offer-deal">
         <span class="offer-part"><small>{t("hud:offers.youGive")}</small><ResChips res={youGive} have={mine ? undefined : hand} /></span>

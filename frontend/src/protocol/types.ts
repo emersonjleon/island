@@ -125,7 +125,7 @@ export type Intent =
   | { a: "cancel_age" }
   | { a: "move_robber"; hex: number; victim?: number }
   | { a: "play_dev_card"; card: DevCardKind; hex?: number; victim?: number; resources?: Resource[]; resource?: Resource }
-  | { a: "post_offer"; give: ResMap; get: ResMap }
+  | { a: "post_offer"; give: ResMap; get: ResMap; to?: number[] }
   | { a: "cancel_offer"; offer: number }
   | { a: "accept_offer"; offer: number }
   | { a: "resign" };
@@ -147,7 +147,8 @@ export interface DevCardsPlayer {
   tiers?: Record<string, number>;
 }
 /** An offer on the trade board: ``seat`` gives ``give`` for ``get``. */
-export interface TradeOffer { id: number; seat: number; give: ResMap; get: ResMap; at: number; expires_at: number | null }
+/** ``to``: the only seats that may accept it (stage 3 private offers; null or missing: anyone). */
+export interface TradeOffer { id: number; seat: number; give: ResMap; get: ResMap; at: number; expires_at: number | null; to?: number[] | null }
 export interface DevCardsView { deck_left: number; army: number | null; players: Record<string, DevCardsPlayer>; decks_left?: Record<string, number> }
 
 const KINDS = new Set(["welcome", "board", "state", "events", "ack", "reject", "notice", "pong", "chat", "presence"]);

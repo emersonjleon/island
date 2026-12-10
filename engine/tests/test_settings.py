@@ -214,7 +214,7 @@ class StageTest(unittest.TestCase):
         for raw, field in (({"clock": {"allow_vote_pause": True}}, "clock.allow_vote_pause"),
                            ({"settlers": {"build_reach_edges": 1}}, "settlers.build_reach_edges"),
                            ({"visibility": {"hidden_numbers": False, "dev_cards": "counts"},
-                             "trading": {"private_offers": True}}, "trading.private_offers")):
+                             "clock": {"dice_sides": 8}}, "clock.dice_sides")):
             with self.subTest(field=field), self.assertRaises(ValidationError) as ctx:
                 GameSettings.model_validate(raw)
             err = ctx.exception.errors()[0]

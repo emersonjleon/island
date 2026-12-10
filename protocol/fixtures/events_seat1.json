@@ -263,7 +263,8 @@
       "k": "offer_closed",
       "offer": 1,
       "reason": "cancelled",
-      "seat": 2
+      "seat": 2,
+      "to": null
     },
     {
       "at": 32000,
@@ -276,7 +277,8 @@
       },
       "k": "offer_posted",
       "offer": 0,
-      "seat": 0
+      "seat": 0,
+      "to": null
     },
     {
       "at": 11000,

@@ -53,7 +53,10 @@
     "own": "No puedes tomar tu propia oferta",
     "poster_short": "Ya no tiene lo que ofreció",
     "empty": "Elige algo que dar y algo que recibir",
-    "same_resource": "No des y recibas el mismo recurso"
+    "same_resource": "No des y recibas el mismo recurso",
+    "not_for_you": "Esa oferta es para otros jugadores",
+    "private_disabled": "Las ofertas a jugadores elegidos están desactivadas en esta partida",
+    "bad_recipient": "Ese jugador no puede recibir ofertas"
   },
   "net": {
     "offline": "Sin conexión: esa orden no se envió",
