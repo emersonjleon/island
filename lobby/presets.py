@@ -10,7 +10,7 @@ from typing import Any
 
 from django.utils.translation import gettext, gettext_lazy as _
 
-from engine.settings import GameSettings, Resource, available_presets, load_preset
+from engine.settings import GameSettings, IslandLayout, Resource, available_presets, load_preset
 
 CUSTOM = "custom"
 MS_PER_SECOND = 1000
@@ -20,16 +20,16 @@ MAX_TABLE = 12
 # Shown in this order; presets not listed here follow, under their own name.
 PRESET_INFO = {
     "blitz": (_("Blitz"), _("Fast dice, quicker builds and fewer points to win.")),
-    "classic": (_("Classic"), _("The standard island for 3 or 4 players.")),
-    "expanded": (_("Big"), _("A bigger island, bank and set of pieces for 5 or 6 players, and more points to win.")),
-    "huge": (_("Huge"), _("A very big island for 7 or more players, and a long game.")),
+    "classic": (_("Classic"), _("The standard island. Choose more players and the island and bank grow with them.")),
     "ages": (_("Ages"), _("The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points.")),
-    "islands": (_("Islands"), _("A mother island with small islets around it, with ages: from the Age of the Sea, build sea routes to reach the islets. The biggest building on each islet is worth 1 point. 16 points.")),
-    CUSTOM: (_("Custom"), _("Start from the game type you chose and change the rules yourself.")),
+    CUSTOM: (_("Custom"), _("Start from another game type or map and change the rules yourself.")),
 }
 
 # Other game types: not shown as cards, only as starting points at the top of Custom.
 EXPERIMENTAL_INFO = {
+    "islands": (_("Islands"), _("A mother island with small islets around it, with ages: from the Age of the Sea, build sea routes to reach the islets. The biggest building on each islet is worth 1 point. 16 points.")),
+    "expanded": (_("Big"), _("A bigger island, bank and set of pieces for 5 or 6 players, and more points to win.")),
+    "huge": (_("Huge"), _("A very big island for 7 or more players, and a long game.")),
     "ages_big": (_("Big with ages"), _("The big island for 5 or 6 players, with ages. 20 points.")),
     "ages_blitz": (_("Quick ages"), _("Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points.")),
     "ages_epic": (_("Epic ages"), _("A long game on a very big island with ages and many pieces, for up to 6 players. 30 points.")),
@@ -37,8 +37,54 @@ EXPERIMENTAL_INFO = {
     "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 16 points.")),
     "settlers": (_("Settlers"), _("Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the raider away.")),
     "explorer": (_("Explorer"), _("Settlers, and the island is hidden: you see only the land you have explored.")),
-    "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 3 points, and what it takes goes back to the bank.")),
+    "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 4 points, what it takes goes back to the bank, and the bank holds 40 cards of each resource.")),
 }
+
+
+# ------------------------------------------------------------------- maps
+@dataclass(frozen=True)
+class IslandMap:
+    """A map a custom game can choose: one island, or a starting island with islets.
+
+    A map with islets turns sailing (sea routes) on, since the islets can only be
+    reached by sea. Islets come on top of the starting island's land hexes."""
+
+    name: str
+    label: Any
+    description: Any
+    islets: int = 0
+    islet_size: int = 0
+
+    @property
+    def islet_hexes(self) -> int:
+        return self.islets * self.islet_size
+
+    def overrides(self, main_hexes: int) -> dict[str, Any]:
+        """Settings for this map around a starting island of ``main_hexes`` land hexes."""
+        if not self.islets:
+            return {"board": {"islands": {"layout": IslandLayout.SINGLE.value}}, "navigation": {"enabled": False}}
+        return {"board": {"land_hexes": main_hexes + self.islet_hexes,
+                          "islands": {"layout": IslandLayout.MOTHER.value, "count": self.islets,
+                                      "size": self.islet_size}},
+                "navigation": {"enabled": True}}
+
+
+MAPS = [
+    IslandMap("single", _("One island"), _("The classic island, with no sea routes.")),
+    IslandMap("mother", _("Mother island and islets"),
+              _("A starting island with 4 islets around it. Sea routes are on to reach them."), 4, 4),
+    IslandMap("archipelago", _("Archipelago"),
+              _("A starting island with 6 small islets around it. Sea routes are on to reach them."), 6, 3),
+]
+MAPS_BY_NAME = {m.name: m for m in MAPS}
+
+
+def map_of(settings: GameSettings) -> str:
+    """The name of the map ``settings`` use ("" for islets that match no map)."""
+    islands = settings.board.islands
+    if islands.layout != IslandLayout.MOTHER:
+        return "single"
+    return next((m.name for m in MAPS if (m.islets, m.islet_size) == (islands.count, islands.size)), "")
 
 
 def experimental_names() -> list[str]:
@@ -164,6 +210,10 @@ INFO: dict[str, Any] = {
     "fish_ransom": lambda s: s.robber.fish_ransom,
     "friendly_robber": lambda s: s.robber.friendly_min_points,
     "robber_fishing": lambda s: s.robber.may_enter_fishing,
+    "islets": lambda s: s.board.islands.count if s.board.islands.layout == IslandLayout.MOTHER else 0,
+    "navigation": lambda s: s.navigation.enabled,
+    # Not a summary row: the custom form adds a map's islets to it.
+    "main_hexes": lambda s: s.board.main_island_hexes,
 }
 
 # The setting each ``INFO`` value shows (so a lobby's "changed rules" list leaves it out).
@@ -172,11 +222,18 @@ INFO_PATHS = {
     "longest_road_points": "victory.longest_road.points", "largest_army_points": "victory.largest_army.points",
     "largest_population_points": "settlers.largest_population.points", "fish_ransom": "robber.fish_ransom",
     "friendly_robber": "robber.friendly_min_points", "robber_fishing": "robber.may_enter_fishing",
+    "islets": "board.islands.count", "navigation": "navigation.enabled",
 }
+
+# Summary values "This game" does not edit in place (the setting means the opposite, or
+# the map stands for them).
+NOT_EDITABLE = frozenset({"settlers_stay", "islets"})
 
 # The summary shown for every game type: (label, knob or info names joined with " / ").
 STATS = [
     (_("Island size (land hexes)"), ("land_hexes",)),
+    (_("Islets around the starting island"), ("islets",)),
+    (_("Sea routes (sailing)"), ("navigation",)),
     (_("Points to win"), ("target",)),
     (_("Seconds between dice rolls"), ("roll_interval",)),
     (_("Bank cards of each resource"), ("bank_cards",)),
@@ -225,6 +282,12 @@ def presets_data() -> dict[str, Any]:
         },
         "stats": [{"label": str(label), "knobs": list(knobs)} for label, knobs in STATS],
         "custom": CUSTOM,
+        "maps": {m.name: {"label": str(m.label), "islets": m.islets, "islet_hexes": m.islet_hexes,
+                          "navigation": bool(m.islets)} for m in MAPS},
+        # Where "This game" edits each value in Custom: a quick rule's field or a setting's input.
+        "fields": {**{k.name: k.name for k in KNOBS},
+                   **{name: "s:" + path for name, path in INFO_PATHS.items() if name not in NOT_EDITABLE},
+                   "islets": "map"},
     }
 
 

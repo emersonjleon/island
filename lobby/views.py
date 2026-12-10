@@ -138,6 +138,9 @@ def create_form_context(form: CreateGameForm) -> dict:
     for key, label in GROUPS:
         fields = [form[k.name] for k in KNOBS if k.group == key]
         typed = form.is_bound and any(form.data.get(k.name) for k in KNOBS if k.group == key and not k.boolean)
+        if key == "island":
+            fields.insert(0, form["map"])
+            typed = typed or bool(form.is_bound and form.data.get("map"))
         groups.append({"key": key, "label": label, "fields": fields,
                        "open": typed or any(f.errors for f in fields)})
     return {

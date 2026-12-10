@@ -26,9 +26,10 @@
 
     <details class="preset-stats" id="stats-box">
       <summary>{% translate "This game" %}</summary>
+      <p class="helptext custom-only">{% translate "In Custom you can change the values right here; the full list of rules is below." %}</p>
       <dl class="stats-list" id="preset-stats" data-yes="{% translate 'Yes' %}" data-no="{% translate 'No' %}">
         {% for label, value, knobs in chosen_stats %}
-        <dt>{{ label }}</dt><dd data-knobs="{{ knobs }}">{{ value }}</dd>
+        <dt>{{ label }}</dt><dd data-stat="{{ knobs }}"><span class="stat-text" data-knobs="{{ knobs }}">{{ value }}</span></dd>
         {% endfor %}
       </dl>
     </details>

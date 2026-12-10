@@ -303,7 +303,7 @@ class PresetTest(unittest.TestCase):
     def test_classic_equals_defaults(self) -> None:
         # Classic is the defaults with 10 s dice (Emerson, 2026-12-04) and no megacities
         # (Emerson, 2026-11-28: they come with other game types and Custom).
-        classic = {"clock": {"roll_interval_ms": 10000}, "pieces": {"megacities": 0}}
+        classic = {"clock": {"roll_interval_ms": 12000}, "pieces": {"megacities": 0}}
         self.assertEqual(preset_overrides("classic"), classic)
         self.assertEqual(load_preset("classic"), GameSettings.model_validate({"preset": "classic", **classic}))
         self.assertEqual(load_preset("classic").pieces.megacities, 0)

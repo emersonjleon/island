@@ -88,7 +88,7 @@ class SavedSettingsTests(TestCase):
         for name in ("settlers", "explorer", "ages_big", "friendly"):
             self.assertNotIn(name, cards)
         choices = [p["name"] for p in page.context["base_choices"]]
-        self.assertEqual(choices[:2], ["ages_big", "ages_blitz"])
+        self.assertEqual(choices[:3], ["islands", "expanded", "huge"])
         self.assertTrue({"ages_blitz", "ages_settlers", "ages_explorer", "settlers", "explorer", "friendly",
                          "classic"} <= set(choices))
         self.assertContains(page, 'data-base-choice="explorer"')

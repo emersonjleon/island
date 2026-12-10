@@ -212,6 +212,19 @@ table.seats td .button, table.seats td button { padding: 4px 12px; font-size: 0.
 .stats-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 0.92rem; }
 .stats-list dt { color: var(--muted); }
 .stats-list dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.stats-list .stat-edit { display: none; }
+.create-form.js[data-preset="custom"] .stats-list dd.editable .stat-text { display: none; }
+.create-form.js[data-preset="custom"] .stats-list .stat-edit { display: inline-flex; gap: 4px; align-items: center;
+  justify-content: flex-end; flex-wrap: wrap; }
+.stats-list .stat-edit input[type="text"] { width: 4.5em; padding: 3px 6px; text-align: right; font: inherit; }
+.stats-list .stat-edit select { padding: 3px 6px; font: inherit; max-width: 14em; }
+.stats-list .stat-edit input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+@media (max-width: 480px) {
+  .stats-list .stat-edit input[type="text"] { width: 3.4em; }
+  .stats-list .stat-edit select { max-width: 9.5em; }
+  .stats-list .stat-edit { flex-wrap: nowrap; }
+}
+.create-form:not([data-preset="custom"]) .custom-only, .create-form:not(.js) .custom-only { display: none; }
 .custom-settings .knob-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 14px;
   border-top: 1px solid var(--border); padding-top: 10px; }
 .knob { display: flex; flex-direction: column; gap: 4px; }
@@ -272,6 +285,10 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 
 /* How to play */
 .toc { margin: 0 0 16px; line-height: 1.8; }
+.rules-start { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; }
+.rules-start h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.rules-start ol { margin: 0; padding-left: 1.3em; line-height: 1.5; }
 /* How to play: two pages (classic game, variations) with tabs between them. */
 .rules-tabs { display: flex; gap: 6px; margin: 4px 0 16px; border-bottom: 2px solid var(--border); }
 .rules-tabs a { padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; text-decoration: none; font-weight: 600;

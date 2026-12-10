@@ -263,10 +263,6 @@ msgstr "骰子更快，建造更快，获胜所需分数更少。"
 msgid "Classic"
 msgstr "经典"
 
-#: lobby/presets.py:23
-msgid "The standard island for 3 or 4 players."
-msgstr "适合 3 或 4 名玩家的标准岛屿。"
-
 #: lobby/presets.py:24
 msgid "Big"
 msgstr "大型"
@@ -284,10 +280,6 @@ msgstr "超大"
 #: lobby/presets.py:26
 msgid "Custom"
 msgstr "自定义"
-
-#: lobby/presets.py:26
-msgid "Start from the game type you chose and change the rules yourself."
-msgstr "从你选择的游戏类型开始，自己修改规则。"
 
 #: lobby/presets.py:85
 msgid "Island"
@@ -2042,11 +2034,6 @@ msgstr "带时代的经典岛屿：用鱼进入海洋时代和黄金时代，获
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "时代（海洋时代、黄金时代）"
 
-msgid ""
-"The classic island, but the raider leaves alone anyone with fewer than 3 "
-"points, and what it takes goes back to the bank."
-msgstr "经典岛屿，但掠夺者不会打扰少于 3 分的玩家，抢走的牌回到银行。"
-
 msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points."
 msgstr "带时代的快速骰子和建造：海洋时代不需要城市，研究更短。12 分。"
 
@@ -2216,9 +2203,6 @@ msgid ""
 "<strong>Friendly raider</strong>: the raider leaves alone anyone with fewer "
 "than %(n)s points, and what it takes goes back to the bank."
 msgstr "<strong>友善掠夺者</strong>：掠夺者不打扰分数少于 %(n)s 的玩家，抢走的资源回到银行。"
-
-msgid "<strong>Fast and big games</strong>: Blitz rolls the dice more often; Big and Huge islands are for more players."
-msgstr "<strong>快速与大型对局</strong>：闪电战掷骰更频繁；大岛和超大岛适合更多玩家。"
 
 msgid "<strong>Custom</strong>: start from any game type and change any rule. Share it as a code so your friends play the same rules."
 msgstr "<strong>自定义</strong>：从任意对局类型出发并修改任何规则。以代码分享，让朋友用同样的规则游戏。"
@@ -2644,6 +2628,58 @@ msgstr "每次购买海上航线的段数"
 #: lobby/setting_labels.py
 msgid "A paid route builds the first segment; the others are free to build later."
 msgstr "付费航线先建第一段，其余段之后可免费建造。"
+
+msgid "Maps with islets turn sea routes on. Islets come on top of the starting island."
+msgstr "有小岛的地图会开启海上航线。小岛加在起始岛之外。"
+
+msgid "Same as the game type"
+msgstr "与游戏类型相同"
+
+msgid "The standard island. Choose more players and the island and bank grow with them."
+msgstr "标准岛屿。选择更多玩家时，岛屿和银行会随之变大。"
+
+msgid "Start from another game type or map and change the rules yourself."
+msgstr "从其他游戏类型或地图开始，自己修改规则。"
+
+msgid "The classic island, but the raider leaves alone anyone with fewer than 4 points, what it takes goes back to the bank, and the bank holds 40 cards of each resource."
+msgstr "经典岛屿，但掠夺者不会抢少于 4 分的玩家，抢走的会回到银行，银行每种资源有 40 张牌。"
+
+msgid "The classic island, with no sea routes."
+msgstr "经典岛屿，没有海上航线。"
+
+msgid "A starting island with 4 islets around it. Sea routes are on to reach them."
+msgstr "起始岛周围有 4 个小岛。开启海上航线以到达它们。"
+
+msgid "Archipelago"
+msgstr "群岛"
+
+msgid "A starting island with 6 small islets around it. Sea routes are on to reach them."
+msgstr "起始岛周围有 6 个小岛。开启海上航线以到达它们。"
+
+msgid "Islets around the starting island"
+msgstr "起始岛周围的小岛"
+
+msgid "Sea routes (sailing)"
+msgstr "海上航线（航行）"
+
+#, python-format
+msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
+msgstr "在<a href=\"%(lobby_url)s\">大厅</a>创建你的游戏"
+
+msgid "Open the lobby (link at the top of every page) and log in."
+msgstr "打开大厅（每页顶部都有链接）并登录。"
+
+msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom) and the number of players. In Custom you can pick the map, with islets and sea routes, and change any value in “This game”."
+msgstr "在“创建游戏”中选择游戏类型（闪电、经典、时代或自定义）和玩家人数。在自定义中可以选择地图（包括小岛和海上航线），并在“本局游戏”中修改任何数值。"
+
+msgid "Press “Create game” and share its code so friends can join, or press “Play now against bots” to start at once."
+msgstr "点击“创建游戏”并分享代码让朋友加入，或点击“立即与机器人对战”马上开始。"
+
+msgid "<strong>Fast and big games</strong>: Blitz rolls the dice more often; Classic grows with the number of players, and Custom also has the Big and Huge islands and maps with islets."
+msgstr "<strong>快速和大型游戏</strong>：闪电模式掷骰更频繁；经典模式随玩家人数变大，自定义中还有大型、巨型岛屿和带小岛的地图。"
+
+msgid "In Custom you can change the values right here; the full list of rules is below."
+msgstr "在自定义中可以直接在这里修改数值；完整规则列表在下方。"
 
 #: lobby/setting_labels.py
 msgid "Fishing boat"

@@ -263,10 +263,6 @@ msgstr "Dados rápidos, construcciones más cortas y menos puntos para ganar."
 msgid "Classic"
 msgstr "Clásica"
 
-#: lobby/presets.py:23
-msgid "The standard island for 3 or 4 players."
-msgstr "La isla de siempre, para 3 o 4 jugadores."
-
 #: lobby/presets.py:24
 msgid "Big"
 msgstr "Grande"
@@ -284,10 +280,6 @@ msgstr "Enorme"
 #: lobby/presets.py:26
 msgid "Custom"
 msgstr "Personalizada"
-
-#: lobby/presets.py:26
-msgid "Start from the game type you chose and change the rules yourself."
-msgstr "Parte del tipo de partida que elegiste y cambia tú las reglas."
 
 #: lobby/presets.py:85
 msgid "Island"
@@ -2205,13 +2197,6 @@ msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del 
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "Edades (Edad del Mar, Edad Dorada)"
 
-msgid ""
-"The classic island, but the raider leaves alone anyone with fewer than 3 "
-"points, and what it takes goes back to the bank."
-msgstr ""
-"La isla clásica, pero el saqueador no molesta a quien tiene menos de 3 "
-"puntos, y lo que roba vuelve al banco."
-
 msgid "Fast dice and builds with ages: the Age of the Sea needs no city and research is shorter. 12 points."
 msgstr "Dados y construcciones rápidos con edades: la Edad del Mar no pide ciudad y la investigación es más corta. 12 puntos."
 
@@ -2393,9 +2378,6 @@ msgid ""
 msgstr ""
 "<strong>Saqueador amistoso</strong>: el saqueador deja en paz a quien tenga "
 "menos de %(n)s puntos, y lo que roba vuelve al banco."
-
-msgid "<strong>Fast and big games</strong>: Blitz rolls the dice more often; Big and Huge islands are for more players."
-msgstr "<strong>Partidas rápidas y grandes</strong>: Blitz tira los dados más seguido; las islas Grande y Enorme son para más jugadores."
 
 msgid "<strong>Custom</strong>: start from any game type and change any rule. Share it as a code so your friends play the same rules."
 msgstr "<strong>Personalizada</strong>: parte de cualquier tipo de partida y cambia cualquier regla. Compártela como código para que tus amigos jueguen con las mismas reglas."
@@ -2839,6 +2821,58 @@ msgstr "Tramos por ruta marítima comprada"
 #: lobby/setting_labels.py
 msgid "A paid route builds the first segment; the others are free to build later."
 msgstr "Una ruta pagada construye el primer tramo; los demás se construyen gratis después."
+
+msgid "Maps with islets turn sea routes on. Islets come on top of the starting island."
+msgstr "Los mapas con islotes activan las rutas marítimas. Los islotes se suman a la isla inicial."
+
+msgid "Same as the game type"
+msgstr "Igual que el tipo de partida"
+
+msgid "The standard island. Choose more players and the island and bank grow with them."
+msgstr "La isla estándar. Si eliges más jugadores, la isla y el banco crecen con ellos."
+
+msgid "Start from another game type or map and change the rules yourself."
+msgstr "Parte de otro tipo de partida o mapa y cambia tú mismo las reglas."
+
+msgid "The classic island, but the raider leaves alone anyone with fewer than 4 points, what it takes goes back to the bank, and the bank holds 40 cards of each resource."
+msgstr "La isla clásica, pero el saqueador no roba a quien tenga menos de 4 puntos, lo que se lleva vuelve al banco y el banco tiene 40 cartas de cada recurso."
+
+msgid "The classic island, with no sea routes."
+msgstr "La isla clásica, sin rutas marítimas."
+
+msgid "A starting island with 4 islets around it. Sea routes are on to reach them."
+msgstr "Una isla inicial con 4 islotes alrededor. Las rutas marítimas se activan para llegar a ellos."
+
+msgid "Archipelago"
+msgstr "Archipiélago"
+
+msgid "A starting island with 6 small islets around it. Sea routes are on to reach them."
+msgstr "Una isla inicial con 6 islotes pequeños alrededor. Las rutas marítimas se activan para llegar a ellos."
+
+msgid "Islets around the starting island"
+msgstr "Islotes alrededor de la isla inicial"
+
+msgid "Sea routes (sailing)"
+msgstr "Rutas marítimas (navegación)"
+
+#, python-format
+msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
+msgstr "Crea tus partidas en la <a href=\"%(lobby_url)s\">sala de espera</a>"
+
+msgid "Open the lobby (link at the top of every page) and log in."
+msgstr "Abre la sala de espera (enlace arriba, en todas las páginas) e inicia sesión."
+
+msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom) and the number of players. In Custom you can pick the map, with islets and sea routes, and change any value in “This game”."
+msgstr "En «Crear una partida», elige el tipo de partida (Blitz, Clásica, Edades o Personalizada) y el número de jugadores. En Personalizada puedes escoger el mapa, con islotes y rutas marítimas, y cambiar cualquier valor en «Esta partida»."
+
+msgid "Press “Create game” and share its code so friends can join, or press “Play now against bots” to start at once."
+msgstr "Pulsa «Crear partida» y comparte su código para que tus amigos se unan, o pulsa «Jugar ya contra bots» para empezar al instante."
+
+msgid "<strong>Fast and big games</strong>: Blitz rolls the dice more often; Classic grows with the number of players, and Custom also has the Big and Huge islands and maps with islets."
+msgstr "<strong>Partidas rápidas y grandes</strong>: Blitz lanza los dados más seguido; la Clásica crece con el número de jugadores, y Personalizada tiene además las islas Grande y Enorme y mapas con islotes."
+
+msgid "In Custom you can change the values right here; the full list of rules is below."
+msgstr "En Personalizada puedes cambiar los valores aquí mismo; la lista completa de reglas está más abajo."
 
 #: lobby/setting_labels.py
 msgid "Fishing boat"
