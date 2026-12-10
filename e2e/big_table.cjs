@@ -63,7 +63,8 @@ async function signUp(page, name) {
     await page.screenshot({ path: `${OUT}/e2e-big-guide.png` });
 
     await page.click(".hud-guide .help-open");
-    await page.waitForSelector(".hud-dialog .help-rules");
+    await page.waitForSelector(".hud-dialog .help-scoring li");
+    await page.waitForSelector(".hud-dialog .price-table");
     await page.screenshot({ path: `${OUT}/e2e-big-help.png` });
     await page.click(".hud-dialog header button");
 
