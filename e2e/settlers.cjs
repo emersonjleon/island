@@ -57,8 +57,8 @@ async function signUp(page, name) {
       .map((sel) => Math.round(document.querySelector(`.hud-hand ${sel}`).getBoundingClientRect().top)));
     await page.screenshot({ path: `${OUT}/e2e-settlers-phone.png` });
     if (rows[0] !== rows[2] || rows[1] <= rows[0]) throw new Error(`the classic row changed or the settler is not below it: ${rows}`);
-    log("the price list shows the settler too");
-    await page.click(".prices-open");
+    log("the price list in the help shows the settler too");
+    await page.click(".hud .help-open");
     const prices = await page.$$eval(".price-table th", (ths) => ths.length);
     await page.screenshot({ path: `${OUT}/e2e-settlers-prices.png` });
     if (prices !== 6) throw new Error(`price list has ${prices} rows, expected 6 (with the megacity and the settler)`);
