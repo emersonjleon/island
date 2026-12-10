@@ -139,8 +139,13 @@ export function logLine(
     case "traded": return {
       text: tw("traded", { who, give: formatRes(t, ev.give as ResMap), get: formatRes(t, ev.get as ResMap) }), seat,
     };
-    case "offer_posted":
-      return { text: tw("offer_posted", { who, give: formatRes(t, ev.give as ResMap), get: formatRes(t, ev.get as ResMap) }), seat };
+    case "offer_posted": {
+      const line = tw("offer_posted", { who, give: formatRes(t, ev.give as ResMap), get: formatRes(t, ev.get as ResMap) });
+      const to = ev.to as number[] | null | undefined;
+      if (!to?.length) return { text: line, seat };
+      const names = to.map((x) => (x === viewer ? t("hud:youObject") : name(x))).join(", ");
+      return { text: `${line} (${t("hud:offers.forWho", { who: names })})`, seat };
+    }
     case "offer_closed": {
       if (ev.reason === "accepted") {
         const by = ev.by === viewer ? t("hud:youObject") : name(ev.by as number);

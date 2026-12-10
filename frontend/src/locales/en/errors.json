@@ -53,7 +53,10 @@
     "own": "You can't take your own offer",
     "poster_short": "They no longer have what they offered",
     "empty": "Choose something to give and something to get",
-    "same_resource": "Don't give and get the same resource"
+    "same_resource": "Don't give and get the same resource",
+    "not_for_you": "That offer is for other players",
+    "private_disabled": "Offers to chosen players are off in this game",
+    "bad_recipient": "That player can't receive offers"
   },
   "net": {
     "offline": "No connection: that order was not sent",

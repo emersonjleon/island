@@ -2821,13 +2821,15 @@
     "settlers.per_city",
     "settlers.per_settlement",
     "settlers.start_count",
+    "trading.private_offers",
     "victory.time_limit_ms",
     "visibility.hidden_numbers",
     "visibility.map=explored",
     "visibility.map=growing",
     "visibility.map=live_fog",
     "visibility.scores=hidden_until_end",
-    "visibility.sight"
+    "visibility.sight",
+    "visibility.trade_offers=private"
   ],
   "x-implemented-stage": 2,
   "x-later-stage-values": {

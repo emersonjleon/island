@@ -57,7 +57,10 @@
     "less": "One less {{res}}",
     "more": "One more {{res}}",
     "waiting_one": "{{count}} offer from other players",
-    "waiting_other": "{{count}} offers from other players"
+    "waiting_other": "{{count}} offers from other players",
+    "toLegend": "Only for",
+    "toHelp": "Tick nobody to offer it to everyone.",
+    "forWho": "only for {{who}}"
   },
   "net": {
     "lost": "Connection lost.",

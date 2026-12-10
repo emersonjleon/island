@@ -2893,3 +2893,23 @@ msgstr "Pescado por pesca de lancha"
 #: lobby/setting_labels.py
 msgid "A fishing boat moors at a coast corner where your sea route leaves, and gets this much fish each time the number of a hex around it is rolled."
 msgstr "Una lancha pesquera se amarra en una esquina de la costa de donde sale tu ruta marítima, y recibe este pescado cada vez que sale el número de un hexágono de alrededor."
+
+#: lobby/setting_labels.py
+msgid "Who sees offers made to chosen players"
+msgstr "Quién ve las ofertas a jugadores elegidos"
+
+#: lobby/setting_labels.py
+msgid "With offers to chosen players on: everyone, or only those players."
+msgstr "Con las ofertas a jugadores elegidos activadas: todos, o solo esos jugadores."
+
+#: lobby/setting_labels.py
+msgid "Only the chosen players"
+msgstr "Solo los jugadores elegidos"
+
+#: lobby/setting_labels.py
+msgid "Offers to chosen players"
+msgstr "Ofertas a jugadores elegidos"
+
+#: lobby/setting_labels.py
+msgid "A player may make an offer that only the players they choose can accept."
+msgstr "Un jugador puede hacer una oferta que solo pueden aceptar los jugadores que elija."

@@ -116,10 +116,12 @@ class PlayDevCard(_Cmd):
 
 class PostOffer(_Cmd):
     """Put an offer on the trade board (stage 2): the poster gives ``give`` and gets
-    ``get`` from whoever accepts. Both name at least one resource, never the same one."""
+    ``get`` from whoever accepts. Both name at least one resource, never the same one.
+    ``to`` (stage 3, ``trading.private_offers``): only these seats may accept it."""
     a: Literal["post_offer"] = "post_offer"
     give: dict[Resource, Amount]
     get: dict[Resource, Amount]
+    to: list[Id] | None = Field(default=None, min_length=1, max_length=20)
 
     @model_validator(mode="after")
     def _sides(self) -> Self:

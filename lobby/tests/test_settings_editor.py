@@ -20,8 +20,8 @@ class EditorTests(TestCase):
                          "victory.time_limit_ms", "visibility.scores", "robber.steal_rounding",
                          "robber.move_on_seven", "robber.adjacency_timing", "robber.seven_mover",
                          "robber.seven_move_ms", "robber.seven_steal"} <= paths)
-        later = {"visibility.trade_offers"}
-        self.assertEqual(set(LABELS) - paths, later)  # labelled, but only one choice exists yet
+        self.assertTrue({"visibility.trade_offers", "trading.private_offers"} <= paths)
+        self.assertEqual(set(LABELS) - paths, set())
 
     def test_reading_inputs(self):
         base = load_preset("classic")

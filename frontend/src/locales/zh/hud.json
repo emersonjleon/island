@@ -57,7 +57,10 @@
     "less": "减少一份{{res}}",
     "more": "增加一份{{res}}",
     "waiting_one": "其他玩家的 {{count}} 个报价",
-    "waiting_other": "其他玩家的 {{count}} 个报价"
+    "waiting_other": "其他玩家的 {{count}} 个报价",
+    "toLegend": "仅限",
+    "toHelp": "不勾选任何人即向所有人报价。",
+    "forWho": "仅限 {{who}}"
   },
   "net": {
     "lost": "连接已断开。",

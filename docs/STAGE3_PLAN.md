@@ -159,6 +159,9 @@ Split in two pull requests.
   `robber.seven_move_ms`, 20 s by default, to choose any legal hex, else the robber moves by
   itself; they steal `robber.seven_steal` cards, 1 by default, from a player beside it), and
   `robber.adjacency_timing = after_move`.
+  Private trade offers (2026-12-10): with `trading.private_offers` an offer may name the
+  players who alone can accept it; `visibility.trade_offers` decides whether everyone still
+  sees it (`public`) or only the poster and those players (`private`).
 
 ## Order and dependencies
 

@@ -49,7 +49,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "clock.dice_mode=deck", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
     "visibility.scores=hidden_until_end", "robber.steal_rounding=ceil",
     "robber.move_on_seven=player", "robber.seven_mover", "robber.seven_move_ms", "robber.seven_steal",
-    "robber.adjacency_timing=after_move",
+    "robber.adjacency_timing=after_move", "trading.private_offers", "visibility.trade_offers=private",
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41

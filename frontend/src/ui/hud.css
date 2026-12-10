@@ -435,6 +435,10 @@ table.keys td { padding: 4px 0; }
 .offer-who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .offer-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .offer-who small { color: #6b6253; white-space: nowrap; }
+.offer-who small.offer-for { color: #7a4f00; font-style: italic; }
+.offer-to { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 10px 0 0; border: 1px solid #d8cdb5; border-radius: 8px; padding: 6px 10px; }
+.offer-to label { display: inline-flex; align-items: center; gap: 4px; }
+.offer-to small { flex-basis: 100%; }
 .offer-who .swatch { flex: none; border-color: #fff; }
 .offer-deal { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .offer-part { display: inline-flex; flex-direction: column; gap: 1px; }

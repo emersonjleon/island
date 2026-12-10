@@ -53,7 +53,10 @@
     "own": "你不能接受自己的报价",
     "poster_short": "对方已经没有报价中的资源了",
     "empty": "请选择要给出和要换取的资源",
-    "same_resource": "不要给出和换取同一种资源"
+    "same_resource": "不要给出和换取同一种资源",
+    "not_for_you": "该报价是给其他玩家的",
+    "private_disabled": "本局未开启向指定玩家报价",
+    "bad_recipient": "该玩家无法接收报价"
   },
   "net": {
     "offline": "没有连接：该指令未发送",

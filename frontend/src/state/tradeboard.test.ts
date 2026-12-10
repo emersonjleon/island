@@ -39,6 +39,14 @@ describe("trade board on the client", () => {
     expect(compact({ brick: 0, ore: 2 })).toEqual({ ore: 2 });
   });
 
+  it("knows whom a private offer is for", () => {
+    const s = state();
+    const forOne = { ...offer(2, 1, { wool: 1 }, { brick: 2 }), to: [2] };
+    expect(whyNotAccept(s, 0, forOne)).toBe("offer.not_for_you");
+    expect(othersOffers(state([forOne]), 0)).toEqual([]);
+    expect(othersOffers(state([forOne]), 2).map((o) => o.id)).toEqual([2]);
+  });
+
   it("keeps the board in step with the events", () => {
     const s = state();
     applyEvent(s, { k: "offer_posted", at: 5, offer: 3, seat: 1, give: { wool: 1 }, get: { ore: 1 }, expires_at: null });

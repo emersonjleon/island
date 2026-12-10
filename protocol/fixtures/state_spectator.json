@@ -269,7 +269,8 @@
             "lumber": 1
           },
           "id": 0,
-          "seat": 0
+          "seat": 0,
+          "to": null
         }
       ]
     },
