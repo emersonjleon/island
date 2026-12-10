@@ -148,6 +148,10 @@ function applyRevealedPieces(state: GameStateView, pieces: Partial<GameStateView
     const sea = new Set(pieces.routes.map((r) => r.edge));
     state.routes = [...(state.routes ?? []).filter((r) => !sea.has(r.edge)), ...pieces.routes];
   }
+  if (pieces.boats) {
+    const moored = new Set(pieces.boats.map((b) => b.vertex));
+    state.boats = [...(state.boats ?? []).filter((b) => !moored.has(b.vertex)), ...pieces.boats];
+  }
   const settlers = pieces.settlers ?? [];
   const sids = new Set(settlers.map((s) => s.id));
   state.settlers = [...state.settlers.filter((s) => !sids.has(s.id)), ...settlers];
@@ -177,6 +181,7 @@ export function applySight(state: GameStateView, board: BoardMsg, inSight: numbe
   state.buildings = state.buildings.filter((b) => b.seat === me || vertexIn(b.vertex));
   state.roads = state.roads.filter((r) => r.seat === me || edgeIn(r.edge));
   if (state.routes) state.routes = state.routes.filter((r) => r.seat === me || edgeIn(r.edge));
+  if (state.boats) state.boats = state.boats.filter((b) => b.seat === me || vertexIn(b.vertex));
 }
 
 function settler(state: GameStateView, id: number): SettlerView | undefined {
@@ -322,6 +327,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.constructions = state.constructions.filter((c) => !(c.target === target && c.kind === kind && c.seat === seat));
       if (kind === "road") state.roads = [...state.roads, { edge: target, seat }];
       else if (kind === "route") state.routes = [...(state.routes ?? []), { edge: target, seat }];
+      else if (kind === "boat") state.boats = [...(state.boats ?? []), { vertex: target, seat }];
       else state.buildings = [...state.buildings.filter((b) => b.vertex !== target), { kind, seat, vertex: target }];
       if (ev.points_after != null) {
         setPlayer(state, seat, { points: num(ev.points_after) });
@@ -351,6 +357,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
           roads: ev.roads as number[], settlements: ev.settlements as number[],
           cities: ev.cities as number[], megacities: (ev.megacities as number[] | undefined) ?? [],
           routes: (ev.routes as number[] | undefined) ?? [],
+          boats: (ev.boats as number[] | undefined) ?? [],
           free_routes: num(ev.free_routes ?? 0),
         };
       }

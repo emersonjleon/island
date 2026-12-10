@@ -13,6 +13,8 @@
   seat that received something, in seat order. ``Produced`` is emitted even when
   nothing is produced;
 * buildings of players who resigned produce nothing;
+* a fishing boat (``state.boats``) gets ``navigation.boat_fish`` fish from each
+  producing hex around its corner (land or fishing ground), robber's hex excepted;
 * ``SIG_PRODUCED`` (``gains``) tells listeners (stats) what was paid out.
 """
 from __future__ import annotations
@@ -95,7 +97,28 @@ def owed_by_resource(state: GameState, roll: int) -> tuple[Owed, set[Resource]]:
         dest = owed.setdefault(res, {})
         for seat, n in per_seat.items():
             dest[seat] = dest.get(seat, 0) + n
+    _boat_fish(state, roll, owed, robbed)
     return owed, robbed
+
+
+def _boat_fish(state: GameState, roll: int, owed: Owed, robbed: set[Resource]) -> None:
+    """Fishing boats: ``navigation.boat_fish`` fish per producing hex around each boat."""
+    n = state.settings.navigation.boat_fish
+    if not state.boats or n <= 0:
+        return
+    b = state.board.board
+    hexes = set(state.board.producing_hexes(roll))
+    for v, seat in sorted(state.boats.items()):
+        if state.players[seat].resigned:
+            continue
+        for h in b.vertex_hexes[v]:
+            if h not in hexes:
+                continue
+            if h == state.robber_hex:
+                robbed.add(Resource.FISH)
+                continue
+            dest = owed.setdefault(Resource.FISH, {})
+            dest[seat] = dest.get(seat, 0) + n
 
 
 def pay_out(state: GameState, owed: Owed) -> tuple[dict[int, dict[Resource, int]], dict[Resource, str]]:

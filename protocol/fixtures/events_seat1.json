@@ -39,6 +39,7 @@
     },
     {
       "at": 0,
+      "boats": [],
       "cities": [],
       "free_routes": 0,
       "k": "buildable",

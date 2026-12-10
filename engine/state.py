@@ -123,6 +123,7 @@ class GameState:
     buildings: dict[int, Building] = field(default_factory=dict)      # vertex id -> building
     roads: dict[int, int] = field(default_factory=dict)               # edge id -> seat
     routes: dict[int, int] = field(default_factory=dict)              # sea route: edge id -> seat
+    boats: dict[int, int] = field(default_factory=dict)               # fishing boat: vertex id -> seat
     settlers: dict[int, Settler] = field(default_factory=dict)        # settler id -> settler
     constructions: dict[int, Construction] = field(default_factory=dict)
     robber_hex: int | None = None

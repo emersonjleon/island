@@ -38,7 +38,7 @@ class MoveSettler(_Cmd):
 
 
 class Build(_Cmd):
-    """Start building. Settlement/city need ``vertex``; road and sea route need ``edge``.
+    """Start building. Settlement/city/fishing boat need ``vertex``; road and sea route need ``edge``.
     ``settler`` names the builder when one is required (setup / Settlers variation)."""
     a: Literal["build"] = "build"
     kind: BuildKind

@@ -129,6 +129,8 @@ def piece_sight(state: GameState, kind: BuildKind, target: int) -> set[int]:
         return edge_sight(state.board, target, sight.road)
     if kind is BuildKind.ROUTE:
         return edge_sight(state.board, target, sight.route)
+    if kind is BuildKind.BOAT:
+        return vertex_sight(state.board, target, sight.route)
     r = {BuildKind.SETTLEMENT: sight.settlement, BuildKind.CITY: sight.city,
          BuildKind.MEGACITY: sight.megacity}[kind]
     return vertex_sight(state.board, target, r)
@@ -204,7 +206,7 @@ def edge_seen(gb: GeneratedBoard, seen: frozenset[int], edge: int) -> bool:
 
 
 def construction_place_seen(gb: GeneratedBoard, seen: frozenset[int], c: Construction) -> bool:
-    if c.kind is BuildKind.ROAD:
+    if c.kind in (BuildKind.ROAD, BuildKind.ROUTE):
         return edge_seen(gb, seen, c.target)
     return vertex_seen(gb, seen, c.target)
 

@@ -13,6 +13,7 @@ describe("build buttons", () => {
     expect(kinds({ pieces: { megacities: 0 } }, 2)).toEqual([classic, []]);
     expect(kinds({ pieces: { megacities: 4 }, navigation: { enabled: true } }, 1)).toEqual([classic, ["route", "megacity"]]);
     expect(kinds({ navigation: { enabled: false } }, 0)).toEqual([classic, []]);
+    expect(kinds({ pieces: { megacities: 4, boats: 3 }, navigation: { enabled: true } }, 1)).toEqual([classic, ["route", "boat", "megacity"]]);
   });
 });
 

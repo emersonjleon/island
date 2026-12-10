@@ -2644,3 +2644,23 @@ msgstr "每次购买海上航线的段数"
 #: lobby/setting_labels.py
 msgid "A paid route builds the first segment; the others are free to build later."
 msgstr "付费航线先建第一段，其余段之后可免费建造。"
+
+#: lobby/setting_labels.py
+msgid "Fishing boat"
+msgstr "渔船"
+
+#: lobby/setting_labels.py
+msgid "Fishing boats"
+msgstr "渔船数"
+
+#: lobby/setting_labels.py
+msgid "Only used when sailing is on. 0 means no fishing boats."
+msgstr "仅在开启航海时使用。0 表示没有渔船。"
+
+#: lobby/setting_labels.py
+msgid "Fish per fishing boat catch"
+msgstr "每艘渔船每次捕鱼量"
+
+#: lobby/setting_labels.py
+msgid "A fishing boat moors at a coast corner where your sea route leaves, and gets this much fish each time the number of a hex around it is rolled."
+msgstr "渔船停在你的海上航线出发的海岸角落，周围六边形的数字每被掷出一次，就获得这么多鱼。"

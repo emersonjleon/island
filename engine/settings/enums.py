@@ -56,6 +56,9 @@ class BuildKind(StrEnum):
     MEGACITY = "megacity"
     ROUTE = "route"
     """A sea route (islands design, WP41): a road over the sea, built from the network."""
+    BOAT = "boat"
+    """A fishing boat (Emerson, Dec 10, 2026): moored at a coast corner where an own route
+    leaves the island; it stays there and fishes on the numbers of the hexes around it."""
 
 
 class DevCardKind(StrEnum):

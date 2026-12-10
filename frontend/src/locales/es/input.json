@@ -5,7 +5,8 @@
     "settlement": "Construir poblado",
     "city": "Construir ciudad",
     "megacity": "Construir metrópolis",
-    "route": "Construir ruta marítima"
+    "route": "Construir ruta marítima",
+    "boat": "Construir lancha pesquera"
   },
   "mode": {
     "robber": "Mover el saqueador",
@@ -22,7 +23,8 @@
     "setupRoadHelp": "Elige una de las líneas punteadas: Tab o flechas para elegir, Enter para construir",
     "setupRoadTouch": "Toca una de las líneas punteadas junto a él",
     "megacity": "Construye una metrópolis",
-    "route": "Construye una ruta marítima"
+    "route": "Construye una ruta marítima",
+    "boat": "Amarra una lancha pesquera"
   },
   "help": "WASD o flechas: caminar · Clic derecho: caminar o construir · R E C M: construir · Mayús+WASD: cámara",
   "rejected": "No es posible ({{code}})"

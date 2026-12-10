@@ -379,6 +379,8 @@ class Buildable(Event):
     routes: list[int] = Field(default_factory=list)
     """Sea routes (only with ``navigation.enabled``)."""
     free_routes: int = 0
+    boats: list[int] = Field(default_factory=list)
+    """Fishing boat corners (only with ``navigation.enabled``)."""
     """Sea routes ``seat`` may still start at no cost (``navigation.segments_per_purchase``)."""
 
 

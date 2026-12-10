@@ -13,7 +13,8 @@
     "settlement": "poblado",
     "city": "ciudad",
     "megacity": "metrópolis",
-    "route": "ruta marítima"
+    "route": "ruta marítima",
+    "boat": "lancha pesquera"
   },
   "you": "Tú",
   "hand": "Tu mano",
@@ -25,7 +26,8 @@
     "cost": "Cuesta {{res}}",
     "free": "Gratis",
     "megacity": "Metrópolis",
-    "route": "Ruta marítima"
+    "route": "Ruta marítima",
+    "boat": "Lancha pesquera"
   },
   "trade": {
     "open": "Comerciar",
@@ -152,6 +154,7 @@
     "buy_settler": "Comprar colono",
     "build_megacity": "Construir metrópolis",
     "build_route": "Construir ruta marítima",
+    "build_boat": "Construir lancha pesquera",
     "fit_view": "Isla principal / mapa completo"
   },
   "spectator": "Estás mirando esta partida",
@@ -328,8 +331,8 @@
       "population": "Mayor población: {{population}} puntos para quien tenga más colonos, como el Camino Real.",
       "fog": "Isla oculta: solo lo que ves ahora se ve claro; la tierra que viste antes queda bajo la niebla.",
       "numbers": "Números ocultos: solo ves los números que tú descubres, junto a tus edificios o bajo tus colonos.",
-      "sailing": "Rutas marítimas ({{route}}): constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en otras islas. Tecla N.",
-      "sailing_ages": "Las rutas marítimas ({{route}}) se abren en la Edad del Mar: constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en los islotes. Tecla N.",
+      "sailing": "Rutas marítimas ({{route}}): constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en otras islas. Tecla N. Las lanchas pesqueras (tecla L) se amarran en una esquina de donde sale tu ruta y dan 1 pescado cada vez que sale un número de los hexágonos de alrededor.",
+      "sailing_ages": "Las rutas marítimas ({{route}}) se abren en la Edad del Mar: constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en los islotes. Tecla N. Las lanchas pesqueras (tecla L) se amarran en una esquina de donde sale tu ruta y dan 1 pescado cada vez que sale un número de los hexágonos de alrededor.",
       "dominion": "Islas: el mayor edificio de cada islote vale {{dominion}} punto; uno más grande se lo quita. F alterna entre la isla principal y todo el mapa."
     }
   },

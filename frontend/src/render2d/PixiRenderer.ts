@@ -511,8 +511,10 @@ export class PixiRenderer implements Renderer {
     }
     for (const c of s.constructions) {
       const p = geo.vertex[c.target];
-      if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind === "boat") this.boat(g, store, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
+      else if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
+    for (const b of s.boats ?? []) this.boat(g, store, b.vertex, P.playerColour(store.colourOf(b.seat)), 1);
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
       const c = geo.hex[s.robber]!;
@@ -581,6 +583,36 @@ export class PixiRenderer implements Renderer {
     // the owner: one small buoy in the middle
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     g.circle(m.x, m.y, 3).fill({ color: colour, alpha }).stroke({ width: 1, color: 0xffffff, alpha: 0.8 * alpha });
+  }
+
+  /** A fishing boat: moored just off its coast corner, on the sea side, so the town on
+   * the corner stays visible. A wooden hull and a white sail with the owner's pennant. */
+  private boat(g: Graphics, store: GameStore, vertex: number, colour: number, alpha: number): void {
+    const geo = this.geo!;
+    const v = geo.vertex[vertex];
+    const board = store.board;
+    if (!v || !board) return;
+    const land = (board.vertices[vertex]?.hexes ?? []).filter((h) => board.hexes[h]?.land).map((h) => geo.hex[h]).filter((c): c is Pt => !!c);
+    let dx = 0;
+    let dy = -1;
+    if (land.length) {
+      const cx = land.reduce((n, c) => n + c.x, 0) / land.length;
+      const cy = land.reduce((n, c) => n + c.y, 0) / land.length;
+      const len = Math.hypot(v.x - cx, v.y - cy) || 1;
+      dx = (v.x - cx) / len;
+      dy = (v.y - cy) / len;
+    }
+    const x = (v.x + dx * 0.34) * UNIT;
+    const y = (v.y + dy * 0.34) * UNIT;
+    const u = UNIT * 0.1;
+    g.ellipse(x, y + u * 1.3, u * 2.1, u * 0.55).fill({ color: P.ROUTE_WATER, alpha: 0.5 * alpha });
+    g.poly([x - u * 1.9, y + u * 0.2, x + u * 1.9, y + u * 0.2, x + u * 1.2, y + u * 1.2, x - u * 1.2, y + u * 1.2])
+      .fill({ color: P.PIER, alpha }).stroke({ width: 1.2, color: P.PIER_DARK, alpha });
+    g.moveTo(x, y + u * 0.2).lineTo(x, y - u * 2.2).stroke({ width: 1.2, color: P.PIER_DARK, alpha });
+    g.poly([x + u * 0.15, y - u * 2.0, x + u * 1.5, y - u * 0.1, x + u * 0.15, y - u * 0.1])
+      .fill({ color: 0xffffff, alpha: 0.95 * alpha }).stroke({ width: 1, color: P.OUTLINE, alpha: 0.6 * alpha });
+    g.poly([x - u * 0.1, y - u * 2.2, x - u * 1.1, y - u * 1.85, x - u * 0.1, y - u * 1.5])
+      .fill({ color: colour, alpha }).stroke({ width: 0.8, color: P.OUTLINE, alpha: 0.7 * alpha });
   }
 
   private building(g: Graphics, p: Pt, kind: string, colour: number, alpha: number, age = 1): void {
