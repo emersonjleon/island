@@ -23,7 +23,9 @@ conflicting construction (ascending id). ``Built`` is *created* after the signal
 Builder policy: a builder settler is required for setup builds
 (``settlers.builder_required == "setup_only"``) or always (``"always"``). It must
 be the player's settler, at rest (``movement.settler_at_rest``) on the target
-vertex or an end of the target edge, and not already building. Sea routes never
+vertex or an end of the target edge, and not already building. With
+``settlers.build_reach_edges`` = n (stage 3) it may also stand up to n edges away
+(along land corners). Sea routes never
 need a builder. With no
 ``settler`` in the command, the lowest-id matching settler is used.
 
@@ -72,10 +74,16 @@ def builder_required(state: GameState, setup: bool) -> bool:
 
 
 def builder_spots(state: GameState, kind: BuildKind, target: int) -> tuple[int, ...]:
-    """Vertices a builder may stand on: the target vertex, or both ends of the edge."""
-    if kind is BuildKind.ROAD:
-        return tuple(state.board.board.edge_vertices[target])
-    return (target,)
+    """Vertices a builder may stand on: the target vertex, or both ends of the edge, and
+    the land corners up to ``settlers.build_reach_edges`` edges from them (sorted)."""
+    board = state.board.board
+    spots = set(board.edge_vertices[target]) if kind is BuildKind.ROAD else {target}
+    land = set(board.land_vertices)
+    ring = set(spots)
+    for _ in range(state.settings.settlers.build_reach_edges):
+        ring = {n for v in ring for n in board.vertex_neighbors[v] if n in land} - spots
+        spots |= ring
+    return tuple(sorted(spots))
 
 
 def _busy_settlers(state: GameState) -> set[int]:

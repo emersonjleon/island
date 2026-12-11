@@ -2714,3 +2714,11 @@ msgstr "向指定玩家报价"
 #: lobby/setting_labels.py
 msgid "A player may make an offer that only the players they choose can accept."
 msgstr "玩家可以发出只有其指定的玩家才能接受的报价。"
+
+#: lobby/setting_labels.py
+msgid "How far a settler can build (edges)"
+msgstr "定居者可建造的距离（边数）"
+
+#: lobby/setting_labels.py
+msgid "0: the settler stands on the site. 1 to 3: it may also build from that many roads away."
+msgstr "0：定居者必须站在建造地点。1 到 3：也可以在相隔这么多条道路的位置建造。"

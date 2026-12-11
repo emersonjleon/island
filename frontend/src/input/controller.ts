@@ -10,6 +10,7 @@ import { type Action, type Bindings, comboOf, keymap } from "./bindings";
 import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
 import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
+import { builderSpots } from "../state/settlers";
 
 export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route" | "boat";
 /** What a pick mode places: a building, or the robber (knight card). */
@@ -536,7 +537,6 @@ export class InputController {
     return settlers?.builder_required === "always";
   }
 
-  /** Build ``kind`` at ``target``: build now if a settler stands there, else walk one there first. */
   /** Knight card, or placing the robber after a 7: pick the hex the robber goes to (the HUD then sends it). */
   startRobber(card: RobberPick = "knight"): void {
     this.robberCard = card;
@@ -544,6 +544,8 @@ export class InputController {
     this.toggleMode("robber");
   }
 
+  /** Build ``kind`` at ``target``: build now if a settler stands there (or within
+   * ``settlers.build_reach_edges``), else walk one there first. */
   build(kind: ModeKind, target: number): void {
     this.setMode(null);
     if (kind === "robber") { this.opts.onRobber?.(target, this.robberCard); return; }
@@ -555,7 +557,7 @@ export class InputController {
       : { a: "build", kind: kind as BuildKind, vertex: target };
     // Sea routes and fishing boats are built from the network: they never need a settler.
     if (!this.builderRequired() || kind === "route" || kind === "boat") { this.send(where); return; }
-    const spots = onEdge(kind) ? [...board.edges[target]!.v] : [target];
+    const spots = builderSpots(board, this.opts.store.settings, onEdge(kind), target);
     const pool = this.selectedSettlers().filter((s) => !this.busy(s.id));
     const free = pool.length ? pool : this.mine().filter((s) => !this.busy(s.id));
     const ready = free.find((s) => this.atRest(s) && spots.includes(s.vertex));

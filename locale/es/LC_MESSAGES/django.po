@@ -2907,3 +2907,11 @@ msgstr "Ofertas a jugadores elegidos"
 #: lobby/setting_labels.py
 msgid "A player may make an offer that only the players they choose can accept."
 msgstr "Un jugador puede hacer una oferta que solo pueden aceptar los jugadores que elija."
+
+#: lobby/setting_labels.py
+msgid "How far a settler can build (edges)"
+msgstr "Hasta dónde puede construir un colono (aristas)"
+
+#: lobby/setting_labels.py
+msgid "0: the settler stands on the site. 1 to 3: it may also build from that many roads away."
+msgstr "0: el colono debe estar en el sitio. De 1 a 3: también puede construir desde esa cantidad de caminos de distancia."
