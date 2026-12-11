@@ -162,6 +162,8 @@ Split in two pull requests.
   Private trade offers (2026-12-10): with `trading.private_offers` an offer may name the
   players who alone can accept it; `visibility.trade_offers` decides whether everyone still
   sees it (`public`) or only the poster and those players (`private`).
+  Building from a distance (`settlers.build_reach_edges`, 2026-12-11): a builder settler
+  may stand up to that many edges (along land corners) from the site.
 
 ## Order and dependencies
 

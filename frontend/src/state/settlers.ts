@@ -1,12 +1,26 @@
 // Settlers variation (stage 3): buying settlers and their gathering numbers, read
 // from the game settings the server sent. Mirrors engine/rules/settlers.py.
-import type { GameStateView } from "../protocol/types";
+import type { BoardMsg, GameStateView } from "../protocol/types";
 
 type Settings = Record<string, unknown>;
 
 function group(settings: Settings): Record<string, unknown> {
   const g = settings["settlers"];
   return g && typeof g === "object" ? (g as Record<string, unknown>) : {};
+}
+
+/** Corners a settler may build ``target`` from: the corner itself (both ends of an edge),
+ * plus the land corners up to ``settlers.build_reach_edges`` edges away. Mirrors
+ * engine/rules/construction.builder_spots. */
+export function builderSpots(board: BoardMsg, settings: Settings, onEdge: boolean, target: number): number[] {
+  const spots = new Set<number>(onEdge ? board.edges[target]!.v : [target]);
+  const land = (v: number) => (board.vertices[v]?.hexes ?? []).some((h) => board.hexes[h]?.land);
+  let ring = [...spots];
+  for (let i = 0; i < num(settings, "build_reach_edges"); i++) {
+    ring = [...new Set(ring.flatMap((v) => board.vertices[v]?.adj_v ?? []))].filter((n) => !spots.has(n) && land(n));
+    ring.forEach((n) => spots.add(n));
+  }
+  return [...spots].sort((a, b) => a - b);
 }
 
 /** Settlers stay after setup, so players can buy more (engine: leave_after_setup off). */

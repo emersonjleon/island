@@ -187,6 +187,8 @@ LABELS = {
     "settlers.ms_per_edge": (_("Seconds a settler takes per road length"), ""),
     "settlers.road_speed_pct": (_("Settler speed on own roads (%)"), ""),
     "settlers.builder_required": (_("When a settler must stand on the site"), ""),
+    "settlers.build_reach_edges": (_("How far a settler can build (edges)"),
+                                   _("0: the settler stands on the site. 1 to 3: it may also build from that many roads away.")),
     "settlers.start_count": (_("Settlers at the start"), ""),
     "settlers.max": (_("Most settlers per player"), _("A hard cap, on top of the settlers each building allows.")),
     "settlers.per_settlement": (_("Settlers allowed per settlement"), ""),
