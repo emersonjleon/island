@@ -2843,12 +2843,6 @@ msgstr "Archipiélago"
 msgid "A starting island with 6 small islets around it. Sea routes are on to reach them."
 msgstr "Una isla inicial con 6 islotes pequeños alrededor. Las rutas marítimas se activan para llegar a ellos."
 
-msgid "Islets around the starting island"
-msgstr "Islotes alrededor de la isla inicial"
-
-msgid "Sea routes (sailing)"
-msgstr "Rutas marítimas (navegación)"
-
 #, python-format
 msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
 msgstr "Crea tus partidas en la <a href=\"%(lobby_url)s\">sala de espera</a>"

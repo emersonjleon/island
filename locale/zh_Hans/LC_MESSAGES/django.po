@@ -2650,12 +2650,6 @@ msgstr "群岛"
 msgid "A starting island with 6 small islets around it. Sea routes are on to reach them."
 msgstr "起始岛周围有 6 个小岛。开启海上航线以到达它们。"
 
-msgid "Islets around the starting island"
-msgstr "起始岛周围的小岛"
-
-msgid "Sea routes (sailing)"
-msgstr "海上航线（航行）"
-
 #, python-format
 msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
 msgstr "在<a href=\"%(lobby_url)s\">大厅</a>创建你的游戏"
