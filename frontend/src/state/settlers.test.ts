@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { GameStateView } from "../protocol/types";
-import { buySettlerBlock, gatherNumbers, ownGatherNumbers, settlerLimit, settlersStay } from "./settlers";
+import type { BoardMsg, GameStateView } from "../protocol/types";
+import { fixture } from "../testing/fixtures";
+import { buySettlerBlock, builderSpots, gatherNumbers, ownGatherNumbers, settlerLimit, settlersStay } from "./settlers";
 
 const SETTINGS = { settlers: { leave_after_setup: false, max: 3, gather: true, gather_rolls: [[3], [11], [2, 12]] } };
 
@@ -12,6 +13,15 @@ function state(settlers: number[], done = true): GameStateView {
 }
 
 describe("settlers", () => {
+  it("finds the corners a settler builds from, like the engine", () => {
+    const board = fixture<BoardMsg>("board.json");
+    const reach = (n: number) => ({ settlers: { build_reach_edges: n } });
+    expect(builderSpots(board, {}, false, 47)).toEqual([47]);
+    expect(builderSpots(board, reach(1), false, 47)).toEqual([46, 47, 60, 62]);
+    expect(builderSpots(board, reach(2), false, 47)).toEqual([31, 33, 45, 46, 47, 49, 60, 61, 62, 63]);
+    expect(builderSpots(board, reach(2), true, 60)).toEqual([37, 38, 39, 52, 53]);
+  });
+
   it("reads the settings", () => {
     expect(settlersStay(SETTINGS)).toBe(true);
     expect(settlersStay({ settlers: { leave_after_setup: true } })).toBe(false);

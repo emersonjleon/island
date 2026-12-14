@@ -114,6 +114,8 @@ export function logLine(
       return { text: t(stayed ? "events:robber_stayed" : "events:robber_moved"), seat: null };
     }
     case "robber_choice": return { text: tw("robber_choice", { who }), seat };
+    case "game_paused": return { text: tw("game_paused", { who }), seat };
+    case "game_resumed": return { text: t(`events:game_resumed_${String(ev.reason ?? "host")}`, { who }), seat };
     case "robber_placed": {
       const victim = typeof ev.victim === "number" ? (ev.victim === viewer ? t("hud:youObject") : name(ev.victim)) : null;
       return { text: victim && ev.stolen ? tw("robber_placed_robbed", { who, victim, count: ev.stolen }) : tw("robber_placed", { who }), seat };

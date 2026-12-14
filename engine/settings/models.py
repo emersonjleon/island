@@ -50,6 +50,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "visibility.scores=hidden_until_end", "robber.steal_rounding=ceil",
     "robber.move_on_seven=player", "robber.seven_mover", "robber.seven_move_ms", "robber.seven_steal",
     "robber.adjacency_timing=after_move", "trading.private_offers", "visibility.trade_offers=private",
+    "settlers.build_reach_edges", "clock.host_pause", "clock.max_pause_ms",
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
@@ -257,6 +258,10 @@ class ClockSettings(_Group):
     start_trigger: StartTrigger = setting(StartTrigger.FIRST_SETTLEMENT, label="settings.clock.start_trigger")
     pause_after_seven_ms: int = setting(0, label="settings.clock.pause_after_seven_ms", stage=3, ge=0, le=60000)
     allow_vote_pause: bool = setting(False, label="settings.clock.allow_vote_pause", stage=3)
+    host_pause: bool = setting(True, label="settings.clock.host_pause", stage=3)
+    """The person who created the game may pause it (and resume it); game time stops meanwhile."""
+    max_pause_ms: int = setting(120000, label="settings.clock.max_pause_ms", stage=3, ge=10000, le=_MAX_MS)
+    """With other people in the game, a pause ends by itself after this long (real time)."""
     setup_pick_timer_ms: int | None = setting(None, label="settings.clock.setup_pick_timer_ms", stage=3,
                                               ge=1000, le=600000)
 

@@ -346,6 +346,20 @@
       "title": "MoveSettler",
       "type": "object"
     },
+    "Pause": {
+      "additionalProperties": false,
+      "description": "The game's creator stops the game clock (stage 3, ``clock.host_pause``).",
+      "properties": {
+        "a": {
+          "const": "pause",
+          "default": "pause",
+          "title": "A",
+          "type": "string"
+        }
+      },
+      "title": "Pause",
+      "type": "object"
+    },
     "PlayDevCard": {
       "additionalProperties": false,
       "description": "Play a development card (stage 2). Fields by card:\n\n* ``knight`` / ``veteran_knight`` / ``elite_knight``: ``hex`` (where the robber\n  goes) and, when several players could be robbed there, ``victim``;\n* ``year_of_plenty`` / ``bountiful_harvest``: ``resources`` (one entry per card\n  taken, repeats allowed);\n* ``architect``: ``resources``, the cards taken off the next city or megacity;\n* ``monopoly``: ``resource``;\n* any other card: nothing else.\n\nWhether the right fields are given for the card is a rule check (``dev.*`` codes).",
@@ -504,6 +518,25 @@
       ],
       "title": "Resource",
       "type": "string"
+    },
+    "Resume": {
+      "additionalProperties": false,
+      "description": "The game's creator starts the clock again. ``auto``: the game host ends a pause that\nreached ``clock.max_pause_ms``.",
+      "properties": {
+        "a": {
+          "const": "resume",
+          "default": "resume",
+          "title": "A",
+          "type": "string"
+        },
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        }
+      },
+      "title": "Resume",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -519,9 +552,11 @@
       "cancel_offer": "#/$defs/CancelOffer",
       "move_robber": "#/$defs/MoveRobber",
       "move_settler": "#/$defs/MoveSettler",
+      "pause": "#/$defs/Pause",
       "play_dev_card": "#/$defs/PlayDevCard",
       "post_offer": "#/$defs/PostOffer",
-      "resign": "#/$defs/Resign"
+      "resign": "#/$defs/Resign",
+      "resume": "#/$defs/Resume"
     },
     "propertyName": "a"
   },
@@ -564,6 +599,12 @@
     },
     {
       "$ref": "#/$defs/MoveRobber"
+    },
+    {
+      "$ref": "#/$defs/Pause"
+    },
+    {
+      "$ref": "#/$defs/Resume"
     },
     {
       "$ref": "#/$defs/Resign"

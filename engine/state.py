@@ -45,6 +45,7 @@ class SeatInfo:
     user_id: int | None
     name: str
     colour: str
+    host: bool = False     # the person who created the game (may pause it, stage 3)
 
 
 @dataclass

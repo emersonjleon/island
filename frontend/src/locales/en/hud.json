@@ -374,5 +374,12 @@
   "robberChoice": {
     "you": "Place the raider ({{secs}} s)",
     "other": "{{who}} is placing the raider ({{secs}} s)"
+  },
+  "pause": {
+    "pause": "Pause the game",
+    "resume": "Resume",
+    "by": "{{who}} paused the game",
+    "byYou": "You paused the game",
+    "left": "resumes in {{time}}"
   }
 }

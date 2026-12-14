@@ -2714,3 +2714,27 @@ msgstr "向指定玩家报价"
 #: lobby/setting_labels.py
 msgid "A player may make an offer that only the players they choose can accept."
 msgstr "玩家可以发出只有其指定的玩家才能接受的报价。"
+
+#: lobby/setting_labels.py
+msgid "How far a settler can build (edges)"
+msgstr "定居者可建造的距离（边数）"
+
+#: lobby/setting_labels.py
+msgid "0: the settler stands on the site. 1 to 3: it may also build from that many roads away."
+msgstr "0：定居者必须站在建造地点。1 到 3：也可以在相隔这么多条道路的位置建造。"
+
+#: lobby/setting_labels.py
+msgid "The creator may pause the game"
+msgstr "创建者可以暂停游戏"
+
+#: lobby/setting_labels.py
+msgid "Only the player who created the game can pause it and resume it."
+msgstr "只有创建游戏的玩家可以暂停和继续游戏。"
+
+#: lobby/setting_labels.py
+msgid "Longest pause with other people playing (seconds)"
+msgstr "有其他真人玩家时的最长暂停（秒）"
+
+#: lobby/setting_labels.py
+msgid "With only computer players besides the creator, a pause has no limit."
+msgstr "如果除创建者外只有电脑玩家，暂停没有时限。"

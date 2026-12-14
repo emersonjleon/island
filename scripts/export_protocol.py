@@ -122,7 +122,7 @@ def fixtures() -> dict[str, Any]:
                      board=standard_board(), on_events=fog_batches.append)
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
-    ages_batches = _ages_batches() + _islands_batches() + _seven_mover_batches()
+    ages_batches = _ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -204,6 +204,14 @@ def _seven_mover_batches() -> list[tuple[list[Any], Any]]:
     while not sim.state.finished and not any(e.k == "robber_placed" for b in batches for e in b):
         sim.step()
     return [(b, sim.state) for b in batches]
+
+
+def _pause_batches() -> list[tuple[list[Any], Any]]:
+    """The creator (seat 0) pauses a game in its setup and resumes it."""
+    seats = make_seats(FIXTURE_SEATS)
+    seats[0].host = True
+    st, _ = game.new_game(make_settings(), seats, FIXTURE_SEED, board=standard_board())
+    return [(game.apply(st, 0, {"a": "pause"}, 0), st), (game.apply(st, 0, {"a": "resume"}, 0), st)]
 
 
 def age_state_of(state: Any) -> int:

@@ -81,7 +81,8 @@ def _dump_player(p: PlayerState) -> dict[str, Any]:
     i = p.info
     return {
         "seat": p.seat,
-        "info": {"seat": i.seat, "user_id": i.user_id, "name": i.name, "colour": i.colour},
+        "info": {"seat": i.seat, "user_id": i.user_id, "name": i.name, "colour": i.colour,
+                 **({"host": True} if i.host else {})},
         "hand": _res(p.hand), "pieces_left": _kinds(p.pieces_left), "setup_remaining": _kinds(p.setup_remaining),
         "setup_done": p.setup_done, "last_setup_settlement": p.last_setup_settlement,
         "setup_settlements_built": p.setup_settlements_built, "points": p.points,

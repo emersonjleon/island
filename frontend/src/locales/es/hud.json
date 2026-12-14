@@ -374,5 +374,12 @@
   "robberChoice": {
     "you": "Coloca al saqueador ({{secs}} s)",
     "other": "{{who}} está colocando al saqueador ({{secs}} s)"
+  },
+  "pause": {
+    "pause": "Pausar la partida",
+    "resume": "Reanudar",
+    "by": "{{who}} pausó la partida",
+    "byYou": "Pausaste la partida",
+    "left": "sigue en {{time}}"
   }
 }

@@ -164,7 +164,15 @@ export class GameConnection {
         return;
       default:
         if (this.opts.store.apply(msg) === "gap") this.sync();
+        this.followPause();
     }
+  }
+
+  /** Stop the local game clock while the game is paused (creator's pause). */
+  private followPause(): void {
+    const pause = this.opts.store.state?.pause;
+    if (pause?.paused && !this.clock.frozen) this.clock.freeze(pause.at ?? this.clock.now());
+    else if (!pause?.paused && this.clock.frozen) this.clock.unfreeze();
   }
 
   private observeTime(msg: ServerMsg): void {

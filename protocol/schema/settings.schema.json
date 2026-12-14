@@ -762,6 +762,24 @@
           "title": "Dice Sides",
           "type": "integer"
         },
+        "host_pause": {
+          "default": true,
+          "description": "The person who created the game may pause it (and resume it); game time stops meanwhile.",
+          "label": "settings.clock.host_pause",
+          "stage": 3,
+          "title": "Host Pause",
+          "type": "boolean"
+        },
+        "max_pause_ms": {
+          "default": 120000,
+          "description": "With other people in the game, a pause ends by itself after this long (real time).",
+          "label": "settings.clock.max_pause_ms",
+          "maximum": 3600000,
+          "minimum": 10000,
+          "stage": 3,
+          "title": "Max Pause Ms",
+          "type": "integer"
+        },
         "pause_after_seven_ms": {
           "default": 0,
           "label": "settings.clock.pause_after_seven_ms",
@@ -2793,6 +2811,8 @@
     "build.time_ms.route",
     "clock.deck_reshuffle_at",
     "clock.dice_mode=deck",
+    "clock.host_pause",
+    "clock.max_pause_ms",
     "clock.pause_after_seven_ms",
     "economy.costs.boat",
     "economy.costs.route",
@@ -2811,6 +2831,7 @@
     "robber.steal_rounding=ceil",
     "robber.stolen_to_bank",
     "settlers.block_robber",
+    "settlers.build_reach_edges",
     "settlers.builder_required=always",
     "settlers.gather",
     "settlers.gather_cards",

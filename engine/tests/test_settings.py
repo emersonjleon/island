@@ -212,7 +212,7 @@ class StageTest(unittest.TestCase):
 
     def test_later_stage_field_rejected(self) -> None:
         for raw, field in (({"clock": {"allow_vote_pause": True}}, "clock.allow_vote_pause"),
-                           ({"settlers": {"build_reach_edges": 1}}, "settlers.build_reach_edges"),
+                           ({"clock": {"setup_pick_timer_ms": 5000}}, "clock.setup_pick_timer_ms"),
                            ({"visibility": {"hidden_numbers": False, "dev_cards": "counts"},
                              "clock": {"dice_sides": 8}}, "clock.dice_sides")):
             with self.subTest(field=field), self.assertRaises(ValidationError) as ctx:

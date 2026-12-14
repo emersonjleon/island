@@ -41,4 +41,18 @@ describe("ServerClock", () => {
     clock.sample(100, 70_000);
     expect(clock.now()).toBe(60_350);
   });
+
+  it("stands still while the game is paused and goes on from there", () => {
+    let local = 0;
+    const clock = new ServerClock(() => local);
+    clock.hint(10_000);
+    local = 500;
+    clock.freeze(10_500);
+    local = 90_000;
+    clock.sample(89_900, 10_500); // pongs during the pause carry the frozen time: ignored
+    expect(clock.now()).toBe(10_500);
+    clock.unfreeze();
+    local = 90_200;
+    expect(clock.now()).toBe(10_700);
+  });
 });

@@ -26,6 +26,7 @@ class GameRunner:
         self.clock = clock or MonotonicClock(core.state.now_ms)
         self.inbox: asyncio.Queue = asyncio.Queue()
         self._last_flush = self.clock.now()
+        self._pause_wall: int | None = None  # wall time the current pause started (this process)
 
     async def send(self, out: list[Outgoing]) -> None:
         for o in out:
@@ -34,7 +35,40 @@ class GameRunner:
             else:
                 await self.layer.send(o.target, o.message)
 
+    # ----------------------------------------------------------- creator's pause
+    def _pause(self) -> dict[str, Any]:
+        return self.core.state.ext.get("pause") or {}
+
+    def _sync_pause(self) -> None:
+        """Freeze the game clock while the game is paused and start it again after."""
+        if self._pause().get("paused"):
+            if not self.clock.frozen:
+                self.clock.freeze(self.core.state.now_ms)
+            if self._pause_wall is None:
+                self._pause_wall = self.clock.wall_ms()
+        else:
+            self._pause_wall = None
+            if self.clock.frozen:
+                self.clock.unfreeze()
+
+    def _pause_left_ms(self) -> int | None:
+        """Wall ms until a limited pause ends by itself (None: no limit or not paused)."""
+        p = self._pause()
+        if not p.get("paused") or p.get("limit_ms") is None or self._pause_wall is None:
+            return None
+        return max(0, self._pause_wall + p["limit_ms"] - self.clock.wall_ms())
+
+    def _end_pause_if_due(self, now: int) -> list[Outgoing]:
+        left = self._pause_left_ms()
+        if left is None or left > 0:
+            return []
+        return self.core.intent(now, {"seat": self._pause()["by"], "payload": {"a": "resume", "auto": True}})
+
     def _timeout(self) -> float:
+        limit = conf.get("MAX_IDLE_MS")
+        if self._pause().get("paused"):
+            left = self._pause_left_ms()
+            return (limit if left is None else min(left, limit)) / 1000
         now = self.clock.now()
         wake = self.core.next_wakeup()
         limit = conf.get("MAX_IDLE_MS")
@@ -42,7 +76,10 @@ class GameRunner:
         return delay / 1000
 
     async def step(self, item: dict[str, Any] | None) -> None:
-        """Fire due timers, handle one inbox item, persist when due."""
+        """Fire due timers, handle one inbox item, persist when due.
+
+        While the game is paused the clock stands still and bots and housekeeping rest."""
+        self._sync_pause()
         now = self.clock.now()
         out = self.core.advance(now)
         if item is not None:
@@ -51,8 +88,12 @@ class GameRunner:
                 out += self.core.intent(now, item)
             elif kind == "game.sync":
                 out += self.core.sync(item)
-        out += self.core.bots_act(now)
-        out += self.core.housekeeping(now)
+        self._sync_pause()
+        out += self._end_pause_if_due(now)
+        self._sync_pause()
+        if not self._pause().get("paused"):
+            out += self.core.bots_act(now)
+            out += self.core.housekeeping(now)
         await self.send(out)
         await self.persist()
 

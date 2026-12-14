@@ -3,7 +3,7 @@
 // store and sends intents; it never changes game state itself.
 import type { TFunction } from "i18next";
 import { render } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 import type { Action, Bindings } from "../input/bindings";
 import type { ModeInfo } from "../input/controller";
@@ -266,6 +266,8 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
     body = <span>{t(feed.link === "connecting" && !s ? "connecting" : "reconnecting")}</span>;
   } else if (!s) {
     body = <span>{t("loading")}</span>;
+  } else if (s.pause?.paused) {
+    body = <PauseBanner {...props} />;
   } else if (feed.mode) {
     const help = !feed.mode.count ? "input:mode.none" : feed.mode.kind === "robber" ? "input:mode.robberHelp"
       : feed.mode.prompt ? (props.touch ? "input:mode.setupRoadTouch" : "input:mode.setupRoadHelp")
@@ -334,7 +336,36 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
       </>
     );
   }
-  return <div class={`hud-panel hud-clock${feed.mode && s ? " in-mode" : ""}`} role="status">{body}</div>;
+  const canPause = !!s && feed.link === "open" && s.phase !== "finished" && !s.pause?.paused
+    && s.pause?.host !== null && s.pause?.host !== undefined && s.pause.host === store.seat;
+  return (
+    <div class={`hud-panel hud-clock${feed.mode && s ? " in-mode" : ""}${s?.pause?.paused ? " paused" : ""}`} role="status">
+      {body}
+      {canPause && (
+        <button type="button" class="hud-pause" onClick={() => props.send({ a: "pause" })}
+                aria-label={t("hud:pause.pause")} title={t("hud:pause.pause")}>⏸</button>
+      )}
+    </div>
+  );
+}
+
+/** The game is paused by its creator: who, how long it may still last, and (for them) a resume button. */
+function PauseBanner(props: HudProps) {
+  const { store, t } = props;
+  const pause = props.store.state!.pause!;
+  // The limit runs in real time, from when this page first saw the pause.
+  const seen = useRef<{ at: number | null; since: number }>({ at: null, since: 0 });
+  if (seen.current.at !== pause.at) seen.current = { at: pause.at, since: Date.now() };
+  const left = pause.limit_ms === null ? null : Math.max(0, pause.limit_ms - (Date.now() - seen.current.since));
+  const mine = pause.by === store.seat;
+  const who = pause.by === null ? "?" : store.player(pause.by)?.name ?? "?";
+  return (
+    <>
+      <strong class="hud-paused">⏸ {mine ? t("hud:pause.byYou") : t("hud:pause.by", { who })}</strong>
+      {left !== null && <span class="hud-pause-left">{t("hud:pause.left", { time: clockText(left + 999) })}</span>}
+      {mine && <button type="button" class="primary" onClick={() => props.send({ a: "resume" })}>{t("hud:pause.resume")}</button>}
+    </>
+  );
 }
 
 function Ring({ share, label, title }: { share: number; label: string; title: string }) {

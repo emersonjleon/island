@@ -15,7 +15,8 @@ class EditorTests(TestCase):
         self.assertGreater(len(paths), 70)
         self.assertTrue({"visibility.map", "visibility.hidden_numbers", "visibility.sight.city"} <= paths)
         self.assertTrue({"settlers.gather", "settlers.block_robber", "settlers.leave_after_setup", "settlers.max",
-                         "economy.costs.settler", "settlers.builder_required", "robber.fish_ransom"} <= paths)
+                         "economy.costs.settler", "settlers.builder_required", "robber.fish_ransom",
+                         "settlers.build_reach_edges"} <= paths)
         self.assertTrue({"clock.dice_mode", "clock.deck_reshuffle_at", "clock.pause_after_seven_ms",
                          "victory.time_limit_ms", "visibility.scores", "robber.steal_rounding",
                          "robber.move_on_seven", "robber.adjacency_timing", "robber.seven_mover",

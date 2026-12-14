@@ -34,7 +34,8 @@
     "time_backwards": "Clock error, please reload the page",
     "not_running": "The game isn't running",
     "busy": "The server is busy, try that again",
-    "resigned": "You resigned: you can no longer play in this game"
+    "resigned": "You resigned: you can no longer play in this game",
+    "paused": "The game is paused"
   },
   "movement": {
     "not_land": "Settlers can only walk on land",
@@ -129,5 +130,11 @@
     "blocked_by_settler": "A settler guards that hex: the raider can't go there",
     "need_victim": "Choose whom to rob",
     "bad_victim": "That player has no building next to that hex"
+  },
+  "pause": {
+    "disabled": "Pausing is off in this game",
+    "not_host": "Only the player who created the game can pause it",
+    "already": "The game is already paused",
+    "not_paused": "The game isn't paused"
   }
 }

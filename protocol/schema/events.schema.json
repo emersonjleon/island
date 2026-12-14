@@ -676,6 +676,80 @@
       "title": "GameOver",
       "type": "object"
     },
+    "GamePaused": {
+      "additionalProperties": false,
+      "description": "The game's creator (``seat``) paused the game: game time stands still. ``limit_ms``: the\npause ends by itself after this much real time (None: only when they resume it).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "game_paused",
+          "default": "game_paused",
+          "title": "K",
+          "type": "string"
+        },
+        "limit_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Ms"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "seat"
+      ],
+      "title": "GamePaused",
+      "type": "object"
+    },
+    "GameResumed": {
+      "additionalProperties": false,
+      "description": "The game goes on. ``reason``: ``\"host\"`` (the creator resumed it), ``\"time\"`` (the\npause reached its limit) or ``\"left\"`` (the creator left the game).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "game_resumed",
+          "default": "game_resumed",
+          "title": "K",
+          "type": "string"
+        },
+        "reason": {
+          "default": "host",
+          "enum": [
+            "host",
+            "time",
+            "left"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "seat"
+      ],
+      "title": "GameResumed",
+      "type": "object"
+    },
     "Hand": {
       "additionalProperties": false,
       "description": "A player's full hand after a change (resulting values).",
@@ -1875,6 +1949,8 @@
       "dev_card_played": "#/$defs/DevCardPlayed",
       "dice_rolled": "#/$defs/DiceRolled",
       "game_over": "#/$defs/GameOver",
+      "game_paused": "#/$defs/GamePaused",
+      "game_resumed": "#/$defs/GameResumed",
       "hand": "#/$defs/Hand",
       "island_dominion": "#/$defs/IslandDominion",
       "largest_army": "#/$defs/LargestArmy",
@@ -2022,6 +2098,12 @@
     },
     {
       "$ref": "#/$defs/IslandDominion"
+    },
+    {
+      "$ref": "#/$defs/GamePaused"
+    },
+    {
+      "$ref": "#/$defs/GameResumed"
     }
   ]
 }

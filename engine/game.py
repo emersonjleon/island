@@ -81,11 +81,14 @@ SIG_PRODUCED = "produced"
 """Emitted by production after a roll paid out. kwargs: ``gains: dict[int, dict[Resource, int]]``
 (seat -> cards received, non-zero only). Listener: stats (totals per player)."""
 
+PAUSE_ALLOWED = frozenset({"pause", "resume", "resign"})
+"""Commands accepted while the game is paused (``engine.rules.pause``); others get ``game.paused``."""
+
 RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion",
+    "largest_population", "dominion", "pause",
 )
 
 
@@ -264,6 +267,8 @@ def apply(state: GameState, seat: int, raw_or_cmd: Any, now_ms: int) -> list[Eve
     if state.players[seat].resigned:
         raise RuleError("game.resigned", {"seat": seat})
     cmd = parse_command(raw_or_cmd)
+    if state.ext.get("pause", {}).get("paused") and cmd.a not in PAUSE_ALLOWED:
+        raise RuleError("game.paused")
     handler = _REG.commands.get(cmd.a)
     if handler is None:
         raise RuleError("command.unsupported", {"action": cmd.a})
