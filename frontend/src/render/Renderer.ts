@@ -8,6 +8,7 @@ export type PickResult =
   | { kind: "edge"; id: number }
   | { kind: "hex"; id: number }
   | { kind: "settler"; id: number }
+  | { kind: "boat"; id: number }
   | null;
 
 export interface Overlays {
@@ -25,6 +26,8 @@ export interface Overlays {
   hexes?: number[];
   focusHex?: number | null;
   selectedSettlers?: number[];
+  /** The own fishing boat picked to sail. */
+  selectedBoat?: number | null;
 }
 
 /** What the camera frames: the starting island, or every island. */

@@ -15,7 +15,8 @@ Build modes (per player and kind, see :func:`build_mode`):
   island the player starts on (:mod:`engine.rules.start_islands`), where the settlers land.
 * ``"network"`` -- after the player's own setup (or during it when
   ``setup.network_build_during_setup``). Settlement: land, empty, distance rule,
-  touches an own finished road. Road: land, empty, touches an own building, or an
+  touches an own finished road (or, with ``navigation.settler_founds_coast``, has an own
+  settler at rest on it, on the coast of an island other than the starting one). Road: land, empty, touches an own building, or an
   own road at an end vertex that holds no opponent building. City: replaces an own
   finished settlement. Megacity: replaces an own finished city.
 
@@ -27,15 +28,16 @@ without an opponent building, a settlement may stand at the end of either, and a
 holds a road or a route, never both.
 
 Fishing boats (``navigation.enabled``; with ages ``ages.unlock.boat``) are built in network
-mode on a launch corner: a coast vertex holding an own building or the end of an own road,
-with an own finished sea route leaving it. One boat per corner (Emerson, Dec 10, 2026).
+mode out at sea: on a sea corner (touching no land) at an end of an own finished sea route,
+where no boat stands or is heading. They sail from there (:mod:`engine.rules.boats`; Emerson,
+Dec 14, 2026: boats out at sea, one stopped per corner).
 
 In-progress constructions of *other* players never block a target (first to
 finish wins); the same player cannot build the same kind on the same target twice.
 
 Reject codes (``RuleError.code``; params always include ``kind`` and ``target``):
 ``build.not_land``, ``build.occupied``, ``build.distance_rule``,
-``build.not_connected``, ``build.road_needs_settlement``, ``build.not_sea``, ``build.no_navigation``, ``build.not_start_island``,
+``build.not_connected``, ``build.road_needs_settlement``, ``build.not_sea``, ``build.boat_needs_route``, ``build.no_navigation``, ``build.not_start_island``,
 ``build.not_own_settlement``, ``build.not_own_city``, ``build.setup_unfinished``, ``build.setup_limit``,
 ``build.already_building``, ``build.no_piece``, ``build.cannot_afford``
 (``missing``: resource -> count).
@@ -48,7 +50,7 @@ from engine.board.topology import land_islands
 from engine.errors import RuleError
 from engine.events import Buildable, Event
 from engine.game import after_step
-from engine.rules import age_state, dev_effects
+from engine.rules import age_state, boats, dev_effects
 from engine.rules.start_islands import home_island
 from engine.settings.enums import BuildKind, Resource
 from engine.state import GameState, PlayerState
@@ -57,7 +59,7 @@ from engine.views import register_buildable_provider
 __all__ = [
     "Mode", "SETUP", "NETWORK", "BUILDABLE_ORDER",
     "cost_of", "free_roads", "free_routes", "build_cost", "missing_resources", "can_afford", "pending_setup", "build_mode", "mode_error",
-    "road_connected", "settlement_error", "road_error", "route_error", "boat_error", "launch_corner", "sea_edges", "city_error", "megacity_error", "placement_error",
+    "road_connected", "settlement_error", "road_error", "route_error", "boat_error", "boat_corners", "founds_coast", "sea_edges", "city_error", "megacity_error", "placement_error",
     "build_error", "check_build", "legal_targets", "buildable", "buildable_view", "update_buildable",
 ]
 
@@ -228,9 +230,26 @@ def settlement_error(state: GameState, seat: int, vertex: int, mode: Mode) -> Ru
         return _err("build.distance_rule", k, vertex)
     if mode == SETUP and not _on_start_island(state, seat, vertex):
         return _err("build.not_start_island", k, vertex)
-    if mode == NETWORK and not any(_own_line(state, seat, e) for e in board.vertex_edges[vertex]):
+    if mode == NETWORK and not any(_own_line(state, seat, e) for e in board.vertex_edges[vertex]) \
+            and not founds_coast(state, seat, vertex):
         return _err("build.not_connected", k, vertex)
     return None
+
+
+def founds_coast(state: GameState, seat: int, vertex: int) -> bool:
+    """``navigation.settler_founds_coast``: an own settler at rest on a coast corner of an
+    island other than the one the player starts on may build a settlement there without a road (Emerson,
+    Dec 14, 2026: optional; settlers carried by boat). The settler must stay until it is done."""
+    if not (state.settings.navigation.enabled and state.settings.navigation.settler_founds_coast):
+        return False
+    b = state.board.board
+    if vertex not in b.coastal_vertices:
+        return False
+    home = land_islands(b)[home_island(state, seat) or 0]
+    if any(h in home for h in b.vertex_hexes[vertex]):
+        return False
+    return any(s.seat == seat and s.vertex == vertex and s.boat is None and s.step is None and not s.path
+               for s in state.settlers.values())
 
 
 def road_error(state: GameState, seat: int, edge: int, mode: Mode, recheck: bool = False) -> RuleError | None:
@@ -265,25 +284,23 @@ def route_error(state: GameState, seat: int, edge: int) -> RuleError | None:
     return None
 
 
-def launch_corner(state: GameState, seat: int, v: int) -> bool:
-    """A coast vertex with an own building or own road end and an own finished sea route
-    leaving it: where ``seat`` may moor a fishing boat."""
-    b = state.board.board
-    if not (0 <= v < len(b.vertices)) or not b.land_vertex(v):
-        return False
-    edges = b.vertex_edges[v]
-    if not any(state.routes.get(e) == seat for e in edges):
-        return False
-    return _own_building_at(state, seat, v) or any(state.roads.get(e) == seat for e in edges)
-
-
 def boat_error(state: GameState, seat: int, vertex: int) -> RuleError | None:
     k = BuildKind.BOAT
-    if not launch_corner(state, seat, vertex):
-        return _err("build.not_launch_corner", k, vertex)
-    if vertex in state.boats:
+    b = state.board.board
+    if not boats.sea_corner(b, vertex):
+        return _err("build.not_sea", k, vertex)
+    if not any(state.routes.get(e) == seat for e in b.vertex_edges[vertex]):
+        return _err("build.boat_needs_route", k, vertex)
+    if vertex in boats.taken_corners(state):
         return _err("build.occupied", k, vertex)
     return None
+
+
+def boat_corners(state: GameState, seat: int) -> list[int]:
+    """Sea corners at an end of one of ``seat``'s sea routes, ascending."""
+    b = state.board.board
+    return sorted({v for e, s in state.routes.items() if s == seat for v in b.edge_vertices[e]
+                   if boats.sea_corner(b, v)})
 
 
 def city_error(state: GameState, seat: int, vertex: int) -> RuleError | None:
@@ -375,7 +392,7 @@ def legal_targets(state: GameState, seat: int, kind: BuildKind) -> list[int]:
     elif kind is BuildKind.ROUTE:
         candidates = sea_edges(state)
     elif kind is BuildKind.BOAT:
-        candidates = list(board.coastal_vertices)
+        candidates = boat_corners(state, seat)
     elif kind is BuildKind.SETTLEMENT:
         candidates = list(board.land_vertices)
     else:

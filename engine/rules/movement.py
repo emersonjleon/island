@@ -20,6 +20,7 @@ Reject codes of ``move_settler`` (params in brackets):
 * ``movement.unknown_vertex`` {vertex} -- id outside the board
 * ``movement.not_land`` {vertex} -- vertex touches no land hex
 * ``movement.unreachable`` {settler, from, to}
+* ``movement.aboard`` {settler} -- the settler is aboard a boat (see :mod:`engine.rules.boats`)
 """
 from __future__ import annotations
 
@@ -42,10 +43,10 @@ LANDING_ORDER = 50
 
 # ---------------------------------------------------------------------- query
 def settler_at_rest(state: GameState, settler_id: int) -> int | None:
-    """The settler's vertex if it exists, is not walking an edge and has no queued
-    path; otherwise None."""
+    """The settler's vertex if it exists, is not walking an edge, has no queued path and
+    is not aboard a boat; otherwise None."""
     s = state.settlers.get(settler_id)
-    if s is None or s.step is not None or s.path:
+    if s is None or s.step is not None or s.path or s.boat is not None:
         return None
     return s.vertex
 
@@ -105,6 +106,8 @@ def move_settler(state: GameState, seat: int, cmd: MoveSettler, now_ms: int) -> 
         raise RuleError("movement.unknown_settler", {"settler": cmd.settler})
     if s.seat != seat:
         raise RuleError("movement.not_your_settler", {"settler": cmd.settler})
+    if s.boat is not None:
+        raise RuleError("movement.aboard", {"settler": cmd.settler})
     board = state.board.board
     if cmd.to_vertex >= len(board.vertices):
         raise RuleError("movement.unknown_vertex", {"vertex": cmd.to_vertex})

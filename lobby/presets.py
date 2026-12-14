@@ -254,7 +254,6 @@ NOT_EDITABLE = frozenset({"settlers_stay", "islets", "archipelago"})
 STATS = [
     (_("Island size (land hexes)"), ("land_hexes",)),
     (_("Islets around the starting island"), ("islets",)),
-    (_("Islands of the archipelago"), ("archipelago",)),
     (_("Sea routes (sailing)"), ("navigation",)),
     (_("Points to win"), ("target",)),
     (_("Seconds between dice rolls"), ("roll_interval",)),

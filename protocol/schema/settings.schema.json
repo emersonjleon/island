@@ -1744,14 +1744,34 @@
       "additionalProperties": false,
       "description": "Sailing (islands design, WP41). With ages on, sea routes also need\n``ages.unlock.route`` (the Age of the Sea).",
       "properties": {
+        "boat_capacity": {
+          "default": 2,
+          "description": "Settlers one fishing boat carries at a time (0: boats carry nobody).",
+          "label": "settings.navigation.boat_capacity",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Boat Capacity",
+          "type": "integer"
+        },
         "boat_fish": {
           "default": 1,
-          "description": "Fish a fishing boat gets each time the number of a hex around it is rolled (and the\nrobber is not on that hex).",
+          "description": "Fish a fishing boat at rest gets each time the number of a hex around its sea corner\nis rolled (a fishing ground; and the robber is not on that hex).",
           "label": "settings.navigation.boat_fish",
           "maximum": 5,
           "minimum": 0,
           "stage": 1,
           "title": "Boat Fish",
+          "type": "integer"
+        },
+        "boat_ms_per_edge": {
+          "default": 1000,
+          "description": "Game ms a fishing boat takes to sail one edge between two sea corners.",
+          "label": "settings.navigation.boat_ms_per_edge",
+          "maximum": 60000,
+          "minimum": 100,
+          "stage": 1,
+          "title": "Boat Ms Per Edge",
           "type": "integer"
         },
         "enabled": {
@@ -1779,6 +1799,14 @@
           "stage": 1,
           "title": "Segments Per Purchase",
           "type": "integer"
+        },
+        "settler_founds_coast": {
+          "default": false,
+          "description": "A settler standing on the coast of an island other than the starting one may build a\nsettlement there without a road reaching it (Emerson, Dec 14, 2026: optional, off by default).",
+          "label": "settings.navigation.settler_founds_coast",
+          "stage": 1,
+          "title": "Settler Founds Coast",
+          "type": "boolean"
         }
       },
       "title": "NavigationSettings",

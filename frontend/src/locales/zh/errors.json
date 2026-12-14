@@ -2,6 +2,7 @@
   "generic": "现在无法这样做（{{code}}）",
   "build": {
     "already_building": "那里已经有东西在建造中",
+    "boat_needs_route": "渔船要在你的海上航线尽头的海上角落下水",
     "cannot_afford": "你没有足够的资源",
     "distance_rule": "离另一座村庄太近：两者之间至少要空出一个路口",
     "need_settler": "必须有拓荒者站在那里才能建造",
@@ -11,8 +12,7 @@
     "not_land": "只能在陆地上建造",
     "not_own_city": "那不是你的城市",
     "not_own_settlement": "那不是你的村庄",
-    "not_sea": "海上航线必须沿着海面修建",
-    "not_launch_corner": "渔船要停在你的海上航线从你的定居点或道路出发的海岸角落",
+    "not_sea": "海上航线和渔船只能在开阔海面上",
     "not_start_island": "开局时只能在起始岛上建造",
     "not_your_construction": "那不是你的建筑工地",
     "not_your_settler": "那不是你的拓荒者",
@@ -38,6 +38,7 @@
     "paused": "游戏已暂停"
   },
   "movement": {
+    "aboard": "这个拓荒者在船上：点击船旁的岸边让他上岸",
     "not_land": "拓荒者只能在陆地上行走",
     "not_your_settler": "那不是你的拓荒者",
     "unknown_settler": "那个拓荒者已经不存在了",
@@ -136,5 +137,19 @@
     "not_host": "只有创建游戏的玩家可以暂停",
     "already": "游戏已经暂停",
     "not_paused": "游戏没有暂停"
+  },
+  "boat": {
+    "unknown": "这艘船已不存在",
+    "not_yours": "这不是你的船",
+    "not_sea": "船只能在开阔海面的角落航行",
+    "corner_taken": "另一艘船停在那里：每个角落只能停一艘船",
+    "unreachable": "你的船到不了那里",
+    "already_there": "船已经在那里了",
+    "sailing": "等船停下来",
+    "full": "船已经满了",
+    "not_next_to": "拓荒者和船必须相邻，在岸边",
+    "not_aboard": "这个拓荒者不在船上",
+    "aboard": "这个拓荒者已经在船上",
+    "settler_busy": "这个拓荒者正忙"
   }
 }

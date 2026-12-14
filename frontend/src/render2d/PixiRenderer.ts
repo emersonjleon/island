@@ -4,13 +4,13 @@
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
 import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt } from "../board/geometry";
-import type { BoardMsg, Resource } from "../protocol/types";
+import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
 import { ownGatherNumbers } from "../state/settlers";
 import { agePlayer } from "../state/ages";
 import { known, type GameStore } from "../state/store";
-import { drawBuilding } from "./buildings";
+import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
 import * as P from "./palette";
@@ -132,6 +132,8 @@ export class PixiRenderer implements Renderer {
   /** Gathering numbers under the viewer's own settlers (settlers variation), by settler id. */
   private settlerLabels = new Container();
   private settlerLabelText = new Map<number, Text>();
+  /** Which way each boat's bow points (1 right, -1 left), kept from its last move. */
+  private boatFacing = new Map<number, number>();
   private robberLayer = new Graphics();
   /** Under fog: mist over land seen before but not in sight now. Each change of the
    * field of vision draws a new bank that fades in while the old one fades out. */
@@ -511,10 +513,12 @@ export class PixiRenderer implements Renderer {
     }
     for (const c of s.constructions) {
       const p = geo.vertex[c.target];
-      if (c.kind === "boat") this.boat(g, store, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
+      if (c.kind === "boat") {
+        if (p) drawBoat(g, p.x * UNIT, p.y * UNIT, UNIT, { colour: P.playerColour(store.colourOf(c.seat)),
+                                                         age: agePlayer(s, c.seat).age, alpha: 0.35, facing: 1 });
+      }
       else if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
-    for (const b of s.boats ?? []) this.boat(g, store, b.vertex, P.playerColour(store.colourOf(b.seat)), 1);
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
       const c = geo.hex[s.robber]!;
@@ -583,36 +587,6 @@ export class PixiRenderer implements Renderer {
     // the owner: one small buoy in the middle
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     g.circle(m.x, m.y, 3).fill({ color: colour, alpha }).stroke({ width: 1, color: 0xffffff, alpha: 0.8 * alpha });
-  }
-
-  /** A fishing boat: moored just off its coast corner, on the sea side, so the town on
-   * the corner stays visible. A wooden hull and a white sail with the owner's pennant. */
-  private boat(g: Graphics, store: GameStore, vertex: number, colour: number, alpha: number): void {
-    const geo = this.geo!;
-    const v = geo.vertex[vertex];
-    const board = store.board;
-    if (!v || !board) return;
-    const land = (board.vertices[vertex]?.hexes ?? []).filter((h) => board.hexes[h]?.land).map((h) => geo.hex[h]).filter((c): c is Pt => !!c);
-    let dx = 0;
-    let dy = -1;
-    if (land.length) {
-      const cx = land.reduce((n, c) => n + c.x, 0) / land.length;
-      const cy = land.reduce((n, c) => n + c.y, 0) / land.length;
-      const len = Math.hypot(v.x - cx, v.y - cy) || 1;
-      dx = (v.x - cx) / len;
-      dy = (v.y - cy) / len;
-    }
-    const x = (v.x + dx * 0.34) * UNIT;
-    const y = (v.y + dy * 0.34) * UNIT;
-    const u = UNIT * 0.1;
-    g.ellipse(x, y + u * 1.3, u * 2.1, u * 0.55).fill({ color: P.ROUTE_WATER, alpha: 0.5 * alpha });
-    g.poly([x - u * 1.9, y + u * 0.2, x + u * 1.9, y + u * 0.2, x + u * 1.2, y + u * 1.2, x - u * 1.2, y + u * 1.2])
-      .fill({ color: P.PIER, alpha }).stroke({ width: 1.2, color: P.PIER_DARK, alpha });
-    g.moveTo(x, y + u * 0.2).lineTo(x, y - u * 2.2).stroke({ width: 1.2, color: P.PIER_DARK, alpha });
-    g.poly([x + u * 0.15, y - u * 2.0, x + u * 1.5, y - u * 0.1, x + u * 0.15, y - u * 0.1])
-      .fill({ color: 0xffffff, alpha: 0.95 * alpha }).stroke({ width: 1, color: P.OUTLINE, alpha: 0.6 * alpha });
-    g.poly([x - u * 0.1, y - u * 2.2, x - u * 1.1, y - u * 1.85, x - u * 0.1, y - u * 1.5])
-      .fill({ color: colour, alpha }).stroke({ width: 0.8, color: P.OUTLINE, alpha: 0.7 * alpha });
   }
 
   private building(g: Graphics, p: Pt, kind: string, colour: number, alpha: number, age = 1): void {
@@ -726,9 +700,11 @@ export class PixiRenderer implements Renderer {
         .roundRect(x, y, Math.max(6, w * constructionProgress(c, now)), 6, 3).fill(P.playerColour(store.colourOf(c.seat)));
     }
     const g = this.settlerLayer.clear();
+    this.drawBoats(g, store, now);
     const numbers = ownGatherNumbers(store.settings, s, store.seat);
     const labelled = new Set<number>();
     for (const settler of s.settlers) {
+      if (settler.boat != null) continue;          // drawn on its boat's deck
       const p = settlerPosition(geo, settler, now);
       if (!p) continue;
 
@@ -773,6 +749,49 @@ export class PixiRenderer implements Renderer {
       text.destroy();
       this.settlerLabelText.delete(id);
     }
+  }
+
+  /** Fishing boats where they sail now, with the settlers aboard on deck; the selected
+   * one gets a gold ring and its course. Bows face the way the boat last sailed. */
+  private drawBoats(g: Graphics, store: GameStore, now: number): void {
+    const geo = this.geo!;
+    const s = store.state!;
+    const pulse = 0.5 + 0.5 * Math.sin((now % PULSE_MS) / PULSE_MS * Math.PI * 2);
+    for (const b of s.boats ?? []) {
+      const p = settlerPosition(geo, b, now);
+      if (!p) continue;
+      const colour = P.playerColour(store.colourOf(b.seat));
+      const x = p.x * UNIT;
+      const y = p.y * UNIT;
+      if (b.step) {
+        const a = geo.vertex[b.step.from_v];
+        const c = geo.vertex[b.step.to_v];
+        if (a && c && Math.abs(c.x - a.x) > 1e-6) this.boatFacing.set(b.id, c.x > a.x ? 1 : -1);
+      }
+      const selected = this.overlays.selectedBoat === b.id;
+      if (selected) {
+        const r = UNIT * (0.3 + 0.03 * pulse);
+        g.circle(x, y, r).fill({ color: P.HIGHLIGHT, alpha: 0.18 + 0.15 * pulse }).stroke({ width: 6, color: P.OUTLINE, alpha: 0.5 });
+        g.circle(x, y, r).stroke({ width: 3, color: P.HIGHLIGHT });
+        this.course(g, geo, b, p, colour);
+      }
+      const passengers = s.settlers.filter((x) => x.boat === b.id).map((x) => P.playerColour(store.colourOf(x.seat)));
+      drawBoat(g, x, y, UNIT, { colour, age: agePlayer(s, b.seat).age, alpha: 1,
+                                facing: this.boatFacing.get(b.id) ?? 1, passengers });
+    }
+  }
+
+  /** A dashed line along the corners a boat still sails to. */
+  private course(g: Graphics, geo: BoardGeometry, b: BoatView, at: Pt, colour: number): void {
+    const stops = [...(b.step ? [b.step.to_v] : []), ...b.path];
+    let prev = at;
+    for (const v of stops) {
+      const q = geo.vertex[v];
+      if (!q) break;
+      dashedLine(g, { x: prev.x * UNIT, y: prev.y * UNIT }, { x: q.x * UNIT, y: q.y * UNIT }, UNIT * 0.08, UNIT * 0.06);
+      prev = q;
+    }
+    g.stroke({ width: 2.5, color: colour, alpha: 0.85, cap: "round" });
   }
 
   /** A small pill under a settler with the numbers it gathers on (e.g. "2·12"). */
@@ -892,12 +911,22 @@ export class PixiRenderer implements Renderer {
     const settlerR = Math.max(0.2, slop);
     let best: { id: number; d2: number } | null = null;
     for (const s of this.store?.state?.settlers ?? []) {
+      if (s.boat != null) continue;
       const p = settlerPosition(this.geo, s, now);
       if (!p) continue;
       const d2 = (p.x - w.x) ** 2 + (p.y - w.y) ** 2;
       if (d2 < settlerR ** 2 && (!best || d2 < best.d2)) best = { id: s.id, d2 };
     }
     if (best) return { kind: "settler", id: best.id };
+    const boatR = Math.max(0.28, slop);
+    for (const b of this.store?.state?.boats ?? []) {
+      const p = settlerPosition(this.geo, b, now);
+      if (!p) continue;
+      // The hull sits on the corner and the sails rise above it: aim a little higher.
+      const d2 = (p.x - w.x) ** 2 + (p.y - 0.12 - w.y) ** 2;
+      if (d2 < boatR ** 2 && (!best || d2 < best.d2)) best = { id: b.id, d2 };
+    }
+    if (best) return { kind: "boat", id: best.id };
     const v = this.geo.nearestVertex(w, Math.max(0.3, Math.min(slop, 0.38)));
     if (v !== null) return { kind: "vertex", id: v };
     const e = this.geo.nearestEdge(w, Math.max(0.3, slop));

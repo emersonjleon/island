@@ -2,6 +2,7 @@
   "generic": "That isn't possible right now ({{code}})",
   "build": {
     "already_building": "Something is already being built there",
+    "boat_needs_route": "A fishing boat is launched on a sea corner at the end of your sea route",
     "cannot_afford": "You don't have the resources for that",
     "distance_rule": "Too close to another settlement: leave at least one empty corner between them",
     "need_settler": "A settler has to stand there to build it",
@@ -11,8 +12,7 @@
     "not_land": "You can only build on land",
     "not_own_city": "That isn't one of your cities",
     "not_own_settlement": "That isn't one of your settlements",
-    "not_sea": "A sea route must go along the sea",
-    "not_launch_corner": "A fishing boat goes on a coast corner where your sea route leaves your town or road",
+    "not_sea": "Sea routes and fishing boats go out on open sea",
     "not_start_island": "During setup, build on the starting island",
     "not_your_construction": "That isn't your construction",
     "not_your_settler": "That isn't your settler",
@@ -38,6 +38,7 @@
     "paused": "The game is paused"
   },
   "movement": {
+    "aboard": "That settler is aboard a boat: tap a shore next to the boat to land",
     "not_land": "Settlers can only walk on land",
     "not_your_settler": "That isn't your settler",
     "unknown_settler": "That settler no longer exists",
@@ -136,5 +137,19 @@
     "not_host": "Only the player who created the game can pause it",
     "already": "The game is already paused",
     "not_paused": "The game isn't paused"
+  },
+  "boat": {
+    "unknown": "That boat no longer exists",
+    "not_yours": "That isn't your boat",
+    "not_sea": "Boats sail only on open sea corners",
+    "corner_taken": "Another boat stops there: only one boat per corner",
+    "unreachable": "Your boat can't sail there",
+    "already_there": "The boat is already there",
+    "sailing": "Wait until the boat stops",
+    "full": "The boat is full",
+    "not_next_to": "The settler and the boat must be next to each other, on the shore",
+    "not_aboard": "That settler isn't aboard a boat",
+    "aboard": "That settler is already aboard",
+    "settler_busy": "That settler is busy"
   }
 }

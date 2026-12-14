@@ -43,14 +43,14 @@ from typing import TYPE_CHECKING, Any
 
 from engine.commands import Build, CancelBuild
 from engine.errors import RuleError
-from engine.events import Built, ConstructionCancelled, ConstructionStarted, Event, Hand
+from engine.events import BoatLaunched, Built, ConstructionCancelled, ConstructionStarted, Event, Hand
 from engine.game import (
     SIG_BUILT, SIG_SETTLER_DEPARTING, TIMER_CONSTRUCTION_DONE, command_handler, connect, emit, timer_handler,
 )
 from engine.rules import age_state, dev_effects
 from engine.scheduler import Timer
 from engine.settings.enums import BuilderRequired, BuildKind, Resource
-from engine.state import Building, Construction, GameState
+from engine.state import Boat, Building, Construction, GameState
 
 if TYPE_CHECKING:
     from engine.rules.placement import Mode
@@ -260,13 +260,16 @@ def _still_legal(state: GameState, c: Construction) -> bool:
     return _placement().placement_error(state, c.seat, c.kind, c.target, _mode(c), recheck=True) is None
 
 
-def _place(state: GameState, c: Construction) -> None:
+def _place(state: GameState, c: Construction) -> int | None:
+    """Put the finished piece on the board; the new boat's id for a fishing boat."""
     if c.kind is BuildKind.ROAD:
         state.roads[c.target] = c.seat
     elif c.kind is BuildKind.ROUTE:
         state.routes[c.target] = c.seat
     elif c.kind is BuildKind.BOAT:
-        state.boats[c.target] = c.seat
+        bid = state.next_id("boat")
+        state.boats[bid] = Boat(id=bid, seat=c.seat, vertex=c.target)
+        return bid
     elif c.kind is BuildKind.SETTLEMENT:
         state.buildings[c.target] = Building(seat=c.seat, kind=BuildKind.SETTLEMENT)
     else:
@@ -275,6 +278,7 @@ def _place(state: GameState, c: Construction) -> None:
         state.buildings[c.target] = Building(seat=c.seat, kind=c.kind)
         p = state.player(c.seat)
         p.pieces_left[replaced] = p.pieces_left.get(replaced, 0) + 1
+    return None
 
 
 def cancel_conflicts(state: GameState, now_ms: int) -> list[Event]:
@@ -297,11 +301,12 @@ def finish_construction(state: GameState, c: Construction, now_ms: int) -> list[
     state.constructions.pop(c.id, None)
     for r in Resource:
         state.bank[r] += c.paid.get(r, 0)
-    _place(state, c)
+    boat = _place(state, c)
     listener_events = emit(state, SIG_BUILT, now_ms, seat=c.seat, kind=c.kind, target=c.target,
                            setup=c.setup, construction=c.id)
     built = Built(at=now_ms, seat=c.seat, kind=c.kind, target=c.target, points_after=state.player(c.seat).points)
-    return [built, *listener_events, *cancel_conflicts(state, now_ms)]
+    launched: list[Event] = [] if boat is None else [BoatLaunched(at=now_ms, boat=boat, seat=c.seat, vertex=c.target)]
+    return [built, *launched, *listener_events, *cancel_conflicts(state, now_ms)]
 
 
 @timer_handler(TIMER_CONSTRUCTION_DONE)

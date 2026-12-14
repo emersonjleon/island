@@ -2,7 +2,7 @@
 // intents (move_settler, build) and camera moves. It reads the store, never
 // changes it, and only knows the renderer through the Renderer interface.
 import { BoardGeometry, dist2, walkableNeighbours, type Pt } from "../board/geometry";
-import { EDGE_KINDS, type BuildKind, type Intent, type SettlerView } from "../protocol/types";
+import { EDGE_KINDS, type BoatView, type BuildKind, type Intent, type SettlerView } from "../protocol/types";
 import type { Overlays, Renderer } from "../render/Renderer";
 import { settlerPosition } from "../sim/interp";
 import type { GameStore } from "../state/store";
@@ -88,6 +88,10 @@ interface PendingBuild { kind: BuildChoice; target: number; spots: number[] }
 
 export class InputController {
   selected: number[] = [];
+  /** The own fishing boat picked with a click or tap: the next order on the sea sails it. */
+  selectedBoat: number | null = null;
+  /** Settlers walking to the shore next to a boat to go aboard: settler id -> boat id. */
+  private boarding = new Map<number, number>();
   /** True while a HUD dialog is open: keys go to the dialog, not the game. */
   paused = false;
   mode: { kind: ModeKind; focus: number | null; prompt?: boolean } | null = null;
@@ -181,6 +185,23 @@ export class InputController {
     return s.settlers.filter((x) => x.seat === seat).sort((a, b) => a.id - b.id);
   }
 
+  private myBoats(): BoatView[] {
+    const s = this.state;
+    const seat = this.opts.store.seat;
+    if (!s || seat === null || s.phase === "finished") return [];
+    return (s.boats ?? []).filter((b) => b.seat === seat);
+  }
+
+  private isLand(v: number): boolean {
+    const board = this.opts.store.board;
+    return !!board?.vertices[v]?.hexes.some((h) => board.hexes[h]?.land);
+  }
+
+  /** Land corners next to a sea corner: where settlers go aboard or ashore. */
+  private shoreOf(v: number): number[] {
+    return (this.opts.store.board?.vertices[v]?.adj_v ?? []).filter((n) => this.isLand(n));
+  }
+
   private settler(id: number): SettlerView | undefined {
     return this.state?.settlers.find((s) => s.id === id);
   }
@@ -271,7 +292,7 @@ export class InputController {
       case "select_2": this.selectIndex(1); break;
       case "select_3": this.selectIndex(2); break;
       case "confirm": if (this.mode?.focus != null) this.build(this.mode.kind, this.mode.focus); break;
-      case "cancel": this.setMode(null); break;
+      case "cancel": this.setMode(null); this.selectedBoat = null; break;
       case "zoom_in": case "zoom_out": {
         const r = this.el?.getBoundingClientRect();
         const f = a === "zoom_in" ? FEEL.zoomStep : 1 / FEEL.zoomStep;
@@ -337,6 +358,12 @@ export class InputController {
   /** Walk the selected settlers to a vertex (right-click). */
   walkTo(v: number, append = false): void {
     for (const s of this.selectedSettlers()) {
+      this.boarding.delete(s.id);
+      if (s.boat != null) {
+        // Aboard: a land corner next to the boat lands the settler there; anything else waits.
+        if (this.shoreOf(s.vertex).includes(v)) this.send({ a: "leave_boat", settler: s.id, vertex: v });
+        continue;
+      }
       this.pending.delete(s.id);
       this.move(s.id, v, append ? "append" : "replace");
     }
@@ -585,6 +612,66 @@ export class InputController {
     if (intent.a === "move_settler") {
       this.awaiting.delete(intent.settler);
       this.pending.delete(intent.settler);
+      this.boarding.delete(intent.settler);
+    }
+  }
+
+  // ------------------------------------------------------------------ boats
+  /** An order while a boat is selected. True when it was for the boat; false hands the
+   * click to the settlers (land away from the boat). */
+  private boatOrder(p: Pt, slopPx: number): boolean {
+    const b = this.myBoats().find((x) => x.id === this.selectedBoat);
+    if (!b) { this.selectedBoat = null; return false; }
+    const geo = this.geometry();
+    if (!geo) return false;
+    const hit = this.opts.renderer.pick(p.x, p.y, slopPx);
+    if (hit?.kind === "boat") {
+      if (this.myBoats().some((x) => x.id === hit.id)) this.selectedBoat = hit.id;
+      return true;
+    }
+    if (hit?.kind === "settler") {
+      const s = this.mine().find((x) => x.id === hit.id);
+      if (s && s.boat == null) { this.boardWhenThere(s, b); return true; }
+    }
+    const v = hit?.kind === "vertex" ? hit.id : geo.nearestVertex(this.opts.renderer.screenToWorld(p.x, p.y), 1);
+    if (v === null) return true;
+    if (!this.isLand(v)) {
+      if (v !== stopOf(b)) this.send({ a: "move_boat", boat: b.id, to_vertex: v });
+      return true;
+    }
+    const aboard = this.mine().filter((s) => s.boat === b.id);
+    if (aboard.length && this.shoreOf(stopOf(b)).includes(v)) {
+      for (const s of aboard) this.send({ a: "leave_boat", settler: s.id, vertex: v });
+      return true;
+    }
+    this.selectedBoat = null;
+    return false;
+  }
+
+  /** Board ``b`` now if the settler stands on the shore next to it, else walk there first. */
+  private boardWhenThere(s: SettlerView, b: BoatView): void {
+    const shores = this.shoreOf(stopOf(b));
+    if (this.atRest(s) && atRestBoat(b) && shores.includes(s.vertex)) {
+      this.send({ a: "board_boat", settler: s.id, boat: b.id });
+      return;
+    }
+    const geo = this.geometry();
+    const at = this.settlerAt(s);
+    if (!geo || !at || !shores.length) return;
+    const near = shores.reduce((x, y) => (dist2(geo.vertex[y]!, at) < dist2(geo.vertex[x]!, at) ? y : x));
+    this.pending.delete(s.id);
+    if (near !== this.frontier(s)) this.move(s.id, near, "replace");
+    this.boarding.set(s.id, b.id);
+  }
+
+  private runBoarding(): void {
+    for (const [sid, bid] of this.boarding) {
+      const s = this.settler(sid);
+      const b = this.state?.boats?.find((x) => x.id === bid);
+      if (!s || !b || s.boat != null) { this.boarding.delete(sid); continue; }
+      if (!this.confirmed(s) || !this.atRest(s) || !atRestBoat(b)) continue;
+      this.boarding.delete(sid);
+      if (this.shoreOf(b.vertex).includes(s.vertex)) this.send({ a: "board_boat", settler: sid, boat: bid });
     }
   }
 
@@ -680,7 +767,12 @@ export class InputController {
         return;
       }
     }
+    if (hit?.kind === "boat" && this.myBoats().some((b) => b.id === hit.id)) {
+      this.selectedBoat = hit.id;
+      return;
+    }
     if (hit?.kind === "settler" && this.mine().some((s) => s.id === hit.id)) {
+      this.selectedBoat = null;
       if (shift && this.selected.includes(hit.id)) this.selected = this.selected.filter((x) => x !== hit.id);
       else this.select([hit.id], shift);
     }
@@ -707,6 +799,11 @@ export class InputController {
       return;
     }
     const hit = this.opts.renderer.pick(p.x, p.y, FEEL.touchPickPx);
+    if (hit?.kind === "boat" && this.myBoats().some((b) => b.id === hit.id)) {
+      this.selectedBoat = hit.id;
+      return;
+    }
+    if (this.selectedBoat !== null && this.boatOrder(p, FEEL.touchPickPx)) return;
     if (hit?.kind === "settler" && this.mine().some((s) => s.id === hit.id)) {
       this.select([hit.id]);
       return;
@@ -734,10 +831,17 @@ export class InputController {
   }
 
   private rightClick(p: Pt, shift: boolean, slopPx = 0): void {
+    if (this.selectedBoat !== null && this.boatOrder(p, slopPx)) return;
     const geo = this.geometry();
     if (!geo || !this.selectedSettlers().length && !this.mine().length) return;
     if (!this.selectedSettlers().length) this.select([this.mine()[0]!.id]);
     const hit = this.opts.renderer.pick(p.x, p.y, slopPx);
+    if (hit?.kind === "boat") {
+      // Settlers right-clicked onto an own boat walk to the shore next to it and go aboard.
+      const b = this.myBoats().find((x) => x.id === hit.id);
+      if (b) for (const s of this.selectedSettlers()) if (s.boat == null) this.boardWhenThere(s, b);
+      return;
+    }
     const world = this.opts.renderer.screenToWorld(p.x, p.y);
     const items: MenuItem[] = [];
     let walkTo: number | null = null;
@@ -811,7 +915,9 @@ export class InputController {
     this.cameraKeys(dtMs);
     this.edgePush(dtMs);
     if (!this.mode) this.walkKeys();
+    if (this.selectedBoat !== null && !this.myBoats().some((b) => b.id === this.selectedBoat)) this.selectedBoat = null;
     this.runPendingBuilds();
+    this.runBoarding();
     this.pushOverlays();
   }
 
@@ -848,7 +954,7 @@ export class InputController {
   }
 
   private pushOverlays(): void {
-    const o: Overlays = { selectedSettlers: this.selected };
+    const o: Overlays = { selectedSettlers: this.selectedBoat === null ? this.selected : [], selectedBoat: this.selectedBoat };
     if (this.mode) {
       const cands = this.candidates(this.mode.kind);
       const seat = this.opts.store.seat;
@@ -863,4 +969,13 @@ export class InputController {
       this.opts.renderer.setOverlays(o);
     }
   }
+}
+
+/** Where a boat ends up: the end of its course, or where it stands. */
+function stopOf(b: BoatView): number {
+  return b.path.length ? b.path[b.path.length - 1]! : b.step ? b.step.to_v : b.vertex;
+}
+
+function atRestBoat(b: BoatView): boolean {
+  return !b.step && b.path.length === 0;
 }

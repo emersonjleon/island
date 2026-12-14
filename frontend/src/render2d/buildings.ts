@@ -7,6 +7,8 @@
 // With ages on, the owner's age shows as a pennant on the highest roof: cream in
 // Age II; in Age III a longer swallowtail in the owner's colour with a white stripe,
 // a white hoist edge and a gold finial (none in Age I).
+// Fishing boats (drawBoat) carry sails in the owner's colour and the same flags at the
+// masthead, plus a short linen pennant in Age I, so every boat shows its owner's age.
 import type { Graphics } from "pixi.js";
 
 import * as P from "./palette";
@@ -17,6 +19,7 @@ const GOLD_DARK = 0x5e3f0a;
 const GOLD_LIGHT = 0xf6d67e;
 const GLINT = 0xfffbea;
 const WHITE = 0xffffff;
+const PENNANT_I = 0xc9b48a;
 const PENNANT_II = 0xfaf3dc;
 const POLE = 0x4a3a22;
 
@@ -121,9 +124,9 @@ function pennant(pen: Pen, x: number, y: number, s: number, age: number, colour:
   pen.rect(x - s * 0.05, y - pole, s * 0.1, pole, POLE);
   const top = y - pole;
   if (age < 3) {
-    const len = s * 0.8;
-    const h = s * 0.42;
-    pen.poly([x + s * 0.05, top, x + len, top + h / 2, x + s * 0.05, top + h], PENNANT_II, POLE);
+    const len = s * (age < 2 ? 0.6 : 0.8);
+    const h = s * (age < 2 ? 0.32 : 0.42);
+    pen.poly([x + s * 0.05, top, x + len, top + h / 2, x + s * 0.05, top + h], age < 2 ? PENNANT_I : PENNANT_II, POLE);
     return;
   }
   const x0 = x + s * 0.05;
@@ -220,4 +223,47 @@ function megacity(pen: Pen, x: number, y: number, s: number, wall: number, roof:
   const tw = (half * 2) / (teeth * 2 - 1);
   for (let i = 0; i < teeth; i++) pen.rect(x - half + i * 2 * tw, ground - s * 0.95 - tw * 0.8, tw, tw * 0.8, shade(wall, 0.9), true);
   pen.door(x, ground - s * 0.16, s * 0.55, s * 0.5);
+}
+
+export interface BoatLook {
+  /** The owner's colour: both sails. */
+  colour: number;
+  /** The owner's age: the flag at the masthead (1 = Colonists, 2 = Sea, 3 = Golden). */
+  age: number;
+  alpha: number;
+  /** 1: bow to the right, -1: bow to the left (the way it sails). */
+  facing: number;
+  /** Colours of the settlers aboard, drawn as small heads on deck. */
+  passengers?: number[];
+}
+
+/** A fishing boat centred on (x, y) pixels, ``u`` the hex radius: a wooden hull with a raised
+ * bow, a mainsail and a jib in the owner's colour, and the owner's age flag on the mast. */
+export function drawBoat(g: Graphics, x: number, y: number, u: number, look: BoatLook): void {
+  const s = u * 0.125;
+  const f = look.facing < 0 ? -1 : 1;
+  const pen = new Pen(g, look.alpha, Math.max(1.1, u * 0.024));
+  const m = (pts: number[]) => pts.map((v, i) => (i % 2 === 0 ? x + f * v * s : y + v * s));
+  // Water: a soft ring and a wake behind the stern.
+  g.ellipse(x, y + s * 1.15, s * 2.4, s * 0.6).fill({ color: P.ROUTE_WATER, alpha: 0.45 * look.alpha });
+  pen.fill(m([-2.6, 0.95, -1.6, 0.85, -1.6, 1.3, -2.9, 1.2]), 0xffffff, 0.35);
+  // Hull, with a gunwale plank and a dark keel line.
+  pen.poly(m([-2.0, -0.05, 2.25, -0.45, 1.45, 1.15, -1.5, 1.15]), P.PIER, P.PIER_DARK);
+  pen.fill(m([-1.95, 0.05, 2.1, -0.32, 2.0, -0.05, -1.85, 0.3]), P.PIER_LIGHT);
+  pen.fill(m([-1.4, 0.95, 1.5, 0.95, 1.42, 1.13, -1.48, 1.13]), P.PIER_DARK, 0.7);
+  // Mast.
+  const mast = 0.15;
+  pen.rect(x + f * mast * s - s * 0.09, y - s * 3.1, s * 0.18, s * 3.1, P.PIER_DARK);
+  // Mainsail (aft of the mast) and jib (forward), with a light belly on each.
+  const sail = look.colour;
+  pen.poly(m([mast - 0.12, -2.85, mast - 0.12, -0.3, -1.85, -0.3]), sail, P.OUTLINE);
+  pen.fill(m([mast - 0.3, -2.3, mast - 0.3, -0.5, -0.9, -0.5]), 0xffffff, 0.22);
+  pen.poly(m([mast + 0.18, -2.55, mast + 0.18, -0.45, 1.75, -0.45]), shade(sail, 1.3), P.OUTLINE);
+  // Settlers aboard: heads along the deck between the stern and the mast.
+  (look.passengers ?? []).slice(0, 4).forEach((c, i) => {
+    const px = x + f * (-1.25 + i * 0.55) * s;
+    pen.circle(px, y - s * 0.32, s * 0.36, c, P.OUTLINE);
+  });
+  // The age flag on top of the mast (always blowing downwind, to the right).
+  pennant(pen, x + f * mast * s, y - s * 3.05, s * 2.1, look.age, look.colour);
 }
