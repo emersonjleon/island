@@ -13,7 +13,7 @@ import { known, type GameStore } from "../state/store";
 import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
-import { drawPile, drawPileRing, PILE_MIN_PX, PILE_R } from "./party";
+import { animatePile, ConfettiBurst, drawPile, drawPileRing, PILE_MIN_PX, PILE_R, type PileSprite } from "./party";
 import * as P from "./palette";
 
 const UNIT = 60;
@@ -145,7 +145,13 @@ export class PixiRenderer implements Renderer {
   /** Party mode: the cards on the hexes (rebuilt when the state changes) and their time rings. */
   private partyLayer = new Container();
   private partyRings = new Graphics();
-  private piles = new Map<string, { box: Container; x: number; y: number; expires: number }>();
+  private piles = new Map<string, { sprite: PileSprite; x: number; y: number; expires: number; born: number }>();
+  /** When each pile id was first seen (so a redraw does not replay its pop-in). */
+  private pileBorn = new Map<string, number>();
+  private bursts: ConfettiBurst[] = [];
+  private partyBursts = new Graphics();
+  /** The events batch whose grabs already burst (redraws must not replay them). */
+  private burstBatch: unknown = null;
   private geo: BoardGeometry | null = null;
   private board: BoardMsg | null = null;
   private drawnVersion = -1;
@@ -180,7 +186,7 @@ export class PixiRenderer implements Renderer {
     document.addEventListener("visibilitychange", this.onVisibility);
     this.world.addChild(this.boardLayer, this.piecesLayer, this.progressLayer, this.robberLayer, this.veilLayer,
                         this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels,
-                        this.partyRings, this.partyLayer);
+                        this.partyRings, this.partyLayer, this.partyBursts);
     this.app.stage.addChild(this.world);
   }
 
@@ -537,44 +543,68 @@ export class PixiRenderer implements Renderer {
     }
   }
 
-  /** Party mode: one medallion per pile of cards, on its hex. */
+  /** Party mode: one medallion per pile of cards, on its hex; confetti for piles just grabbed. */
   private buildPiles(store: GameStore): void {
-    for (const { box } of this.piles.values()) box.destroy({ children: true });
+    const old = new Map([...this.piles].map(([id, p]) => [id, { x: p.x, y: p.y }]));
+    for (const { sprite } of this.piles.values()) sprite.box.destroy({ children: true });
     this.piles.clear();
     this.partyLayer.removeChildren();
     const geo = this.geo!;
     const seat = store.seat;
-    for (const [id, pile] of Object.entries(store.state?.party?.piles ?? {})) {
+    const life = this.pileLife(store);
+    const live = store.state?.party?.piles ?? {};
+    for (const [id, pile] of Object.entries(live)) {
       const c = geo.hex[pile.hex];
       if (!c) continue;
       const mine = seat !== null && seat !== undefined && (pile.stake[String(seat)] ?? 0) > 0;
-      const box = drawPile(pile, UNIT, mine);
-      box.position.set(c.x * UNIT, c.y * UNIT);
-      this.partyLayer.addChild(box);
-      this.piles.set(id, { box, x: c.x * UNIT, y: c.y * UNIT, expires: pile.expires_at });
+      const sprite = drawPile(pile, UNIT, mine);
+      sprite.box.position.set(c.x * UNIT, c.y * UNIT);
+      this.partyLayer.addChild(sprite.box);
+      if (!this.pileBorn.has(id)) this.pileBorn.set(id, Math.min(this.lastNow, pile.expires_at - life));
+      this.piles.set(id, { sprite, x: c.x * UNIT, y: c.y * UNIT, expires: pile.expires_at, born: this.pileBorn.get(id)! });
+    }
+    for (const id of [...this.pileBorn.keys()]) if (!(id in live)) this.pileBorn.delete(id);
+    if (store.lastEvents === this.burstBatch) return;
+    this.burstBatch = store.lastEvents;
+    for (const ev of store.lastEvents) {
+      if (ev.k !== "party_taken") continue;
+      const at = old.get(String(ev.token)) ?? this.piles.get(String(ev.token));
+      if (!at) continue;
+      const colour = P.playerColour(store.colourOf(Number(ev.seat)));
+      const burst = new ConfettiBurst(at.x, at.y, this.lastNow, UNIT * PILE_R, colour, Number(ev.cards));
+      this.bursts.push(burst);
+      this.partyLayer.parent?.addChild(burst.label);
     }
   }
 
-  /** The pile's scale on this frame: at least PILE_MIN_PX on screen, with a gentle pulse. */
-  private pileScale(now: number): number {
-    const minScale = PILE_MIN_PX / (UNIT * PILE_R * this.world.scale.x);
-    return Math.max(1, minScale) * (1 + 0.05 * Math.sin(now / 160));
+  private pileLife(store: GameStore): number {
+    return Number((store.settings as { party?: { token_ms?: number } } | null)?.party?.token_ms ?? 5000);
+  }
+
+  /** The pile's scale on this frame: at least PILE_MIN_PX on screen. */
+  private pileScale(): number {
+    return Math.max(1, PILE_MIN_PX / (UNIT * PILE_R * this.world.scale.x));
   }
 
   private drawParty(store: GameStore, now: number): void {
     const g = this.partyRings.clear();
-    if (!this.piles.size) return;
-    const life = Number((store.settings as { party?: { token_ms?: number } } | null)?.party?.token_ms ?? 5000);
-    const k = this.pileScale(now);
+    const life = this.pileLife(store);
+    const k = this.pileScale();
     for (const p of this.piles.values()) {
-      p.box.scale.set(k);
+      animatePile(p.sprite, now, p.born, k, UNIT * PILE_R);
       drawPileRing(g, p.x, p.y, UNIT * PILE_R * k, Math.max(0, Math.min(1, (p.expires - now) / life)));
     }
+    const b = this.partyBursts.clear();
+    this.bursts = this.bursts.filter((burst) => {
+      const alive = burst.draw(b, now, UNIT * PILE_R * k);
+      if (!alive) burst.label.destroy();
+      return alive;
+    });
   }
 
   /** Party mode: the pile under a screen point (its medallion, widened by ``slopPx``). */
   pickPile(sx: number, sy: number, slopPx = 0): number | null {
-    const k = this.pileScale(this.lastNow) * this.world.scale.x;
+    const k = this.pileScale() * this.world.scale.x;
     let best: { id: number; d2: number } | null = null;
     for (const [id, p] of this.piles) {
       const at = this.world.toGlobal({ x: p.x, y: p.y });

@@ -1,4 +1,4 @@
-// The Party game type: two people (a desktop and a phone) race for the cards a roll puts on
+// The Party game type (under Custom): two people (a desktop and a phone) race for the cards a roll puts on
 // the hexes. The create form hides "play now against bots" for it; a click on a pile on the
 // desktop and a tap on the phone each take cards. Run through e2e/run.py.
 // Usage: node e2e/party.cjs BASE_URL OUT_DIR
@@ -108,7 +108,8 @@ function cardsOf(m) { return Object.values(m.hand).reduce((a, b) => a + b, 0); }
     await signUp(desk, "fiestera");
     await signUp(phone, "rapido");
     await desk.goto(`${BASE}/lobby/#create-game`);
-    await desk.click('.preset-card[data-card="party"]');
+    await desk.click('.preset-card[data-card="custom"]');
+    await desk.click('[data-base-choice="party"]');
     await desk.selectOption("#id_max_players", "2");
     await desk.waitForTimeout(300);
     if (await desk.isVisible('button[name="play_bots"]')) throw new Error("Party still offers to play against bots");
@@ -141,7 +142,7 @@ function cardsOf(m) { return Object.values(m.hand).reduce((a, b) => a + b, 0); }
     await desk.mouse.click(spot.x, spot.y);
     await waitFor(async () => cardsOf(await me(desk)) > before, "the desktop taking the cards", 5_000);
     log("desktop took", spot.cards, spot.resource);
-    await desk.waitForTimeout(300);
+    await desk.waitForTimeout(120);
     await desk.screenshot({ path: `${OUT}/party-desk-taken.png` });
 
     log("on the next roll the phone taps them");
@@ -152,7 +153,7 @@ function cardsOf(m) { return Object.values(m.hand).reduce((a, b) => a + b, 0); }
     }, "new cards on a hex");
     await phone.touchscreen.tap(spot.x, spot.y);
     await waitFor(async () => cardsOf(await me(phone)) > was, "the phone taking the cards", 5_000);
-    await phone.waitForTimeout(300);
+    await phone.waitForTimeout(120);
     await phone.screenshot({ path: `${OUT}/party-phone-taken.png` });
     log("PASS");
   } catch (err) {
