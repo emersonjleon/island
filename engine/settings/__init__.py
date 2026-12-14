@@ -20,6 +20,7 @@ from .models import (
     CURRENT_SCHEMA_VERSION, EARLY_FEATURES, IMPLEMENTED_STAGE, BankSettings, BoardSettings, BuildSettings,
     BuildTimeSettings, ClockSettings, CostSettings, DevCardSettings, EconomySettings,
     FishingGroundSettings, GameSettings, HarborSettings, IslandSettings, LargestArmySettings, LongestRoadSettings,
+    LongestSeaRouteSettings,
     NavigationSettings, PartySettings,
     PieceSettings, PlayersSettings, ProductionSettings, RobberSettings, SettlerSettings, SetupSettings,
     SightSettings, StartingResourcesSettings, TradeRatioSettings, TradingSettings, VictorySettings,
@@ -46,7 +47,7 @@ __all__ = [
     "FishingGroundSettings", "HarborSettings", "IslandSettings", "NavigationSettings", "PartySettings", "ClockSettings", "EconomySettings", "CostSettings",
     "ProductionSettings", "StartingResourcesSettings", "BankSettings", "TradeRatioSettings",
     "PieceSettings", "BuildSettings", "BuildTimeSettings", "SetupSettings", "RobberSettings",
-    "SettlerSettings", "VisibilitySettings", "SightSettings", "VictorySettings", "LongestRoadSettings",
+    "SettlerSettings", "VisibilitySettings", "SightSettings", "VictorySettings", "LongestRoadSettings", "LongestSeaRouteSettings",
     "LargestArmySettings", "TradingSettings", "DevCardSettings", "stage_violations",
     # resolution
     "ResolvedBoardCounts", "resolve_board_counts", "scale_counts", "scale_round", "STANDARD_LAND_HEXES",

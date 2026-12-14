@@ -7,7 +7,7 @@ Conservation needs the per-resource total of the game, taken once with
 """
 from __future__ import annotations
 
-from engine.rules import age_state, devcards, dominion, largest_population, longest_road, trade_board
+from engine.rules import age_state, devcards, dominion, largest_population, longest_road, sea_route, trade_board
 from engine.settings.enums import BuildKind, Resource
 from engine.state import GameState
 
@@ -103,6 +103,9 @@ def _board(state: GameState) -> list[str]:
         lengths = {p.seat: longest_road.road_length(state, p.seat) for p in state.players}
         if any(lengths.values()) and lengths != longest_road.lengths(state):
             out.append(f"longest_road.lengths: cached {longest_road.lengths(state)} != {lengths}")
+        sea = {p.seat: sea_route.sea_route_length(state, p.seat) for p in state.players}
+        if sea_route.EXT_KEY in state.ext and sea != sea_route.lengths(state):
+            out.append(f"longest_sea_route.lengths: cached {sea_route.lengths(state)} != {sea}")
     return out
 
 
@@ -161,6 +164,8 @@ def _points(state: GameState) -> list[str]:
         pts = sum(per[b.kind] for b in state.buildings.values() if b.seat == p.seat)
         if longest_road.holder(state) == p.seat:
             pts += state.settings.victory.longest_road.points
+        if sea_route.holder(state) == p.seat:
+            pts += state.settings.victory.longest_sea_route.points
         if devcards.army_holder(state) == p.seat:
             pts += state.settings.victory.largest_army.points
         pts += devcards.vp_points(state, p.seat)

@@ -30,7 +30,7 @@ __all__ = [
     "EconomySettings", "CostSettings", "ProductionSettings", "StartingResourcesSettings",
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
-    "VictorySettings", "LongestRoadSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
+    "VictorySettings", "LongestRoadSettings", "LongestSeaRouteSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
     "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
 
@@ -529,6 +529,14 @@ class LongestRoadSettings(_Group):
     points: int = setting(2, label="settings.victory.longest_road.points", ge=0, le=10)
 
 
+class LongestSeaRouteSettings(_Group):
+    """The Longest Sea Route (Emerson, Dec 14, 2026): the longest trail of own roads and sea
+    routes together that crosses the sea at least once. The Royal Road counts roads only."""
+    min: int = setting(5, label="settings.victory.longest_sea_route.min", ge=1, le=50)
+    """Minimum length (road and sea route segments) to claim the award."""
+    points: int = setting(1, label="settings.victory.longest_sea_route.points", ge=0, le=10)
+
+
 class LargestArmySettings(_Group):
     min: int = setting(3, label="settings.victory.largest_army.min", ge=1, le=50)
     """Minimum knights played to claim the award."""
@@ -549,6 +557,8 @@ class VictorySettings(_Group):
                                                       factory=BuildingPointsSettings)
     longest_road: LongestRoadSettings = setting(label="settings.victory.longest_road", stage=2,
                                                 factory=LongestRoadSettings)
+    longest_sea_route: LongestSeaRouteSettings = setting(label="settings.victory.longest_sea_route", stage=2,
+                                                         factory=LongestSeaRouteSettings)
     largest_army: LargestArmySettings = setting(label="settings.victory.largest_army", stage=2,
                                                 factory=LargestArmySettings)
     time_limit_ms: int | None = setting(None, label="settings.victory.time_limit_ms", stage=3,
@@ -650,8 +660,6 @@ class NavigationSettings(_Group):
     ``ages.unlock.route`` (the Age of the Sea)."""
     enabled: bool = setting(False, label="settings.navigation.enabled")
     """Sea routes may be built (off by default, also with ages)."""
-    routes_count_for_longest_road: bool = setting(True, label="settings.navigation.routes_count_for_longest_road")
-    """Sea routes and roads together make the longest road."""
     segments_per_purchase: int = setting(2, label="settings.navigation.segments_per_purchase", ge=1, le=5)
     """Segments one paid sea route gives (Emerson, Dec 9, 2026: two): the first is built
     now, the others are free routes to build later."""

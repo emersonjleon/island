@@ -51,6 +51,7 @@ export function ruleParams(t: TFunction, settings: Record<string, unknown>): Rec
     age2: formatRes(t, ageCost(settings, "age2")), age3: formatRes(t, ageCost(settings, "age3")),
     population: num(settings, "settlers", "largest_population", "points") ?? 2,
     route: cost("route"), dominion: num(settings, "board", "islands", "dominion_points") ?? 1,
+    seaPoints: num(settings, "victory", "longest_sea_route", "points") ?? 1,
     others: num(settings, "party", "others_take") ?? 1, direct: num(settings, "party", "city_direct") ?? 1,
   };
 }
@@ -89,7 +90,7 @@ function deckHas(settings: Record<string, unknown>, deck: string, kinds: string[
 
 /** Every way to earn points with this game's settings, in the order a player meets them
  * (buildings, awards, cards, then the variations); sources worth 0 points are left out.
- * Mirrors the engine's scoring (engine/rules/victory.py, longest_road.py, devcards.py,
+ * Mirrors the engine's scoring (engine/rules/victory.py, longest_road.py, sea_route.py, devcards.py,
  * largest_population.py, dominion.py, ages.py). */
 export function scoringLines(settings: Record<string, unknown>): ScoreLine[] {
   const n = (fallback: number, group: string, ...path: string[]) => num(settings, group, ...path) ?? fallback;
@@ -106,6 +107,10 @@ export function scoringLines(settings: Record<string, unknown>): ScoreLine[] {
     add(age > 1 ? "megacity_age" : "megacity", n(3, "victory", "building_points", "megacity"), { age: age === 2 ? "II" : "III" });
   }
   add("longest_road", n(2, "victory", "longest_road", "points"), { min: n(5, "victory", "longest_road", "min") });
+  const navigation = (settings["navigation"] as Record<string, unknown> | undefined)?.["enabled"] === true;
+  if (navigation) {
+    add("longest_sea_route", n(1, "victory", "longest_sea_route", "points"), { min: n(5, "victory", "longest_sea_route", "min") });
+  }
   const knights = ["knight", "veteran_knight", "elite_knight"];
   if (deckHas(settings, "deck", knights) || (tiers && (deckHas(settings, "deck_tier2", knights) || deckHas(settings, "deck_tier3", knights)))) {
     add("largest_army", n(2, "victory", "largest_army", "points"), { min: n(3, "victory", "largest_army", "min") });

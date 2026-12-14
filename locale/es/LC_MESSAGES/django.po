@@ -860,11 +860,13 @@ msgstr "<strong>Monumento</strong>: un punto al usarlo."
 #: templates/how_to_play.html:101
 #, python-format
 msgid ""
-"The royal road (at least %(road)s segments) is worth %(road_points)s points, "
+"The royal road (on land only, at least %(road)s segments) is worth "
+"%(road_points)s points, "
 "and the biggest militia (at least %(army)s soldiers played) another "
 "%(army_points)s."
 msgstr ""
-"El Camino Real (al menos %(road)s tramos) vale %(road_points)s puntos, y la "
+"El Camino Real (solo por tierra, al menos %(road)s tramos) vale "
+"%(road_points)s puntos, y la "
 "milicia más grande (al menos %(army)s soldados jugados) otros "
 "%(army_points)s."
 
@@ -2797,10 +2799,6 @@ msgid ""
 msgstr "Las rutas van por mar abierto, nunca por la playa, y salen de la isla desde una esquina de la costa con un edificio o camino tuyo. Con edades, además piden la Edad del Mar."
 
 #: lobby/presets.py lobby/setting_labels.py
-msgid "Sea routes count for the royal road"
-msgstr "Las rutas marítimas cuentan para el Camino más largo"
-
-#: lobby/presets.py lobby/setting_labels.py
 msgid "One island"
 msgstr "Una sola isla"
 
@@ -3093,3 +3091,15 @@ msgstr "Segundos para atrapar las cartas"
 #: lobby/setting_labels.py
 msgid "After this, cards nobody took go back to the bank."
 msgstr "Pasado ese tiempo, las cartas que nadie tomó vuelven al banco."
+
+msgid "Longest sea route"
+msgstr "Ruta marítima más larga"
+
+msgid "Shortest sea route that wins the award"
+msgstr "Ruta más corta que gana el premio"
+
+msgid "Roads and sea routes together, crossing the sea at least once."
+msgstr "Caminos y rutas marítimas juntos, cruzando el mar al menos una vez."
+
+msgid "<strong>Sailing</strong>: the royal road counts roads on land only. Your longest trail of roads and sea routes together that crosses the sea wins the longest sea route, worth its own point. Computer players sail too: they build sea routes and fishing boats and carry settlers to other islands."
+msgstr "<strong>Navegación</strong>: el Camino Real cuenta solo caminos en tierra. Tu recorrido más largo de caminos y rutas marítimas juntos que cruce el mar gana la Ruta Marítima más larga, que da su propio punto. Los bots también navegan: construyen rutas marítimas y lanchas pesqueras y llevan colonos a otras islas."

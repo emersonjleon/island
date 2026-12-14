@@ -166,6 +166,12 @@ export function logLine(
       const length = (ev.lengths as Record<string, number> | undefined)?.[String(seat)] ?? 0;
       return { text: t(seat === viewer ? "events:longest_road_you" : "events:longest_road", { who, count: length }), seat };
     }
+    case "longest_sea_route": {
+      if (ev.seat === ev.previous) return null;          // only the lengths changed
+      if (seat === null) return { text: t("events:longest_sea_route_none"), seat: null };
+      const length = (ev.lengths as Record<string, number> | undefined)?.[String(seat)] ?? 0;
+      return { text: t(seat === viewer ? "events:longest_sea_route_you" : "events:longest_sea_route", { who, count: length }), seat };
+    }
     case "dev_card_bought":
       if (seat === viewer && ev.card) return { text: t("events:dev_bought_you", { card: t(`hud:dev.kind.${String(ev.card)}`) }), seat };
       return { text: t("events:dev_bought", { who }), seat };

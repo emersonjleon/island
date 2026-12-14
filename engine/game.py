@@ -93,7 +93,7 @@ RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion", "pause", "boats", "party",
+    "largest_population", "dominion", "pause", "boats", "party", "sea_route",
 )
 
 

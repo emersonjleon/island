@@ -30,6 +30,24 @@ def _move_largest_population(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+REMOVED: tuple[tuple[str, ...], ...] = (
+    ("navigation", "routes_count_for_longest_road"),
+)
+"""Settings taken out without a version bump; dropped from every dict before validation.
+``navigation.routes_count_for_longest_road``: the Royal Road counts roads only, and sea
+routes count for the Longest Sea Route instead (Emerson, Dec 14, 2026)."""
+
+
+def _drop_removed(data: dict[str, Any]) -> dict[str, Any]:
+    for *groups, key in REMOVED:
+        node: Any = data
+        for g in groups:
+            node = node.get(g) if isinstance(node, dict) else None
+        if isinstance(node, dict):
+            node.pop(key, None)
+    return data
+
+
 def _v1_to_v2(data: dict[str, Any]) -> dict[str, Any]:
     data = _move_largest_population(data)
     data["schema_version"] = 2
@@ -57,7 +75,7 @@ def migrate(
 ) -> dict[str, Any]:
     """Return a migrated deep copy of ``raw``. A missing ``schema_version`` means ``target``."""
     steps = MIGRATIONS if migrations is None else migrations
-    data = copy.deepcopy(dict(raw))
+    data = _drop_removed(copy.deepcopy(dict(raw)))
     if "schema_version" not in data and migrations is None:
         data = _move_largest_population(data)   # unversioned dicts stored before v2
     version = data.get("schema_version", target)

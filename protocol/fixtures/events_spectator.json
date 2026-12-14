@@ -235,6 +235,17 @@
       "seat": null
     },
     {
+      "at": 66000,
+      "k": "longest_sea_route",
+      "lengths": {
+        "0": 1,
+        "1": 0,
+        "2": 0
+      },
+      "previous": null,
+      "seat": null
+    },
+    {
       "at": 233000,
       "by": null,
       "get": {

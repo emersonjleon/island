@@ -13,6 +13,9 @@ a game can be replayed from its command log alone.
   When settlers stay after setup, it buys settlers it can afford (when it has
   nothing to build) and parks each idle one where it gathers most, near its own
   buildings. With ages on, it advances to the next age as soon as it can.
+  With navigation on it sails (:mod:`engine.sim.naval`): sea routes to coasts it cannot
+  reach by land, fishing boats that go where the fish are, and settlers ferried to other
+  islands.
 """
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ from engine import sight
 from engine.rules import (age_state, ages, construction, dev_effects, devcards, movement, placement, robber, settlers,
                           seven_mover, trade, trade_board)
 from engine.settings.enums import BuildKind, DevCardKind, Resource
+from engine.sim.naval import NavalMixin, walk_component
 from engine.state import GameState, Settler
 
 __all__ = ["Bot", "RandomBot", "GreedyBot", "BOT_TYPES", "make_bot", "pips", "vertex_score"]
@@ -60,7 +64,7 @@ def _destination(s: Settler) -> int:
 
 def _build(kind: BuildKind, target: int, settler: int | None = None) -> Intent:
     d: Intent = {"a": "build", "kind": kind.value}
-    d["edge" if kind is ROAD else "vertex"] = target
+    d["edge" if kind in (ROAD, BuildKind.ROUTE) else "vertex"] = target
     if settler is not None:
         d["settler"] = settler
     return d
@@ -179,7 +183,7 @@ class RandomBot(Bot):
         return out
 
 
-class GreedyBot(Bot):
+class GreedyBot(NavalMixin, Bot):
     """Best-yield spots; city > settlement > road; trades for the missing resource."""
 
     #: With ages on, advance as soon as possible (False: ignore the ages, for balance runs).
@@ -412,7 +416,8 @@ class GreedyBot(Bot):
             if buy is not None:
                 builds = [buy]
         builds, builders = self._assign_builders(state, builds)
-        return plays + swaps + builds + self.settler_moves(state, builders)
+        moves, pinned = self.naval_moves(state)
+        return plays + swaps + moves + builds + self.settler_moves(state, builders | pinned)
 
     def _age_step(self, state: GameState) -> Intent | None:
         """Advance to the next age when possible, else a bank trade toward its cost."""
@@ -437,7 +442,7 @@ class GreedyBot(Bot):
         out: list[Intent] = []
         used: set[int] = set()
         for it in intents:
-            if it["a"] != "build":
+            if it["a"] != "build" or it["kind"] in (BuildKind.ROUTE.value, BuildKind.BOAT.value) or "settler" in it:
                 out.append(it)
                 continue
             kind = BuildKind(it["kind"])
@@ -452,10 +457,18 @@ class GreedyBot(Bot):
             if on_way:
                 used.add(on_way[0])
                 continue
-            if idle:
-                sid = min(idle, key=lambda i: self._walk_guess(state, state.settlers[i].vertex, spots[0]))
+            comp = walk_component(state.board.board)
+            walkers = [sid for sid in idle if state.settlers[sid].boat is None
+                       and comp[state.settlers[sid].vertex] == comp[spots[0]]]
+            if walkers:
+                sid = min(walkers, key=lambda i: self._walk_guess(state, state.settlers[i].vertex, spots[0]))
                 used.add(sid)
                 out.append({"a": "move_settler", "settler": sid, "to_vertex": spots[0], "mode": "replace"})
+            elif idle and self.sailing(state):
+                # the site is on another island: a boat takes a settler over
+                sid = min(idle, key=lambda i: self._walk_guess(state, state.settlers[i].vertex, spots[0]))
+                used.add(sid)
+                self.carry_to(state, sid, spots[0])
         return out, used
 
     @staticmethod
@@ -463,6 +476,32 @@ class GreedyBot(Bot):
         board = state.board.board
         ha, hb = board.vertex_hexes[a][0], board.vertex_hexes[b][0]
         return coords.hex_distance(board.hexes[ha], board.hexes[hb])
+
+    def _sea_build(self, state: GameState, possible: bool) -> Intent | None:
+        """With navigation: a free route segment first; a route (or a trade towards one) when
+        no settlement spot is in reach by land; a fishing boat when it can pay for one."""
+        if not self.sailing(state):
+            return None
+        if placement.free_routes(state, self.seat) > 0:
+            step = self.route_step(state)
+            if step is not None and step["a"] == "build":
+                return step
+        if not possible and not self._land_ahead(state):
+            step = self.route_step(state)
+            if step is not None:
+                return step
+        if any(s == self.seat for s in state.routes.values()):
+            return self.boat_step(state)
+        return None
+
+    def _land_ahead(self, state: GameState) -> bool:
+        """A road the bot could build (cost aside) ends at a free settlement spot."""
+        board = state.board.board
+        if state.player(self.seat).pieces_left.get(ROAD, 0) <= 0:
+            return False
+        return any(self._spot_score(state, v) > 0 for e in board.land_edges
+                   if placement.road_error(state, self.seat, e, placement.NETWORK) is None
+                   for v in board.edge_vertices[e])
 
     # -------------------------------------------------------------- settlers
     def _buy_settler(self, state: GameState) -> Intent | None:
@@ -490,12 +529,14 @@ class GreedyBot(Bot):
         spots = sorted(v for v in sight.seen_vertices(gb, near) if v in land)
         mine = sorted(state.player(self.seat).settler_ids)
         taken = {_destination(state.settlers[sid]) for sid in mine}
+        comp = walk_component(gb.board)
         out: list[Intent] = []
         for sid in mine:
             here = settlers.settler_at_work(state, sid)
             if here is None or sid in skip:
                 continue
-            free = [v for v in spots if v not in taken or v == here]
+            # only where it can walk (another island needs a boat)
+            free = [v for v in spots if (v not in taken or v == here) and comp[v] == comp[here]]
             if not free:
                 continue
             best = max(free, key=lambda v: (self._gather_score(state, v), v == here, -v))
@@ -513,12 +554,17 @@ class GreedyBot(Bot):
         if cities:
             return [_build(CITY, self.pick_vertex(state, cities))]
         spots = placement.legal_targets(state, self.seat, SETTLEMENT)
+        if self.found is not None:
+            spots = [v for v in spots if v != self.found[1]] or spots
         if spots:
             return [_build(SETTLEMENT, self.pick_vertex(state, spots))]
         p = state.player(self.seat)
         board = state.board.board
         possible = p.pieces_left.get(SETTLEMENT, 0) > 0 and any(
             placement.settlement_error(state, self.seat, v, placement.NETWORK) is None for v in board.land_vertices)
+        sea = self._sea_build(state, possible)
+        if sea is not None:
+            return [sea]
         has_settlement = any(b.seat == self.seat and b.kind is SETTLEMENT for b in state.buildings.values())
         primary = SETTLEMENT if possible else ROAD
         roads = placement.legal_targets(state, self.seat, ROAD)

@@ -44,6 +44,7 @@ SUBGROUP_LABELS = {
     "ages": _("Ages"),
     "victory.building_points": _("Points per building"),
     "victory.longest_road": _("Royal road"),
+    "victory.longest_sea_route": _("Longest sea route"),
     "victory.largest_army": _("Biggest militia"),
 }
 
@@ -135,7 +136,6 @@ LABELS = {
     "ages.enabled": (_("Ages: players advance to the Age of the Sea and the Golden Age"), ""),
     "ages.unlock": (_("Age that unlocks each building"), ""),
     "navigation.enabled": (_("Sailing: sea routes"), _("Routes go over open sea, never along a beach, and leave the island from a coast corner with your building or road. With ages, they also need the Age of the Sea.")),
-    "navigation.routes_count_for_longest_road": (_("Sea routes count for the royal road"), ""),
     "navigation.segments_per_purchase": (_("Segments per sea route bought"), _("A paid route builds the first segment; the others are free to build later.")),
     "navigation.boat_fish": (_("Fish per fishing boat catch"), _("A fishing boat stopped on a sea corner gets this much fish each time the number of a fishing ground around it is rolled.")),
     "navigation.boat_ms_per_edge": (_("Seconds a fishing boat takes per sea edge"), ""),
@@ -240,6 +240,9 @@ LABELS = {
     "victory.building_points.megacity": (_("Megacity"), ""),
     "victory.longest_road.min": (_("Shortest road that wins the award"), ""),
     "victory.longest_road.points": (_("Points"), ""),
+    "victory.longest_sea_route.min": (_("Shortest sea route that wins the award"),
+                                      _("Roads and sea routes together, crossing the sea at least once.")),
+    "victory.longest_sea_route.points": (_("Points"), ""),
     "victory.largest_army.min": (_("Fewest soldiers that win the award"), ""),
     "victory.largest_army.points": (_("Points"), ""),
     # trading

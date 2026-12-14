@@ -125,7 +125,7 @@ hidden island, have their own page.
     <li>{% translate "<strong>Monument</strong>: one point when used." %}</li>
   </ul>
   <p>{% blocktranslate trimmed with road=s.victory.longest_road.min road_points=s.victory.longest_road.points army=s.victory.largest_army.min army_points=s.victory.largest_army.points %}
-    The royal road (at least {{ road }} segments) is worth {{ road_points }} points, and the biggest militia
+    The royal road (on land only, at least {{ road }} segments) is worth {{ road_points }} points, and the biggest militia
     (at least {{ army }} soldiers played) another {{ army_points }}.
   {% endblocktranslate %}</p>
 </section>

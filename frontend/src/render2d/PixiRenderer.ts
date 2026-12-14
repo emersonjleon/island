@@ -767,7 +767,10 @@ export class PixiRenderer implements Renderer {
       const r = UNIT * (0.24 + 0.05 * pulse);
       g.circle(x, y, r).fill({ color: P.HIGHLIGHT, alpha: 0.2 + 0.2 * pulse }).stroke({ width: 7, color: P.OUTLINE, alpha: 0.6 });
       g.circle(x, y, r).stroke({ width: 4, color: P.HIGHLIGHT });
-      drawBuilding(g, o.focusKind ?? "settlement", x, y, UNIT, colour, GHOST_ALPHA);
+      // A fishing boat previews as a boat, never as a building (drawBuilding draws any
+      // other kind as a megacity).
+      if (o.focusKind === "boat") drawBoat(g, x, y, UNIT, { colour, age: 1, alpha: GHOST_ALPHA, facing: 1 });
+      else drawBuilding(g, o.focusKind ?? "settlement", x, y, UNIT, colour, GHOST_ALPHA);
     }
     const fh = o.focusHex;
     const hp = fh == null ? undefined : geo.hex[fh];
@@ -785,7 +788,7 @@ export class PixiRenderer implements Renderer {
     const s = store.state!;
     const prog = this.progressLayer.clear();
     for (const c of s.constructions) {
-      const p = c.kind === "road" ? geo.edgeMid[c.target] : geo.vertex[c.target];
+      const p = c.kind === "road" || c.kind === "route" ? geo.edgeMid[c.target] : geo.vertex[c.target];
       if (!p) continue;
       const w = UNIT * 0.5;
       const x = p.x * UNIT - w / 2;
