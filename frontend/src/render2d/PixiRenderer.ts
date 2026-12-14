@@ -13,7 +13,7 @@ import { known, type GameStore } from "../state/store";
 import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
-import { animatePile, ConfettiBurst, drawPile, drawPileRing, PILE_MIN_PX, PILE_R, stackOffset, type PileSprite } from "./party";
+import { animatePile, ConfettiBurst, drawPile, PILE_MIN_PX, PILE_R, stackOffset, type PileSprite } from "./party";
 import * as P from "./palette";
 
 const UNIT = 60;
@@ -142,9 +142,8 @@ export class PixiRenderer implements Renderer {
   private veilKey = "";
   private veilFades: { c: Container; from: number; to: number; t0: number }[] = [];
   private focusLayer = new Graphics();
-  /** Party mode: the cards on the hexes (rebuilt when the state changes) and their time rings. */
+  /** Party mode: the cards on the hexes (rebuilt when the state changes). */
   private partyLayer = new Container();
-  private partyRings = new Graphics();
   private piles = new Map<string, { sprite: PileSprite; cx: number; cy: number; dx: number; dy: number; x: number; y: number;
     expires: number; born: number }>();
   /** When each pile id was first seen (so a redraw does not replay its pop-in). */
@@ -187,7 +186,7 @@ export class PixiRenderer implements Renderer {
     document.addEventListener("visibilitychange", this.onVisibility);
     this.world.addChild(this.boardLayer, this.piecesLayer, this.progressLayer, this.robberLayer, this.veilLayer,
                         this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels,
-                        this.partyRings, this.partyLayer, this.partyBursts);
+                        this.partyLayer, this.partyBursts);
     this.app.stage.addChild(this.world);
   }
 
@@ -544,7 +543,7 @@ export class PixiRenderer implements Renderer {
     }
   }
 
-  /** Party mode: one medallion per pile of cards, on its hex; confetti for piles just grabbed. */
+  /** Party mode: one star per pile of cards, on its hex; confetti for piles just grabbed. */
   private buildPiles(store: GameStore): void {
     const old = new Map([...this.piles].map(([id, p]) => [id, { x: p.x, y: p.y }]));
     for (const { sprite } of this.piles.values()) sprite.box.destroy({ children: true });
@@ -562,7 +561,7 @@ export class PixiRenderer implements Renderer {
       const c = geo.hex[pile.hex];
       if (!c) continue;
       const mine = seat !== null && seat !== undefined && (pile.stake[String(seat)] ?? 0) > 0;
-      const sprite = drawPile(pile, UNIT, mine);
+      const sprite = drawPile(pile, UNIT, mine, (pile.hex * 2.39) % (Math.PI * 2));
       const ids = byHex.get(pile.hex)!;
       const off = stackOffset(ids.indexOf(id), ids.length);
       this.partyLayer.addChild(sprite.box);
@@ -595,8 +594,6 @@ export class PixiRenderer implements Renderer {
   }
 
   private drawParty(store: GameStore, now: number): void {
-    const g = this.partyRings.clear();
-    const life = this.pileLife(store);
     const k = this.pileScale();
     for (const p of this.piles.values()) {
       // The spread grows with the pile's on-screen size, so zoomed-out piles do not overlap.
@@ -604,7 +601,6 @@ export class PixiRenderer implements Renderer {
       p.y = p.cy + p.dy * UNIT * PILE_R * k;
       p.sprite.box.position.set(p.x, p.y);
       animatePile(p.sprite, now, p.born, k);
-      drawPileRing(g, p.x, p.y, UNIT * PILE_R * k, Math.max(0, Math.min(1, (p.expires - now) / life)));
     }
     const b = this.partyBursts.clear();
     this.bursts = this.bursts.filter((burst) => {
@@ -614,13 +610,13 @@ export class PixiRenderer implements Renderer {
     });
   }
 
-  /** Party mode: the pile under a screen point (its medallion, widened by ``slopPx``). */
+  /** Party mode: the pile under a screen point (its star, widened by ``slopPx``). */
   pickPile(sx: number, sy: number, slopPx = 0): number | null {
     const k = this.pileScale() * this.world.scale.x;
     let best: { id: number; d2: number } | null = null;
     for (const [id, p] of this.piles) {
       const at = this.world.toGlobal({ x: p.x, y: p.y });
-      const r = UNIT * PILE_R * 1.2 * k + slopPx;
+      const r = UNIT * PILE_R * 1.25 * k + slopPx;
       const d2 = (at.x - sx) ** 2 + (at.y - sy) ** 2;
       if (d2 <= r * r && (!best || d2 < best.d2)) best = { id: Number(id), d2 };
     }
