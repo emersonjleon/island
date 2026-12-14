@@ -129,6 +129,171 @@
       "title": "AgeReached",
       "type": "object"
     },
+    "BoatArrived": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "k": {
+          "const": "boat_arrived",
+          "default": "boat_arrived",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "boat",
+        "seat",
+        "vertex"
+      ],
+      "title": "BoatArrived",
+      "type": "object"
+    },
+    "BoatLaunched": {
+      "additionalProperties": false,
+      "description": "A finished fishing boat is on the water (right after its ``built`` event).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "k": {
+          "const": "boat_launched",
+          "default": "boat_launched",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "boat",
+        "seat",
+        "vertex"
+      ],
+      "title": "BoatLaunched",
+      "type": "object"
+    },
+    "BoatPath": {
+      "additionalProperties": false,
+      "description": "The sea corners a boat still sails to after the current edge (empty = stops there).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "k": {
+          "const": "boat_path",
+          "default": "boat_path",
+          "title": "K",
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "boat",
+        "seat",
+        "path"
+      ],
+      "title": "BoatPath",
+      "type": "object"
+    },
+    "BoatStep": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "edge": {
+          "title": "Edge",
+          "type": "integer"
+        },
+        "from_v": {
+          "title": "From V",
+          "type": "integer"
+        },
+        "k": {
+          "const": "boat_step",
+          "default": "boat_step",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "t0": {
+          "title": "T0",
+          "type": "integer"
+        },
+        "t1": {
+          "title": "T1",
+          "type": "integer"
+        },
+        "to_v": {
+          "title": "To V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "boat",
+        "seat",
+        "edge",
+        "from_v",
+        "to_v",
+        "t0",
+        "t1"
+      ],
+      "title": "BoatStep",
+      "type": "object"
+    },
     "BuildKind": {
       "enum": [
         "road",
@@ -1545,6 +1710,88 @@
       "title": "SettlerArrived",
       "type": "object"
     },
+    "SettlerAshore": {
+      "additionalProperties": false,
+      "description": "The settler left its boat for the land corner ``vertex``.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "k": {
+          "const": "settler_ashore",
+          "default": "settler_ashore",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "boat",
+        "vertex"
+      ],
+      "title": "SettlerAshore",
+      "type": "object"
+    },
+    "SettlerBoarded": {
+      "additionalProperties": false,
+      "description": "The settler went aboard a fishing boat (its vertex follows the boat from now on).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "boat": {
+          "title": "Boat",
+          "type": "integer"
+        },
+        "k": {
+          "const": "settler_boarded",
+          "default": "settler_boarded",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "boat",
+        "vertex"
+      ],
+      "title": "SettlerBoarded",
+      "type": "object"
+    },
     "SettlerLanded": {
       "additionalProperties": false,
       "properties": {
@@ -1940,6 +2187,10 @@
       "age_advance_cancelled": "#/$defs/AgeAdvanceCancelled",
       "age_advance_started": "#/$defs/AgeAdvanceStarted",
       "age_reached": "#/$defs/AgeReached",
+      "boat_arrived": "#/$defs/BoatArrived",
+      "boat_launched": "#/$defs/BoatLaunched",
+      "boat_path": "#/$defs/BoatPath",
+      "boat_step": "#/$defs/BoatStep",
       "buildable": "#/$defs/Buildable",
       "built": "#/$defs/Built",
       "clock_started": "#/$defs/ClockStarted",
@@ -1968,6 +2219,8 @@
       "robber_placed": "#/$defs/RobberPlaced",
       "robber_stole": "#/$defs/RobberStole",
       "settler_arrived": "#/$defs/SettlerArrived",
+      "settler_ashore": "#/$defs/SettlerAshore",
+      "settler_boarded": "#/$defs/SettlerBoarded",
       "settler_landed": "#/$defs/SettlerLanded",
       "settler_left": "#/$defs/SettlerLeft",
       "settler_path": "#/$defs/SettlerPath",
@@ -2019,7 +2272,25 @@
       "$ref": "#/$defs/SettlerArrived"
     },
     {
+      "$ref": "#/$defs/SettlerBoarded"
+    },
+    {
+      "$ref": "#/$defs/SettlerAshore"
+    },
+    {
       "$ref": "#/$defs/SettlerLeft"
+    },
+    {
+      "$ref": "#/$defs/BoatLaunched"
+    },
+    {
+      "$ref": "#/$defs/BoatPath"
+    },
+    {
+      "$ref": "#/$defs/BoatStep"
+    },
+    {
+      "$ref": "#/$defs/BoatArrived"
     },
     {
       "$ref": "#/$defs/ConstructionStarted"

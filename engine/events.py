@@ -30,7 +30,8 @@ from engine.settings.models import VisibilitySettings
 __all__ = [
     "Event", "AnyEvent", "EVENT_TYPES", "parse_event", "event_json_schema",
     "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "RobberChoice", "RobberPlaced", "Hand", "SettlerLanded",
-    "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerLeft", "ConstructionStarted",
+    "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerLeft",
+    "BoatLaunched", "BoatPath", "BoatStep", "BoatArrived", "ConstructionStarted",
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
@@ -197,11 +198,64 @@ class SettlerArrived(Event):
     vertex: int
 
 
+class SettlerBoarded(Event):
+    """The settler went aboard a fishing boat (its vertex follows the boat from now on)."""
+    k: Literal["settler_boarded"] = "settler_boarded"
+    settler: int
+    seat: int
+    boat: int
+    vertex: int
+
+
+class SettlerAshore(Event):
+    """The settler left its boat for the land corner ``vertex``."""
+    k: Literal["settler_ashore"] = "settler_ashore"
+    settler: int
+    seat: int
+    boat: int
+    vertex: int
+
+
 class SettlerLeft(Event):
     """The settler is removed from the map."""
     k: Literal["settler_left"] = "settler_left"
     settler: int
     seat: int
+
+
+# ------------------------------------------------------------------ boats
+class BoatLaunched(Event):
+    """A finished fishing boat is on the water (right after its ``built`` event)."""
+    k: Literal["boat_launched"] = "boat_launched"
+    boat: int
+    seat: int
+    vertex: int
+
+
+class BoatPath(Event):
+    """The sea corners a boat still sails to after the current edge (empty = stops there)."""
+    k: Literal["boat_path"] = "boat_path"
+    boat: int
+    seat: int
+    path: list[int]
+
+
+class BoatStep(Event):
+    k: Literal["boat_step"] = "boat_step"
+    boat: int
+    seat: int
+    edge: int
+    from_v: int
+    to_v: int
+    t0: int
+    t1: int
+
+
+class BoatArrived(Event):
+    k: Literal["boat_arrived"] = "boat_arrived"
+    boat: int
+    seat: int
+    vertex: int
 
 
 # ----------------------------------------------------------- construction
@@ -533,7 +587,8 @@ class IslandDominion(Event):
 
 _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
-    SettlerStepEvent, SettlerArrived, SettlerLeft, ConstructionStarted, ConstructionCancelled, Built,
+    SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerLeft, BoatLaunched, BoatPath, BoatStep,
+    BoatArrived, ConstructionStarted, ConstructionCancelled, Built,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
     LargestPopulation, IslandDominion, GamePaused, GameResumed,
@@ -543,7 +598,8 @@ EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _
 AnyEvent = Annotated[
     ClockStarted | DiceRolled | Produced | RobberStole | RobberMoved | RobberChoice | RobberPlaced | Hand | SettlerLanded
     | SettlerPath
-    | SettlerStepEvent | SettlerArrived | SettlerLeft | ConstructionStarted | ConstructionCancelled | Built
+    | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerLeft | BoatLaunched | BoatPath | BoatStep
+    | BoatArrived | ConstructionStarted | ConstructionCancelled | Built
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
