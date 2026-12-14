@@ -409,6 +409,7 @@
     "resume": "Reanudar",
     "by": "{{who}} pausó la partida",
     "byYou": "Pausaste la partida",
-    "left": "sigue en {{time}}"
+    "left": "sigue en {{time}}",
+    "short": "Pausar"
   }
 }
