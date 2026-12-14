@@ -33,7 +33,7 @@ __all__ = [
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerLeft", "ConstructionStarted",
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
-    "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion",
+    "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
 ]
 
 ResMap = dict[Resource, int]
@@ -401,6 +401,22 @@ class Buildable(Event):
     """Sea routes ``seat`` may still start at no cost (``navigation.segments_per_purchase``)."""
 
 
+class GamePaused(Event):
+    """The game's creator (``seat``) paused the game: game time stands still. ``limit_ms``: the
+    pause ends by itself after this much real time (None: only when they resume it)."""
+    k: Literal["game_paused"] = "game_paused"
+    seat: int
+    limit_ms: int | None = None
+
+
+class GameResumed(Event):
+    """The game goes on. ``reason``: ``"host"`` (the creator resumed it), ``"time"`` (the
+    pause reached its limit) or ``"left"`` (the creator left the game)."""
+    k: Literal["game_resumed"] = "game_resumed"
+    seat: int
+    reason: Literal["host", "time", "left"] = "host"
+
+
 class Resigned(Event):
     """``seat`` gave up. Their pieces stay on the board but no longer produce; ``returned``
     is what went back to the bank (their hand and unfinished builds)."""
@@ -520,7 +536,7 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
     SettlerStepEvent, SettlerArrived, SettlerLeft, ConstructionStarted, ConstructionCancelled, Built,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
-    LargestPopulation, IslandDominion,
+    LargestPopulation, IslandDominion, GamePaused, GameResumed,
 )
 EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _EVENT_CLASSES}
 
@@ -531,7 +547,7 @@ AnyEvent = Annotated[
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
-    | IslandDominion,
+    | IslandDominion | GamePaused | GameResumed,
     Field(discriminator="k"),
 ]
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(AnyEvent)

@@ -80,6 +80,10 @@ LABELS = {
     "clock.deck_reshuffle_at": (_("Dice deck: shuffle again when this many cards are left"), ""),
     "clock.pause_after_seven_ms": (_("Extra seconds after a 7"),
                                    _("The next roll waits this much longer after a 7, to deal with the raider.")),
+    "clock.host_pause": (_("The creator may pause the game"),
+                         _("Only the player who created the game can pause it and resume it.")),
+    "clock.max_pause_ms": (_("Longest pause with other people playing (seconds)"),
+                           _("With only computer players besides the creator, a pause has no limit.")),
     # economy
     "economy.costs.road": (_("Road"), ""),
     "economy.costs.settlement": (_("Settlement"), ""),

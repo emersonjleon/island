@@ -374,5 +374,12 @@
   "robberChoice": {
     "you": "放置掠夺者（{{secs}} 秒）",
     "other": "{{who}} 正在放置掠夺者（{{secs}} 秒）"
+  },
+  "pause": {
+    "pause": "暂停游戏",
+    "resume": "继续",
+    "by": "{{who}} 暂停了游戏",
+    "byYou": "你暂停了游戏",
+    "left": "{{time}} 后继续"
   }
 }

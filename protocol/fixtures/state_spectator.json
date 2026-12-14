@@ -92,6 +92,13 @@
     },
     "next_roll_at": 131000,
     "now": 111000,
+    "pause": {
+      "at": null,
+      "by": null,
+      "host": null,
+      "limit_ms": null,
+      "paused": false
+    },
     "phase": "running",
     "players": [
       {

@@ -217,6 +217,13 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
     case "robber_placed":
       state.robber_choice = {};
       break;
+    case "game_paused":
+      state.pause = { host: state.pause?.host ?? num(ev.seat), paused: true, by: num(ev.seat), at: num(ev.at ?? state.now),
+        limit_ms: typeof ev.limit_ms === "number" ? ev.limit_ms : null };
+      break;
+    case "game_resumed":
+      state.pause = { host: state.pause?.host ?? null, paused: false, by: null, at: null, limit_ms: null };
+      break;
     case "revealed":
       if (state.viewer === num(ev.seat)) {
         applyRevealedPieces(state, ev.pieces as Partial<GameStateView>);

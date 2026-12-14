@@ -2915,3 +2915,19 @@ msgstr "Hasta dónde puede construir un colono (aristas)"
 #: lobby/setting_labels.py
 msgid "0: the settler stands on the site. 1 to 3: it may also build from that many roads away."
 msgstr "0: el colono debe estar en el sitio. De 1 a 3: también puede construir desde esa cantidad de caminos de distancia."
+
+#: lobby/setting_labels.py
+msgid "The creator may pause the game"
+msgstr "Quien creó la partida puede pausarla"
+
+#: lobby/setting_labels.py
+msgid "Only the player who created the game can pause it and resume it."
+msgstr "Solo el jugador que creó la partida puede pausarla y reanudarla."
+
+#: lobby/setting_labels.py
+msgid "Longest pause with other people playing (seconds)"
+msgstr "Pausa máxima si hay otras personas jugando (segundos)"
+
+#: lobby/setting_labels.py
+msgid "With only computer players besides the creator, a pause has no limit."
+msgstr "Si los demás jugadores son de la computadora, la pausa no tiene límite."

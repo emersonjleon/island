@@ -34,7 +34,8 @@
     "time_backwards": "时钟错误，请刷新页面",
     "not_running": "游戏未在进行",
     "busy": "服务器繁忙，请再试一次",
-    "resigned": "你已认输：不能再参与这局游戏"
+    "resigned": "你已认输：不能再参与这局游戏",
+    "paused": "游戏已暂停"
   },
   "movement": {
     "not_land": "拓荒者只能在陆地上行走",
@@ -129,5 +130,11 @@
     "blocked_by_settler": "有定居者守护该六边形：掠夺者不能去那里",
     "need_victim": "请选择要抢夺的对象",
     "bad_victim": "该玩家在那个六边形旁没有建筑"
+  },
+  "pause": {
+    "disabled": "本局游戏不能暂停",
+    "not_host": "只有创建游戏的玩家可以暂停",
+    "already": "游戏已经暂停",
+    "not_paused": "游戏没有暂停"
   }
 }

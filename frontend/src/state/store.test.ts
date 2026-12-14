@@ -29,6 +29,17 @@ describe("placing the robber after a 7", () => {
   });
 });
 
+describe("the creator's pause", () => {
+  it("follows game_paused and game_resumed", () => {
+    const s = baseState();
+    s.pause = { paused: false, by: null, at: null, limit_ms: null, host: 0 };
+    applyEvent(s, { k: "game_paused", at: 4000, seat: 0, limit_ms: 120000 });
+    expect(s.pause).toEqual({ paused: true, by: 0, at: 4000, limit_ms: 120000, host: 0 });
+    applyEvent(s, { k: "game_resumed", at: 4000, seat: 0, reason: "time" });
+    expect(s.pause).toEqual({ paused: false, by: null, at: null, limit_ms: null, host: 0 });
+  });
+});
+
 describe("GameStore contract with the Python fixtures", () => {
   it("loads board and state fixtures", () => {
     const store = new GameStore();

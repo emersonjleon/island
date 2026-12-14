@@ -87,5 +87,10 @@
   "robber_placed": "{{who}} colocó al saqueador",
   "robber_placed_you": "Colocaste al saqueador",
   "robber_placed_robbed": "{{who}} colocó al saqueador y le robó a {{victim}}",
-  "robber_placed_robbed_you": "Colocaste al saqueador y le robaste a {{victim}}"
+  "robber_placed_robbed_you": "Colocaste al saqueador y le robaste a {{victim}}",
+  "game_paused": "{{who}} pausó la partida",
+  "game_paused_you": "Pausaste la partida",
+  "game_resumed_host": "{{who}} reanudó la partida",
+  "game_resumed_time": "Terminó la pausa: la partida sigue",
+  "game_resumed_left": "{{who}} se fue: la partida sigue"
 }

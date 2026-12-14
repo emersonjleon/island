@@ -199,6 +199,18 @@
     },
     {
       "at": 0,
+      "k": "game_paused",
+      "limit_ms": 120000,
+      "seat": 0
+    },
+    {
+      "at": 0,
+      "k": "game_resumed",
+      "reason": "host",
+      "seat": 0
+    },
+    {
+      "at": 0,
       "hand_count": 12,
       "k": "hand",
       "seat": 0

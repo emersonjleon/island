@@ -18,7 +18,8 @@ from .models import GameCommand, GameSnapshot
 
 def seats_for(game: Game) -> list[SeatInfo]:
     players = game.players.select_related("user").exclude(seat=None).order_by("seat")
-    return [SeatInfo(seat=p.seat, user_id=p.user_id, name=p.display_name, colour=p.colour) for p in players]
+    return [SeatInfo(seat=p.seat, user_id=p.user_id, name=p.display_name, colour=p.colour,
+                     host=p.user_id is not None and p.user_id == game.host_id) for p in players]
 
 
 def bots_for(game: Game, start_ms: int) -> BotDriver:

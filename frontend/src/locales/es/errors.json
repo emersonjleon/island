@@ -34,7 +34,8 @@
     "time_backwards": "Error de reloj, recarga la página",
     "not_running": "La partida no está en marcha",
     "busy": "El servidor está ocupado, inténtalo de nuevo",
-    "resigned": "Te rendiste: ya no puedes jugar en esta partida"
+    "resigned": "Te rendiste: ya no puedes jugar en esta partida",
+    "paused": "La partida está en pausa"
   },
   "movement": {
     "not_land": "Los colonos solo pueden caminar por tierra",
@@ -129,5 +130,11 @@
     "blocked_by_settler": "Un colono protege ese hexágono: el saqueador no puede ir ahí",
     "need_victim": "Elige a quién robar",
     "bad_victim": "Ese jugador no tiene edificios junto a ese hexágono"
+  },
+  "pause": {
+    "disabled": "En esta partida no se puede pausar",
+    "not_host": "Solo quien creó la partida puede pausarla",
+    "already": "La partida ya está en pausa",
+    "not_paused": "La partida no está en pausa"
   }
 }

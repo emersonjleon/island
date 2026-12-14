@@ -91,7 +91,12 @@ export interface GameStateView {
   /** Stage 3 (``robber.move_on_seven = player``): who is placing the robber after a 7, and until when (empty when nobody). */
   robber_choice?: { seat?: number; until?: number };
   largest_population?: import("../state/ages").PopulationView;
+  /** Stage 3 (``clock.host_pause``): the creator's pause. ``host``: the seat that may pause (null when off);
+   * ``at``: game ms it started; ``limit_ms``: real ms after which it ends by itself (null: no limit). */
+  pause?: PauseView;
 }
+
+export interface PauseView { paused: boolean; by: number | null; at: number | null; limit_ms: number | null; host: number | null }
 
 /** ``timeline``: [game ms, points] whenever the score changed; ``produced``: cards from dice. */
 export interface StatsView { timeline: Record<string, [number, number][]>; produced: Record<string, ResMap> }
@@ -118,6 +123,8 @@ export type Intent =
   | { a: "move_settler"; settler: number; to_vertex: number; mode: "replace" | "append" }
   | { a: "build"; kind: BuildKind; vertex?: number; edge?: number; settler?: number }
   | { a: "cancel_build"; construction: number }
+  | { a: "pause" }
+  | { a: "resume" }
   | { a: "bank_trade"; give: ResMap; get: ResMap }
   | { a: "buy_dev_card"; tier?: number }
   | { a: "buy_settler"; vertex?: number }
