@@ -25,10 +25,10 @@ const ICON: Record<Resource | "any", string> = {
     + '<path d="M4 13c0 5 4 8 8 8s8-3 8-8l-2.2 1.6C17 18 15 19 12 19s-5-1-5.8-4.4z" fill="#fff"/>',
 };
 
-const ICON_DARK: Partial<Record<Resource | "any", number>> = { wool: 0x2f4a1a, grain: 0x5a4208, ore: 0x2c3036 };
+export const ICON_DARK: Partial<Record<Resource | "any", number>> = { wool: 0x2f4a1a, grain: 0x5a4208, ore: 0x2c3036 };
 const ANY_COLOUR = 0x2a6f9a;
 
-function icon(kind: Resource | "any", size: number, tint: number): Graphics {
+export function icon(kind: Resource | "any", size: number, tint: number): Graphics {
   const g = new Graphics().svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICON[kind]}</svg>`);
   g.scale.set(size / 24);
   g.pivot.set(12, 12);

@@ -49,8 +49,8 @@ __all__ = [
     "command_handler", "timer_handler", "on_new_game", "after_step", "connect", "emit",
     "new_game", "apply", "advance", "next_wakeup", "temporary_registry", "set_check_rejects",
     "derive_seeds", "RULE_MODULES",
-    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE",
-    "SIG_SETTLER_DEPARTING", "SIG_BUILT", "SIG_PRODUCED",
+    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE", "TIMER_PARTY",
+    "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_PRODUCED",
 ]
 
 CommandHandler = Callable[[GameState, int, Any, int], list[Event]]
@@ -65,6 +65,7 @@ TIMER_CONSTRUCTION_DONE = "construction_done"   # payload {"construction"} handl
 TIMER_AGE_DONE = "age_done"                     # payload {"seat"}      handler: rules.ages
 TIMER_TIME_LIMIT = "time_limit"                 # payload {}            handler: rules.victory
 TIMER_ROBBER_CHOICE = "robber_choice"           # payload {}            handler: rules.seven_mover
+TIMER_PARTY = "party"                           # payload {"token"}     handler: rules.party
 
 SIG_SETTLER_DEPARTING = "settler_departing"
 """Emitted by movement when a settler starts walking off a vertex.
@@ -81,6 +82,10 @@ SIG_PRODUCED = "produced"
 """Emitted by production after a roll paid out. kwargs: ``gains: dict[int, dict[Resource, int]]``
 (seat -> cards received, non-zero only). Listener: stats (totals per player)."""
 
+SIG_SETTLER_ARRIVED = "settler_arrived"
+"""Emitted by movement when a settler reaches a vertex (also one in the middle of its path).
+kwargs: ``settler: int, vertex: int``. Listener: party (a settler reaching cards takes them)."""
+
 PAUSE_ALLOWED = frozenset({"pause", "resume", "resign"})
 """Commands accepted while the game is paused (``engine.rules.pause``); others get ``game.paused``."""
 
@@ -88,7 +93,7 @@ RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion", "pause", "boats",
+    "largest_population", "dominion", "pause", "boats", "party",
 )
 
 

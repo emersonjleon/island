@@ -98,7 +98,12 @@ export interface GameStateView {
   /** Stage 3 (``clock.host_pause``): the creator's pause. ``host``: the seat that may pause (null when off);
    * ``at``: game ms it started; ``limit_ms``: real ms after which it ends by itself (null: no limit). */
   pause?: PauseView;
+  /** Party mode: the cards lying on the hexes, by pile id (empty object when the game is not a party). */
+  party?: { piles?: Record<string, PartyPile> };
 }
+
+/** Party mode: ``cards`` of ``resource`` on ``hex``; ``stake``: seat (as a string) -> cards its buildings put there. */
+export interface PartyPile { hex: number; resource: string; cards: number; stake: Record<string, number>; expires_at: number }
 
 export interface PauseView { paused: boolean; by: number | null; at: number | null; limit_ms: number | null; host: number | null }
 
@@ -131,6 +136,7 @@ export type Intent =
   | { a: "build"; kind: BuildKind; vertex?: number; edge?: number; settler?: number }
   | { a: "cancel_build"; construction: number }
   | { a: "pause" }
+  | { a: "claim_cards"; token: number }
   | { a: "resume" }
   | { a: "bank_trade"; give: ResMap; get: ResMap }
   | { a: "buy_dev_card"; tier?: number }

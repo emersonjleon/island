@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ("two_player.cjs", "phone.cjs", "bots.cjs", "resign_stats.cjs", "big_table.cjs", "chat.cjs", "reconnect.cjs",
-           "fog.cjs", "settlers.cjs", "ages.cjs")
+           "fog.cjs", "settlers.cjs", "ages.cjs", "party.cjs")
 READY_TIMEOUT_S = 30
 
 

@@ -119,3 +119,12 @@ export function landIslands(board: BoardMsg): number[][] {
   }
   return out.sort((a, b) => b.length - a.length || Math.min(...a) - Math.min(...b));
 }
+
+/** The island a seat starts on: its own in an archipelago with separate starts
+ * (seat ``k`` on island ``k % islands``), otherwise the biggest. */
+export function homeIsland(board: BoardMsg, settings: Record<string, unknown>, seat: number | null): number[] {
+  const islands = landIslands(board);
+  const opts = ((settings.board as Record<string, unknown> | undefined)?.islands ?? {}) as Record<string, unknown>;
+  const own = opts.layout === "archipelago" && opts.separate_starts === true && seat !== null && islands.length > 0;
+  return islands[own ? seat % islands.length : 0] ?? [];
+}

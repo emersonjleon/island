@@ -23,6 +23,7 @@ GROUP_LABELS = {
     "dev_cards": _("Developments"),
     "ages": _("Ages"),
     "navigation": _("Sailing"),
+    "party": _("Party"),
 }
 
 # Sub-groups that get their own heading inside a group.
@@ -55,8 +56,11 @@ LABELS = {
     "players.min_land_per_player": (_("Land hexes needed per player on big tables"), ""),
     # board
     "board.land_hexes": (_("Island size (land hexes)"), ""),
-    "board.islands.layout": (_("Islands"), _("Mother island: a starting island and small islets around it.")),
-    "board.islands.count": (_("Islets"), ""),
+    "board.islands.layout": (_("Islands"), _("Mother island: a starting island and small islets around it. "
+                                              "Archipelago: islands of about the same size around a lagoon.")),
+    "board.islands.count": (_("Islets"), _("In an archipelago, its number of islands.")),
+    "board.islands.separate_starts": (_("Archipelago: each player starts on an island of their own"),
+                                      _("Off, everyone starts on the same island.")),
     "board.islands.size": (_("Land hexes per islet"), _("They come out of the island size.")),
     "board.islands.gap_min": (_("Fewest sea hexes between islands"), ""),
     "board.islands.gap_max": (_("Most sea hexes from an islet to the starting island"), ""),
@@ -273,6 +277,24 @@ LABELS = {
     "dev_cards.architect_rolls": (_("Rolls an architect lasts"), ""),
     "dev_cards.architect_discount": (_("Cards an architect takes off a city or megacity"), ""),
     "dev_cards.tribute_cards": (_("Cards each player ahead gives with a tribute"), ""),
+    # party
+    "party.enabled": (_("Party: cards on the hexes for the fastest"),
+                      _("Each roll puts cards on the hexes with that number; whoever clicks them first takes them. "
+                        "With settlers on the island, your settler walks there. No computer players.")),
+    "party.loot": (_("What buildings give"),
+                   _("Extra: buildings produce as usual, straight to you, and the free cards come on top. "
+                     "Shared: your buildings add their cards to the pile and only you can take them all in one "
+                     "click; a city pays part straight to you.")),
+    "party.free_cards": (_("Free cards per hex and roll"), ""),
+    "party.token_ms": (_("Seconds to grab the cards"), _("After this, cards nobody took go back to the bank.")),
+    "party.tie_window": (_("Clicks this close count as a tie (milliseconds)"),
+                              _("Every click on the same cards within this time joins a draw for them.")),
+    "party.others_take": (_("Shared: most cards a click takes on a hex without your buildings"), ""),
+    "party.city_direct": (_("Shared: cards a city pays straight to its owner"), ""),
+    "party.accumulate": (_("Cards pile up"),
+                         _("If a hex still has cards when its number comes up again, the new ones join them and the time starts again.")),
+    "party.grab_cooldown_ms": (_("Seconds to wait after grabbing cards"),
+                               _("0: grab again at once.")),
 }
 
 # (enum class name, value) -> label
@@ -297,6 +319,8 @@ CHOICES = {
     ("SevenMover", "random"): _("A random player"),
     ("BuilderRequired", "setup_only"): _("Only for the first settlements"),
     ("BuilderRequired", "always"): _("Always"),
+    ("PartyLoot", "extra"): _("Extra: production as usual plus the free cards"),
+    ("PartyLoot", "shared"): _("Shared: buildings add to the pile"),
     ("MapVisibility", "open"): _("Open map"),
     ("MapVisibility", "growing"): _("Growing sight"),
     ("MapVisibility", "explored"): _("Explored"),
@@ -314,6 +338,7 @@ CHOICES = {
     ("Cooldown", "ms"): _("A number of seconds"),
     ("IslandLayout", "single"): _("One island"),
     ("IslandLayout", "mother"): _("Mother island and islets"),
+    ("IslandLayout", "archipelago"): _("Archipelago"),
 }
 
 # Keys of map settings: resources and development kinds.

@@ -67,6 +67,7 @@ describe("maps in a custom game", () => {
     maps: {
       single: { label: "One island", islets: 0, islet_hexes: 0, navigation: false },
       mother: { label: "Mother", islets: 4, islet_hexes: 16, navigation: true },
+      archipelago: { label: "Archipelago", islets: 0, islands: 5, islet_hexes: 26, navigation: true },
     },
     fields: { navigation: "s:navigation.enabled" },
   };
@@ -74,7 +75,13 @@ describe("maps in a custom game", () => {
   it("adds the islets of the chosen map and turns sea routes on", () => {
     const read = (n: string) => ({ map: "mother", land_hexes: "" } as Record<string, string>)[n];
     expect(presetValues(withMaps, "custom", 4, read)).toEqual(
-      { land_hexes: 35, main_hexes: 19, islets: 4, navigation: true });
+      { land_hexes: 35, main_hexes: 19, islets: 4, archipelago: 0, navigation: true });
+  });
+
+  it("shows the archipelago's islands and its land", () => {
+    const read = (n: string) => ({ map: "archipelago", land_hexes: "" } as Record<string, string>)[n];
+    expect(presetValues(withMaps, "custom", 4, read)).toEqual(
+      { land_hexes: 45, main_hexes: 19, islets: 0, archipelago: 5, navigation: true });
   });
 
   it("keeps a typed island size and the base type's own map", () => {

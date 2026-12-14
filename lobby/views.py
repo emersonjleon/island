@@ -46,6 +46,8 @@ def game_list(request: HttpRequest) -> HttpResponse:
         saved = _save_from_form(request, form)
         if saved is not None:
             return redirect(f"{reverse('lobby:list')}?{SAVED_PARAM}={saved.pk}#create-game")
+    elif request.method == "POST" and form.is_valid() and request.POST.get("play_bots") and _is_party(form):
+        form.add_error(None, error_message("lobby.no_bots_in_party"))
     elif request.method == "POST" and form.is_valid():
         try:
             game = services.create_game(request.user, form.chosen_preset(), form.overrides())
@@ -69,6 +71,13 @@ def game_list(request: HttpRequest) -> HttpResponse:
                "save_name": request.POST.get("save_name", "") if request.method == "POST"
                else (active.name if active else "")}
     return render(request, "lobby/list.html", context | create_form_context(form))
+
+
+def _is_party(form: CreateGameForm) -> bool:
+    try:
+        return load_preset(form.chosen_preset(), form.overrides()).party.enabled
+    except Exception:  # invalid settings: create_game reports them
+        return False
 
 
 def _saved_from(request: HttpRequest):
@@ -152,7 +161,7 @@ def create_form_context(form: CreateGameForm) -> dict:
         "base_label": preset_label(base),
         "presets_data": presets_data(),
         "editor": [g for g in editor if g["key"] not in FEATURE_GROUPS],
-        # Ages, settlers and what players see: one section each, opened when used.
+        # Ages, settlers, what players see and party: one section each, opened when used.
         "feature_editors": [
             g | {"open": any(_in_group(p, g["key"]) for p in [*form.editor_errors, *posted])}
             for key in FEATURE_GROUPS for g in editor if g["key"] == key
@@ -189,7 +198,8 @@ def seats_context(request: HttpRequest, game: Game) -> dict:
         "is_host": game.host_id == request.user.pk,
         "free_colours": [(c, label) for c, label in COLOURS if c not in taken],
         "can_join": game.is_open and me is None and len(seats) < settings.players.max,
-        "can_add_bot": game.is_open and game.host_id == request.user.pk and len(seats) < settings.players.max,
+        "can_add_bot": (game.is_open and game.host_id == request.user.pk and len(seats) < settings.players.max
+                        and not settings.party.enabled),
         "bot_levels": BOT_LEVELS,
         "bot_level": next((s.bot_level for s in reversed(seats) if s.is_bot), "medium"),
         "free_seats": max(settings.players.max - len(seats), 0),

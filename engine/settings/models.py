@@ -17,11 +17,12 @@ from pydantic_core import PydanticCustomError, PydanticUndefined
 
 from .enums import (
     AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind,
-    DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, Rounding,
+    DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, PartyLoot, ProductionLog, Resource,
+    Rounding,
     RobberStart, ScoreVisibility, SeatOrder, SevenMover, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
     TradeOffers, value_stage,
 )
-from .resolve import STANDARD_NUMBER_TOKENS, resolve_board_counts
+from .resolve import STANDARD_NUMBER_TOKENS, archipelago_sizes, resolve_board_counts
 
 __all__ = [
     "IMPLEMENTED_STAGE", "EARLY_FEATURES", "feature_stage", "CURRENT_SCHEMA_VERSION", "GameSettings", "stage_violations",
@@ -30,7 +31,7 @@ __all__ = [
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
-    "AgesSettings", "IslandSettings", "NavigationSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
+    "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
 
 IMPLEMENTED_STAGE = 2
@@ -55,6 +56,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
     "economy.costs.boat", "pieces.boats", "build.time_ms.boat",                  # fishing boats WP42
+    "party",                                                                     # party mode
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
 as the packages implementing them land. Emptied when ``IMPLEMENTED_STAGE`` reaches their stage."""
@@ -158,22 +160,28 @@ class HarborSettings(_Group):
 
 MIN_MAIN_ISLAND = 7
 """Smallest starting island, the same as the smallest ``board.land_hexes``."""
+MIN_ARCHIPELAGO_ISLAND = 3
+"""Smallest island of an archipelago."""
 
 
 class IslandSettings(_Group):
     layout: IslandLayout = setting(IslandLayout.SINGLE, label="settings.board.islands.layout")
-    """``single``: one island (as always). ``mother``: a starting island and ``count`` islets."""
+    """``single``: one island (as always). ``mother``: a starting island and ``count`` islets.
+    ``archipelago``: ``count`` islands of about the same size sharing ``board.land_hexes``."""
     count: int = setting(4, label="settings.board.islands.count", ge=1, le=12)
-    """Islets around the starting island (``mother`` only)."""
+    """Islets around the starting island (``mother``); islands of the archipelago (``archipelago``)."""
     size: int = setting(4, label="settings.board.islands.size", ge=1, le=19)
-    """Land hexes of each islet; they come out of ``board.land_hexes``."""
+    """Land hexes of each islet; they come out of ``board.land_hexes`` (``mother`` only)."""
     gap_min: int = setting(2, label="settings.board.islands.gap_min", ge=1, le=6)
     """Fewest sea hexes between two islands."""
     gap_max: int = setting(4, label="settings.board.islands.gap_max", ge=1, le=8)
     """Most sea hexes between an islet and the starting island."""
     dominion_points: int = setting(1, label="settings.board.islands.dominion_points", ge=0, le=5)
     """Island dominion (WP41): points for the player with the biggest building on each island
-    other than the starting one. A tie keeps the holder."""
+    other than a starting one. A tie keeps the holder."""
+    separate_starts: bool = setting(False, label="settings.board.islands.separate_starts")
+    """``archipelago`` only: each player starts on an island of their own (seat ``k`` on
+    island ``k % count``, biggest first); off, everyone starts on the biggest island."""
 
     @model_validator(mode="after")
     def _gaps_ordered(self) -> Self:
@@ -213,6 +221,8 @@ class BoardSettings(_Group):
         """Land hexes of the starting island (all of them with a single island)."""
         if self.islands.layout == IslandLayout.MOTHER:
             return self.land_hexes - self.islands.count * self.islands.size
+        if self.islands.layout == IslandLayout.ARCHIPELAGO:
+            return archipelago_sizes(self.land_hexes, self.islands.count)[0]
         return self.land_hexes
 
     @model_validator(mode="after")
@@ -223,6 +233,13 @@ class BoardSettings(_Group):
                 raise _error("settings.board.islands.main_too_small",
                              "starting island of {main} hexes is too small (islets: {count} x {size})",
                              main=main, count=self.islands.count, size=self.islands.size)
+        if self.islands.layout == IslandLayout.ARCHIPELAGO:
+            smallest = archipelago_sizes(self.land_hexes, self.islands.count)[-1]
+            if self.islands.count < 2 or smallest < MIN_ARCHIPELAGO_ISLAND:
+                raise _error("settings.board.islands.archipelago_too_small",
+                             "an archipelago needs 2 or more islands of {least} hexes or more "
+                             "({land_hexes} hexes in {count} islands)",
+                             least=MIN_ARCHIPELAGO_ISLAND, land_hexes=self.land_hexes, count=self.islands.count)
         if self.terrain_counts is not None:
             total = sum(self.terrain_counts.values())
             if total != self.land_hexes:
@@ -650,6 +667,32 @@ class NavigationSettings(_Group):
     settlement there without a road reaching it (Emerson, Dec 14, 2026: optional, off by default)."""
 
 
+# ------------------------------------------------------------------------ party
+class PartySettings(_Group):
+    """Party mode (Emerson, Dec 14, 2026): each roll puts cards on the producing hexes and the
+    first player to click them takes them (with settlers staying, a settler walks there).
+    No computer players."""
+    enabled: bool = setting(False, label="settings.party.enabled")
+    loot: PartyLoot = setting(PartyLoot.EXTRA, label="settings.party.loot")
+    free_cards: int = setting(1, label="settings.party.free_cards", ge=1, le=10)
+    """Cards anyone may take that each producing hex (not the raider's) gets per roll."""
+    token_ms: int = setting(5000, label="settings.party.token_ms", ge=1000, le=60000)
+    """How long the cards stay on a hex before going back to the bank."""
+    tie_window: int = setting(150, label="settings.party.tie_window", ge=0, le=2000)
+    """Milliseconds: clicks (or settlers arriving) this close after the first one share the draw
+    for the cards."""
+    others_take: int = setting(1, label="settings.party.others_take", ge=1, le=10)
+    """Shared loot: the most a player takes per click from a hex where they have no building."""
+    city_direct: int = setting(1, label="settings.party.city_direct", ge=0, le=10)
+    """Shared loot: cards a city or megacity pays straight to its owner; the rest of its
+    production goes on the pile (a settlement puts all of its production on the pile)."""
+    accumulate: bool = setting(False, label="settings.party.accumulate")
+    """Cards a roll puts on a hex that still has cards join that pile (and its time starts
+    again) instead of making a second pile."""
+    grab_cooldown_ms: int = setting(0, label="settings.party.grab_cooldown_ms", ge=0, le=30000)
+    """After taking cards, a player must wait this long before reaching for more (0: no wait)."""
+
+
 # -------------------------------------------------------------------- dev cards
 class DevCardSettings(_Group):
     deck: dict[DevCardKind, Annotated[int, Field(ge=0, le=100)]] = setting(
@@ -731,6 +774,7 @@ class GameSettings(_Group):
     dev_cards: DevCardSettings = setting(label="settings.dev_cards", stage=2, factory=DevCardSettings)
     ages: AgesSettings = setting(label="settings.ages", stage=3, factory=AgesSettings)
     navigation: NavigationSettings = setting(label="settings.navigation", stage=3, factory=NavigationSettings)
+    party: PartySettings = setting(label="settings.party", stage=3, factory=PartySettings)
 
     @model_validator(mode="after")
     def _check_stage(self, info: ValidationInfo) -> Self:

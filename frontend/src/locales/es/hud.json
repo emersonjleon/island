@@ -310,7 +310,8 @@
       "trade": "¿Te sobra un recurso? Cambia {{ratio}} iguales con el banco por cualquier otro, o mejor en un puerto. O publica una oferta para los demás jugadores.",
       "robber": "Con un 7 no se produce nada y el saqueador se lleva la mitad de los recursos de quien tenga más de {{limit}}. ¡Gasta antes del 7!",
       "cards": "Los desarrollos ({{card}}) dan soldados, caminos gratis, recursos o puntos ocultos.",
-      "goal": "Gana quien llegue primero a {{target}} puntos. El Camino Real y la milicia más grande dan puntos extra."
+      "goal": "Gana quien llegue primero a {{target}} puntos. El Camino Real y la milicia más grande dan puntos extra.",
+      "party": "Fiesta: cada pocos segundos se tiran los dados y aparecen cartas sobre los hexágonos con ese número. ¡Haz clic o tócalas antes que los demás!"
     }
   },
   "help": {
@@ -362,7 +363,9 @@
       "numbers": "Números ocultos: solo ves los números que tú descubres, junto a tus edificios o bajo tus colonos.",
       "sailing": "Rutas marítimas ({{route}}): constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en otras islas. Tecla N. Las lanchas pesqueras (tecla L) se botan mar adentro al final de tu ruta: toca una lancha y luego una esquina de mar para navegar (una lancha detenida por esquina); detenida, da 1 pescado cada vez que sale un caladero de alrededor. Con la lancha elegida, toca un colono en la orilla para subirlo y una orilla junto a la lancha para bajarlo.",
       "sailing_ages": "Las rutas marítimas ({{route}}) se abren en la Edad del Mar: constrúyelas en mar abierto (nunca por la playa) desde una esquina de la costa con tu poblado o camino; cada compra trae dos tramos. Funda poblados en los islotes. Tecla N. Las lanchas pesqueras (tecla L) se botan mar adentro al final de tu ruta: toca una lancha y luego una esquina de mar para navegar (una lancha detenida por esquina); detenida, da 1 pescado cada vez que sale un caladero de alrededor. Con la lancha elegida, toca un colono en la orilla para subirlo y una orilla junto a la lancha para bajarlo.",
-      "dominion": "Islas: el mayor edificio de cada islote vale {{dominion}} punto; uno más grande se lo quita. F alterna entre la isla principal y todo el mapa."
+      "dominion": "Islas: el mayor edificio de cada islote vale {{dominion}} punto; uno más grande se lo quita. F alterna entre la isla principal y todo el mapa.",
+      "party": "Fiesta: cada tirada pone cartas sobre los hexágonos con ese número. Haz clic (o toca) primero para llevártelas; tus edificios además producen para ti como siempre. Las cartas que nadie atrapa vuelven al banco a los pocos segundos. Con colonos en la isla, tu colono más rápido corre hasta allí y las recoge al llegar.",
+      "party_shared": "Fiesta: cada tirada pone cartas sobre los hexágonos con ese número. Haz clic (o toca) primero para llevártelas. Tus edificios suman sus cartas al montón: en un hexágono con edificios tuyos te las llevas todas de un clic, los demás solo {{others}} por clic (una ciudad además te paga {{direct}} directo). Con colonos en la isla, tu colono más rápido corre hasta allí."
     }
   },
   "settler": {

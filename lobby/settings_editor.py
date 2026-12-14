@@ -28,7 +28,7 @@ MS_PER_SECOND = 1000
 _MS_SUFFIX = "_ms"
 # Groups of the newer rules (ages, settlers, what players see): the create form shows
 # each as its own section in Custom instead of inside "All settings".
-FEATURE_GROUPS = ("ages", "settlers", "visibility")
+FEATURE_GROUPS = ("ages", "settlers", "visibility", "party")
 # Settings of features from a later stage that are already playable.
 EXPERIMENTAL_PATHS = frozenset(f.split("=", 1)[0] for f in EARLY_FEATURES)
 

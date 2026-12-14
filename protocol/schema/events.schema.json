@@ -1364,6 +1364,134 @@
       "title": "OfferPosted",
       "type": "object"
     },
+    "PartyCards": {
+      "additionalProperties": false,
+      "description": "Party mode: a roll put ``cards`` of ``resource`` on ``hex`` for whoever takes them first\n(``token`` names the pile). ``stake``: seat -> cards of the pile that seat's buildings put\nthere (shared loot; that seat may take its stake plus the free cards in one click).\nThe cards go back to the bank at ``expires_at``.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "cards": {
+          "title": "Cards",
+          "type": "integer"
+        },
+        "expires_at": {
+          "title": "Expires At",
+          "type": "integer"
+        },
+        "hex": {
+          "title": "Hex",
+          "type": "integer"
+        },
+        "k": {
+          "const": "party_cards",
+          "default": "party_cards",
+          "title": "K",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/Resource"
+        },
+        "stake": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Stake",
+          "type": "object"
+        },
+        "token": {
+          "title": "Token",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "token",
+        "hex",
+        "resource",
+        "cards",
+        "expires_at"
+      ],
+      "title": "PartyCards",
+      "type": "object"
+    },
+    "PartyGone": {
+      "additionalProperties": false,
+      "description": "Party mode: nobody took the last ``cards`` of pile ``token`` in time; they went back to\nthe bank (0 when the pile was emptied).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "cards": {
+          "title": "Cards",
+          "type": "integer"
+        },
+        "k": {
+          "const": "party_gone",
+          "default": "party_gone",
+          "title": "K",
+          "type": "string"
+        },
+        "token": {
+          "title": "Token",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "token",
+        "cards"
+      ],
+      "title": "PartyGone",
+      "type": "object"
+    },
+    "PartyTaken": {
+      "additionalProperties": false,
+      "description": "Party mode: ``seat`` took ``cards`` of the pile ``token`` (``left`` remain on the hex).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "cards": {
+          "title": "Cards",
+          "type": "integer"
+        },
+        "k": {
+          "const": "party_taken",
+          "default": "party_taken",
+          "title": "K",
+          "type": "string"
+        },
+        "left": {
+          "title": "Left",
+          "type": "integer"
+        },
+        "resource": {
+          "$ref": "#/$defs/Resource"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "token": {
+          "title": "Token",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "token",
+        "seat",
+        "resource",
+        "cards",
+        "left"
+      ],
+      "title": "PartyTaken",
+      "type": "object"
+    },
     "Points": {
       "additionalProperties": false,
       "description": "With ``visibility.scores = hidden_until_end`` only the player gets their own score\n(everyone sees all scores in ``GameOver``).",
@@ -2210,6 +2338,9 @@
       "numbers_revealed": "#/$defs/NumbersRevealed",
       "offer_closed": "#/$defs/OfferClosed",
       "offer_posted": "#/$defs/OfferPosted",
+      "party_cards": "#/$defs/PartyCards",
+      "party_gone": "#/$defs/PartyGone",
+      "party_taken": "#/$defs/PartyTaken",
       "points": "#/$defs/Points",
       "produced": "#/$defs/Produced",
       "resigned": "#/$defs/Resigned",
@@ -2375,6 +2506,15 @@
     },
     {
       "$ref": "#/$defs/GameResumed"
+    },
+    {
+      "$ref": "#/$defs/PartyCards"
+    },
+    {
+      "$ref": "#/$defs/PartyTaken"
+    },
+    {
+      "$ref": "#/$defs/PartyGone"
     }
   ]
 }

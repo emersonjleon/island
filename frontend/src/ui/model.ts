@@ -115,6 +115,10 @@ export function logLine(
     }
     case "robber_choice": return { text: tw("robber_choice", { who }), seat };
     case "game_paused": return { text: tw("game_paused", { who }), seat };
+    case "party_taken": {
+      const res = { [String(ev.resource)]: Number(ev.cards) } as ResMap;
+      return { text: tw("party_taken", { who, res: formatRes(t, res) }), seat };
+    }
     case "game_resumed": return { text: t(`events:game_resumed_${String(ev.reason ?? "host")}`, { who }), seat };
     case "robber_placed": {
       const victim = typeof ev.victim === "number" ? (ev.victim === viewer ? t("hud:youObject") : name(ev.victim)) : null;

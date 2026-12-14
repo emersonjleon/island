@@ -3,7 +3,7 @@
 // panBy / zoomAt / centerOn.
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
-import { BoardGeometry, hexCenter, hexCorners, landIslands, type Pt } from "../board/geometry";
+import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt } from "../board/geometry";
 import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
@@ -13,6 +13,7 @@ import { known, type GameStore } from "../state/store";
 import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
+import { animatePile, ConfettiBurst, drawPile, PILE_MIN_PX, PILE_R, stackOffset, type PileSprite } from "./party";
 import * as P from "./palette";
 
 const UNIT = 60;
@@ -141,6 +142,16 @@ export class PixiRenderer implements Renderer {
   private veilKey = "";
   private veilFades: { c: Container; from: number; to: number; t0: number }[] = [];
   private focusLayer = new Graphics();
+  /** Party mode: the cards on the hexes (rebuilt when the state changes). */
+  private partyLayer = new Container();
+  private piles = new Map<string, { sprite: PileSprite; cx: number; cy: number; dx: number; dy: number; x: number; y: number;
+    expires: number; born: number }>();
+  /** When each pile id was first seen (so a redraw does not replay its pop-in). */
+  private pileBorn = new Map<string, number>();
+  private bursts: ConfettiBurst[] = [];
+  private partyBursts = new Graphics();
+  /** The events batch whose grabs already burst (redraws must not replay them). */
+  private burstBatch: unknown = null;
   private geo: BoardGeometry | null = null;
   private board: BoardMsg | null = null;
   private drawnVersion = -1;
@@ -174,7 +185,8 @@ export class PixiRenderer implements Renderer {
     this.app.canvas.addEventListener("webglcontextrestored", this.onContextRestored);
     document.addEventListener("visibilitychange", this.onVisibility);
     this.world.addChild(this.boardLayer, this.piecesLayer, this.progressLayer, this.robberLayer, this.veilLayer,
-                        this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels);
+                        this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels,
+                        this.partyLayer, this.partyBursts);
     this.app.stage.addChild(this.world);
   }
 
@@ -206,6 +218,7 @@ export class PixiRenderer implements Renderer {
     }
     this.fadeVeil();
     this.drawMoving(store, now);
+    this.drawParty(store, now);
     this.drawFocus(now);
     this.cacheBoard();
   }
@@ -519,6 +532,7 @@ export class PixiRenderer implements Renderer {
       }
       else if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
+    this.buildPiles(store);
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
       const c = geo.hex[s.robber]!;
@@ -527,6 +541,86 @@ export class PixiRenderer implements Renderer {
       const y = c.y * UNIT + UNIT * 0.04;
       this.raider(r, x, y);
     }
+  }
+
+  /** Party mode: one star per pile of cards, on its hex; confetti for piles just grabbed. */
+  private buildPiles(store: GameStore): void {
+    const old = new Map([...this.piles].map(([id, p]) => [id, { x: p.x, y: p.y }]));
+    for (const { sprite } of this.piles.values()) sprite.box.destroy({ children: true });
+    this.piles.clear();
+    this.partyLayer.removeChildren();
+    const geo = this.geo!;
+    const seat = store.seat;
+    const life = this.pileLife(store);
+    const live = store.state?.party?.piles ?? {};
+    // Piles sharing a hex (cards that do not pile up) spread around its centre, oldest on top.
+    const byHex = new Map<number, string[]>();
+    for (const [id, pile] of Object.entries(live)) byHex.set(pile.hex, [...(byHex.get(pile.hex) ?? []), id]);
+    for (const ids of byHex.values()) ids.sort((a, b) => Number(b) - Number(a));
+    for (const [id, pile] of Object.entries(live).sort(([a], [b]) => Number(b) - Number(a))) {
+      const c = geo.hex[pile.hex];
+      if (!c) continue;
+      const mine = seat !== null && seat !== undefined && (pile.stake[String(seat)] ?? 0) > 0;
+      const sprite = drawPile(pile, UNIT, mine, (pile.hex * 2.39) % (Math.PI * 2));
+      const ids = byHex.get(pile.hex)!;
+      const off = stackOffset(ids.indexOf(id), ids.length);
+      this.partyLayer.addChild(sprite.box);
+      if (!this.pileBorn.has(id)) this.pileBorn.set(id, Math.min(this.lastNow, pile.expires_at - life));
+      this.piles.set(id, { sprite, cx: c.x * UNIT, cy: c.y * UNIT, dx: off.dx, dy: off.dy, x: c.x * UNIT, y: c.y * UNIT,
+        expires: pile.expires_at, born: this.pileBorn.get(id)! });
+    }
+    for (const id of [...this.pileBorn.keys()]) if (!(id in live)) this.pileBorn.delete(id);
+    if (store.lastEvents === this.burstBatch) return;
+    this.burstBatch = store.lastEvents;
+    for (const ev of store.lastEvents) {
+      if (ev.k !== "party_taken") continue;
+      const at = old.get(String(ev.token)) ?? this.piles.get(String(ev.token));
+      if (!at) continue;
+      const colour = P.playerColour(store.colourOf(Number(ev.seat)));
+      const spark = P.RESOURCE[String(ev.resource) as keyof typeof P.RESOURCE] ?? 0xffffff;
+      const burst = new ConfettiBurst(at.x, at.y, this.lastNow, UNIT * PILE_R, colour, Number(ev.cards), spark);
+      this.bursts.push(burst);
+      this.partyLayer.parent?.addChild(burst.label);
+    }
+  }
+
+  private pileLife(store: GameStore): number {
+    return Number((store.settings as { party?: { token_ms?: number } } | null)?.party?.token_ms ?? 5000);
+  }
+
+  /** The pile's scale on this frame: at least PILE_MIN_PX on screen. */
+  private pileScale(): number {
+    return Math.max(1, PILE_MIN_PX / (UNIT * PILE_R * this.world.scale.x));
+  }
+
+  private drawParty(store: GameStore, now: number): void {
+    const k = this.pileScale();
+    for (const p of this.piles.values()) {
+      // The spread grows with the pile's on-screen size, so zoomed-out piles do not overlap.
+      p.x = p.cx + p.dx * UNIT * PILE_R * k;
+      p.y = p.cy + p.dy * UNIT * PILE_R * k;
+      p.sprite.box.position.set(p.x, p.y);
+      animatePile(p.sprite, now, p.born, k);
+    }
+    const b = this.partyBursts.clear();
+    this.bursts = this.bursts.filter((burst) => {
+      const alive = burst.draw(b, now, UNIT * PILE_R * k);
+      if (!alive) burst.label.destroy();
+      return alive;
+    });
+  }
+
+  /** Party mode: the pile under a screen point (its star, widened by ``slopPx``). */
+  pickPile(sx: number, sy: number, slopPx = 0): number | null {
+    const k = this.pileScale() * this.world.scale.x;
+    let best: { id: number; d2: number } | null = null;
+    for (const [id, p] of this.piles) {
+      const at = this.world.toGlobal({ x: p.x, y: p.y });
+      const r = UNIT * PILE_R * 1.25 * k + slopPx;
+      const d2 = (at.x - sx) ** 2 + (at.y - sy) ** 2;
+      if (d2 <= r * r && (!best || d2 < best.d2)) best = { id: Number(id), d2 };
+    }
+    return best ? best.id : null;
   }
 
   /** The raider: a cloaked bandit with a scarf over the face, a stolen sack and a knife. */
@@ -877,7 +971,7 @@ export class PixiRenderer implements Renderer {
   private islandBounds(home = false): { minX: number; minY: number; maxX: number; maxY: number } {
     const geo = this.geo!;
     const fishing = new Set(this.board!.fishing.map((f) => f.hex));
-    const shown = home ? new Set(landIslands(this.board!)[0]) : null;
+    const shown = home ? new Set(homeIsland(this.board!, this.store?.settings ?? {}, this.store?.seat ?? null)) : null;
     const pts = this.board!.hexes
       .filter((h) => (shown ? shown.has(h.id) : h.land || fishing.has(h.id)))
       .map((h) => geo.hex[h.id]!);

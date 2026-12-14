@@ -34,7 +34,7 @@ class CreateGameForm(forms.Form):
     base = forms.ChoiceField(required=False, widget=forms.HiddenInput)
     map = forms.ChoiceField(
         label=_("Map"), required=False,
-        help_text=_("Maps with islets turn sea routes on. Islets come on top of the starting island."),
+        help_text=_("Maps with several islands turn sea routes on. Their land comes on top of the starting island."),
     )
     bot_level = forms.ChoiceField(label=_("Bot level"), choices=BOT_LEVELS, initial="medium", required=False)
 
@@ -104,7 +104,7 @@ class CreateGameForm(forms.Form):
         if map_of(start) == chosen.name:
             return {}
         out = chosen.overrides(start.board.main_island_hexes)
-        if not chosen.islets:
+        if not chosen.navigation:
             # One island again: the islets' land goes with them.
             out["board"]["land_hexes"] = start.board.main_island_hexes
         if self.cleaned_data["preset"] == CUSTOM and self.cleaned_data.get("land_hexes") is not None:

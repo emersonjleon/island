@@ -2752,3 +2752,120 @@ msgstr "有其他真人玩家时的最长暂停（秒）"
 #: lobby/setting_labels.py
 msgid "With only computer players besides the creator, a pause has no limit."
 msgstr "如果除创建者外只有电脑玩家，暂停没有时限。"
+
+#: lobby/messages.py
+msgid "Party games are for people only: no computer players."
+msgstr "派对模式只限真人玩家：不能加入电脑玩家。"
+
+#: lobby/presets.py
+msgid "Party"
+msgstr "派对"
+
+#: lobby/presets.py
+msgid "Each roll puts cards on the hexes with that number: whoever clicks them first takes them, and your buildings still produce for you. Start with nothing. People only, no computer players."
+msgstr "每次掷骰都会在该数字的地块上放出卡牌：谁先点击谁拿走，你的建筑照常为你生产。开局一无所有。只限真人，没有电脑玩家。"
+
+#: lobby/presets.py
+msgid "Party with settlers"
+msgstr "带移民的派对"
+
+#: lobby/presets.py
+msgid "Party, but settlers stay on the island: click the cards and your fastest settler runs to fetch them. People only."
+msgstr "派对模式，但移民留在岛上：点击卡牌，你最快的移民会跑去拿。只限真人。"
+
+#: lobby/presets.py
+msgid "Party: cards on the hexes for the fastest (no computer players)"
+msgstr "派对：地块上的卡牌归最快的人（无电脑玩家）"
+
+#: lobby/setting_labels.py
+msgid "Party: cards on the hexes for the fastest"
+msgstr "派对：地块上的卡牌归最快的人"
+
+#: lobby/setting_labels.py
+msgid "Each roll puts cards on the hexes with that number; whoever clicks them first takes them. With settlers on the island, your settler walks there. No computer players."
+msgstr "每次掷骰都会在该数字的地块上放出卡牌；谁先点击谁拿走。岛上有移民时，你的移民会走过去。没有电脑玩家。"
+
+#: lobby/setting_labels.py
+msgid "What buildings give"
+msgstr "建筑带来什么"
+
+#: lobby/setting_labels.py
+msgid "Extra: buildings produce as usual, straight to you, and the free cards come on top. Shared: your buildings add their cards to the pile and only you can take them all in one click; a city pays part straight to you."
+msgstr "额外：建筑照常直接为你生产，免费卡牌另算。共享：你的建筑把卡牌加到堆里，只有你能一次点击全部拿走；城市会直接付给你一部分。"
+
+#: lobby/setting_labels.py
+msgid "Free cards per hex and roll"
+msgstr "每个地块每次掷骰的免费卡牌"
+
+
+#: lobby/setting_labels.py
+msgid "Clicks this close count as a tie (milliseconds)"
+msgstr "间隔这么短的点击算作平局（毫秒）"
+
+#: lobby/setting_labels.py
+msgid "Every click on the same cards within this time joins a draw for them."
+msgstr "在此时间内点击同一堆卡牌的玩家一起抽签。"
+
+#: lobby/setting_labels.py
+msgid "Shared: most cards a click takes on a hex without your buildings"
+msgstr "共享：在没有你建筑的地块上每次点击最多拿的卡牌"
+
+#: lobby/setting_labels.py
+msgid "Shared: cards a city pays straight to its owner"
+msgstr "共享：城市直接付给主人的卡牌"
+
+#: lobby/setting_labels.py
+msgid "Extra: production as usual plus the free cards"
+msgstr "额外：照常生产，外加免费卡牌"
+
+#: lobby/setting_labels.py
+msgid "Shared: buildings add to the pile"
+msgstr "共享：建筑加到堆里"
+
+#: templates/how_to_play_variations.html
+msgid "A game of reflexes for people only (no computer players). You start with nothing: the first settlements are free."
+msgstr "只限真人的反应游戏（没有电脑玩家）。开局一无所有：最初的定居点免费。"
+
+#: templates/how_to_play_variations.html
+msgid "Each roll puts cards on the hexes with that number (not on the raider's). Whoever clicks or taps them first takes them; cards nobody takes go back to the bank after a few seconds."
+msgstr "每次掷骰都会在该数字的地块上放出卡牌（强盗所在的地块除外）。谁先点击或轻触谁拿走；没人拿的卡牌几秒后回到银行。"
+
+#: templates/how_to_play_variations.html
+msgid "Clicks that arrive almost together count as a tie, and a draw decides who takes the cards."
+msgstr "几乎同时到达的点击算作平局，由抽签决定谁拿走卡牌。"
+
+#: templates/how_to_play_variations.html
+msgid "<strong>Extra</strong> (the default): your buildings also produce for you as usual, and the cards on the hexes come on top."
+msgstr "<strong>额外</strong>（默认）：你的建筑仍照常为你生产，地块上的卡牌是额外的。"
+
+#: templates/how_to_play_variations.html
+msgid "<strong>Shared</strong>: your buildings add their cards to the pile on the hex. There you take it all in one click; the others take only one card per click, so if you are slow they can still take everything. A city pays you one card straight away and puts the other on the pile."
+msgstr "<strong>共享</strong>：你的建筑把卡牌加到地块的堆里。你一次点击全部拿走；其他人每次只能拿一张，所以你太慢的话他们仍能拿光。城市直接付给你一张，另一张放到堆里。"
+
+#: templates/how_to_play_variations.html
+msgid "<strong>Party with settlers</strong>: settlers stay on the island. Clicking the cards sends your fastest free settler there; it takes them when it reaches a corner of the hex."
+msgstr "<strong>带移民的派对</strong>：移民留在岛上。点击卡牌会派你最快的空闲移民过去，到达地块的角落时拿走。"
+
+#: lobby/setting_labels.py
+msgid "Cards pile up"
+msgstr "卡牌会累积"
+
+#: lobby/setting_labels.py
+msgid "If a hex still has cards when its number comes up again, the new ones join them and the time starts again."
+msgstr "如果某地块的数字再次掷出时上面还有卡牌，新卡牌会加进去，计时重新开始。"
+
+#: lobby/setting_labels.py
+msgid "Seconds to wait after grabbing cards"
+msgstr "抢到卡牌后需等待的秒数"
+
+#: lobby/setting_labels.py
+msgid "0: grab again at once."
+msgstr "0：可以立刻再抢。"
+
+#: lobby/setting_labels.py
+msgid "Seconds to grab the cards"
+msgstr "抢卡牌的秒数"
+
+#: lobby/setting_labels.py
+msgid "After this, cards nobody took go back to the bank."
+msgstr "超过这个时间，没人拿的卡牌回到银行。"

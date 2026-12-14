@@ -4,7 +4,7 @@
 export type KnobValue = number | boolean;
 export type Values = Record<string, KnobValue>;
 
-export interface IslandMap { label: string; islets: number; islet_hexes: number; navigation: boolean }
+export interface IslandMap { label: string; islets: number; islands?: number; islet_hexes: number; navigation: boolean }
 
 export interface PresetsData {
   presets: Record<string, { players: number; label?: string; map?: string; values: Record<string, Values> }>;
@@ -66,8 +66,8 @@ export function presetValues(
 export function withMap(data: PresetsData, values: Values, base: Values, read: (name: string) => FieldReading): Values {
   const chosen = read("map");
   const map = typeof chosen === "string" ? data.maps?.[chosen] : undefined;
-  if (!map || map.islets === base.islets) return values;
-  const out: Values = { ...values, islets: map.islets, navigation: map.navigation };
+  if (!map || (map.islets === base.islets && (map.islands ?? 0) === (base.archipelago ?? 0))) return values;
+  const out: Values = { ...values, islets: map.islets, archipelago: map.islands ?? 0, navigation: map.navigation };
   const size = read("land_hexes");
   if (!(typeof size === "string" && /^\d+$/.test(size.trim())) && typeof base.main_hexes === "number") {
     out.land_hexes = base.main_hexes + map.islet_hexes;
@@ -152,6 +152,10 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
     }
     const values = presetValues(data, preset, count, read, base());
     if (values && stats) fill(stats, values);
+    // Party games are for people only: no "play now against bots".
+    for (const el of form.querySelectorAll<HTMLElement>(".play-bots, .create-actions .or, .play-bots-help")) {
+      el.style.display = values?.party ? "none" : "";
+    }
     syncProxies(proxies, values ?? {}, yes, no);
     if (baseLabel) baseLabel.textContent = data.presets[base()]?.label ?? base();
     if (mapField) {
