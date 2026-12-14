@@ -208,21 +208,30 @@ table.seats td .button, table.seats td button { padding: 4px 12px; font-size: 0.
 .preset-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
 .preset-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: auto; padding-top: 4px; font-size: 0.78rem; }
 .preset-chips > span { background: var(--bg-deep); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.preset-stats { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.stats-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 0.92rem; }
+.stacked > .table-fields { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 4px 16px; }
+.table-fields > div { display: flex; flex-direction: column; gap: 4px; }
+.table-fields .map-field { flex: 1 1 14em; max-width: 22em; }
+.table-fields > .helptext { flex: 1 0 100%; margin: 0; }
+.preset-stats { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.preset-stats > .helptext { margin: 0 0 6px; font-size: 0.8rem; }
+/* One short line per value, edited in place in Custom with boxes no taller than the text. */
+.stats-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; margin: 0;
+  font-size: 0.9rem; line-height: 1.35; }
 .stats-list dt { color: var(--muted); }
 .stats-list dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .stats-list .stat-edit { display: none; }
 .create-form.js[data-preset="custom"] .stats-list dd.editable .stat-text { display: none; }
-.create-form.js[data-preset="custom"] .stats-list .stat-edit { display: inline-flex; gap: 4px; align-items: center;
-  justify-content: flex-end; flex-wrap: wrap; }
-.stats-list .stat-edit input[type="text"] { width: 4.5em; padding: 3px 6px; text-align: right; font: inherit; }
-.stats-list .stat-edit select { padding: 3px 6px; font: inherit; max-width: 14em; }
-.stats-list .stat-edit input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.create-form.js[data-preset="custom"] .stats-list .stat-edit { display: inline-flex; gap: 3px; align-items: center;
+  justify-content: flex-end; flex-wrap: nowrap; }
+.stacked .stats-list .stat-edit input[type="text"], .stacked .stats-list .stat-edit select { padding: 0 5px; height: 1.6em;
+  border-radius: 6px; font: inherit; line-height: 1.2; }
+.stats-list .stat-edit input[type="text"] { width: 3.2em; text-align: right; }
+.stats-list .stat-edit select { max-width: 11em; padding-right: 2px; }
+.stats-list .stat-edit input[type="checkbox"] { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); }
 @media (max-width: 480px) {
-  .stats-list .stat-edit input[type="text"] { width: 3.4em; }
-  .stats-list .stat-edit select { max-width: 9.5em; }
-  .stats-list .stat-edit { flex-wrap: nowrap; }
+  .stats-list { font-size: 0.85rem; gap: 2px 8px; }
+  .stats-list .stat-edit input[type="text"] { width: 2.7em; }
+  .stats-list .stat-edit select { max-width: 8em; }
 }
 .create-form:not([data-preset="custom"]) .custom-only, .create-form:not(.js) .custom-only { display: none; }
 .custom-settings .knob-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 14px;
@@ -232,7 +241,8 @@ table.seats td .button, table.seats td button { padding: 4px 12px; font-size: 0.
 .knob-check label { display: flex; align-items: flex-start; gap: 8px; font-weight: normal; cursor: pointer; }
 .knob-check input { width: 1.15rem; height: 1.15rem; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .create-form.js:not([data-preset="custom"]) .custom-settings { display: none; }
-.preset-stats > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+.preset-stats > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 2px 0; }
+.preset-stats[open] > summary { margin-bottom: 4px; }
 .create-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
 .create-actions .play-bots { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .create-actions select { padding: 8px 10px; }

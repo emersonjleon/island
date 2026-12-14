@@ -7,10 +7,10 @@ export type Values = Record<string, KnobValue>;
 export interface IslandMap { label: string; islets: number; islands?: number; islet_hexes: number; navigation: boolean }
 
 export interface PresetsData {
-  presets: Record<string, { players: number; label?: string; values: Record<string, Values> }>;
+  presets: Record<string, { players: number; label?: string; map?: string; values: Record<string, Values> }>;
   stats: { label: string; knobs: string[] }[];
   custom: string;
-  /** Maps a custom game may choose; islets turn sea routes on. */
+  /** Maps every game type may choose; islets turn sea routes on. */
   maps?: Record<string, IslandMap>;
   /** The form field that edits each summary value in Custom (a quick rule or ``s:<setting>``). */
   fields?: Record<string, string>;
@@ -43,8 +43,9 @@ export function customValues(base: Values, read: (name: string) => FieldReading)
   return out;
 }
 
-/** The values of ``preset`` for ``players``, or null when the data has none.
- * The custom type starts from ``base``, the game type chosen before it. */
+/** The values of ``preset`` for ``players`` on the chosen map, or null when the data has none.
+ * The custom type starts from ``base``, the game type chosen before it; only it reads
+ * the other fields. */
 export function presetValues(
   data: PresetsData, preset: string, players: number, read: (name: string) => FieldReading,
   base: string = "classic",
@@ -52,13 +53,16 @@ export function presetValues(
   const isCustom = preset === data.custom;
   const values = data.presets[isCustom ? base : preset]?.values[String(players)];
   if (!values) return null;
-  if (!isCustom) return values;
+  if (!isCustom) {
+    // Another game type takes only the map: a size typed for Custom does not count.
+    return withMap(data, values, values, (name) => (name === "land_hexes" ? "" : read(name)));
+  }
   const field = (name: string) => read(data.fields?.[name] ?? name);
   return withMap(data, customValues(values, field), values, read);
 }
 
-/** A custom game's values with the chosen map: its islets and sea routes, and (with the
- * island size left blank) its islets added to the base type's starting island. */
+/** A game's values with the chosen map: its islets and sea routes, and (with the island
+ * size left blank) its islets added to the base type's starting island. */
 export function withMap(data: PresetsData, values: Values, base: Values, read: (name: string) => FieldReading): Values {
   const chosen = read("map");
   const map = typeof chosen === "string" ? data.maps?.[chosen] : undefined;
@@ -125,6 +129,8 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
   const baseField = form.elements.namedItem("base");
   const base = (): string => (baseField instanceof HTMLInputElement && baseField.value) || "classic";
   const baseLabel = form.querySelector<HTMLElement>("[data-base-label]");
+  const mapNode = form.elements.namedItem("map");
+  const mapField = mapNode instanceof HTMLSelectElement ? mapNode : null;
 
   const fill = (root: ParentNode, values: Values) => {
     for (const el of root.querySelectorAll<HTMLElement>("[data-knobs]")) {
@@ -152,6 +158,11 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
     }
     syncProxies(proxies, values ?? {}, yes, no);
     if (baseLabel) baseLabel.textContent = data.presets[base()]?.label ?? base();
+    if (mapField) {
+      const own = data.presets[preset === data.custom ? base() : preset]?.map;
+      const keep = mapField.options[0];
+      if (keep && keep.value === "" && own) keep.text = keepText([...mapField.options].map((o) => ({ value: o.value, text: o.text })), own);
+    }
     fillEditor(form, editor?.placeholders[base()]);
     const baseValues = data.presets[base()]?.values[String(count)];
     if (baseValues) {

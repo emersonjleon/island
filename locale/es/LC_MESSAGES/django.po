@@ -2852,11 +2852,6 @@ msgstr ""
 msgid "Archipelago"
 msgstr "Archipiélago"
 
-msgid "Islets around the starting island"
-msgstr "Islotes alrededor de la isla inicial"
-
-msgid "Sea routes (sailing)"
-msgstr "Rutas marítimas (navegación)"
 
 #, python-format
 msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
@@ -2865,8 +2860,8 @@ msgstr "Crea tus partidas en la <a href=\"%(lobby_url)s\">sala de espera</a>"
 msgid "Open the lobby (link at the top of every page) and log in."
 msgstr "Abre la sala de espera (enlace arriba, en todas las páginas) e inicia sesión."
 
-msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom) and the number of players. In Custom you can pick the map, with islets and sea routes, and change any value in “This game”."
-msgstr "En «Crear una partida», elige el tipo de partida (Blitz, Clásica, Edades o Personalizada) y el número de jugadores. En Personalizada puedes escoger el mapa, con islotes y rutas marítimas, y cambiar cualquier valor en «Esta partida»."
+msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom), the number of players and the map, with islets and sea routes. In Custom you can also change any value in “This game”."
+msgstr "En «Crear una partida», elige el tipo de partida (Blitz, Clásica, Edades o Personalizada), el número de jugadores y el mapa, con islotes y rutas marítimas. En Personalizada además puedes cambiar cualquier valor en «Esta partida»."
 
 msgid "Press “Create game” and share its code so friends can join, or press “Play now against bots” to start at once."
 msgstr "Pulsa «Crear partida» y comparte su código para que tus amigos se unan, o pulsa «Jugar ya contra bots» para empezar al instante."

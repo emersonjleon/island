@@ -254,10 +254,9 @@ INFO_PATHS = {
 NOT_EDITABLE = frozenset({"settlers_stay", "islets", "archipelago"})
 
 # The summary shown for every game type: (label, knob or info names joined with " / ").
+# The map (its islets and sea routes) is chosen above it, for every game type.
 STATS = [
     (_("Island size (land hexes)"), ("land_hexes",)),
-    (_("Islets around the starting island"), ("islets",)),
-    (_("Sea routes (sailing)"), ("navigation",)),
     (_("Points to win"), ("target",)),
     (_("Seconds between dice rolls"), ("roll_interval",)),
     (_("Bank cards of each resource"), ("bank_cards",)),
@@ -301,18 +300,20 @@ def presets_data() -> dict[str, Any]:
             name: {
                 "players": default_players(name),
                 "label": str(preset_label(name)),
+                "map": map_of(load_preset(name)),
                 "values": {n: preset_values(name, n) for n in range(MIN_TABLE, MAX_TABLE + 1)},
             }
             for name in preset_names() + experimental_names()
         },
         "stats": [{"label": str(label), "knobs": list(knobs)} for label, knobs in STATS],
         "custom": CUSTOM,
+        # Maps every game type may choose; several islands turn sea routes on.
+        # Maps every game type may choose; several islands turn sea routes on.
         "maps": {m.name: {"label": str(m.label), "islets": m.islets, "islands": m.islands,
                           "islet_hexes": m.islet_hexes, "navigation": m.navigation} for m in MAPS},
         # Where "This game" edits each value in Custom: a quick rule's field or a setting's input.
         "fields": {**{k.name: k.name for k in KNOBS},
-                   **{name: "s:" + path for name, path in INFO_PATHS.items() if name not in NOT_EDITABLE},
-                   "islets": "map", "archipelago": "map"},
+                   **{name: "s:" + path for name, path in INFO_PATHS.items() if name not in NOT_EDITABLE}},
     }
 
 

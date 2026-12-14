@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from engine.settings import IslandLayout, available_presets, load_preset
@@ -66,6 +67,40 @@ class MapTests(TestCase):
         self.assertTrue(again.is_valid(), again.errors)
         self.assertEqual(load_preset(again.chosen_preset(), again.overrides()),
                          load_preset(form.chosen_preset(), form.overrides()))
+
+
+class EveryTypeMapTests(TestCase):
+    """Blitz, Classic and Ages choose their map too; only Custom changes the other rules."""
+
+    def form(self, preset: str, **fields) -> CreateGameForm:
+        data = {"preset": preset, "max_players": "4"} | {k: str(v) for k, v in fields.items()}
+        form = CreateGameForm(data)
+        self.assertTrue(form.is_valid(), form.errors)
+        return form
+
+    def test_every_card_takes_every_map(self):
+        for preset in [p for p in preset_names() if p != CUSTOM]:
+            for name in ("single", "mother", "archipelago"):
+                with self.subTest(preset=preset, map=name):
+                    form = self.form(preset, map=name)
+                    self.assertEqual(form.chosen_preset(), preset)
+                    s = load_preset(form.chosen_preset(), form.overrides())
+                    self.assertEqual(map_of(s), name)
+                    self.assertEqual(s.navigation.enabled, name != "single")
+                    self.assertEqual(s.victory.target, load_preset(preset).victory.target)
+
+    def test_a_custom_size_left_in_the_form_does_not_count(self):
+        form = self.form("classic", map="mother", land_hexes=40)
+        self.assertEqual(load_preset("classic", form.overrides()).board.land_hexes, 19 + 16)
+
+    def test_no_map_keeps_the_type_as_it_was(self):
+        self.assertEqual(self.form("ages").overrides(), {"players": {"max": 4}})
+
+    def test_map_is_shown_for_every_type(self):
+        self.client.force_login(get_user_model().objects.create_user("mapper", password="pw-12345!"))
+        page = self.client.get("/lobby/").content.decode()
+        self.assertIn('class="map-field"', page)
+        self.assertIn('name="map"', page)
 
 
 class PresetPaceTests(TestCase):
