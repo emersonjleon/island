@@ -19,7 +19,7 @@ MAX_PLAYERS = len(COLOURS)
 
 
 class CreateGameForm(forms.Form):
-    """A game type (preset) and table size; the custom type also takes every ``KNOBS`` setting.
+    """A game type (preset), table size and map; the custom type also takes every ``KNOBS`` setting.
 
     The custom type starts from ``base``, the game type chosen before it; blank custom
     fields keep that type's value (scaled to the table size).
@@ -78,10 +78,11 @@ class CreateGameForm(forms.Form):
     def overrides(self) -> dict:
         data = self.cleaned_data
         out: dict = {"players": {"max": data["max_players"]}}
+        # Every game type may choose its map; only Custom changes the rest.
+        out = merge_overrides(out, self.map_overrides(data["max_players"]))
         if data["preset"] != CUSTOM:
             return out
         base = preset_values(self.base_name(), data["max_players"])
-        out = merge_overrides(out, self.map_overrides(data["max_players"]))
         for knob in KNOBS:
             value = data.get(knob.name)
             if knob.boolean and value == base[knob.name]:
@@ -99,14 +100,14 @@ class CreateGameForm(forms.Form):
         chosen = MAPS_BY_NAME.get(self.cleaned_data.get("map") or "")
         if chosen is None:
             return {}
-        start = load_preset(self.base_name(), {"players": {"max": players}}, players=players)
+        start = load_preset(self.chosen_preset(), {"players": {"max": players}}, players=players)
         if map_of(start) == chosen.name:
             return {}
         out = chosen.overrides(start.board.main_island_hexes)
         if not chosen.islets:
             # One island again: the islets' land goes with them.
             out["board"]["land_hexes"] = start.board.main_island_hexes
-        if self.cleaned_data.get("land_hexes") is not None:
+        if self.cleaned_data["preset"] == CUSTOM and self.cleaned_data.get("land_hexes") is not None:
             out["board"].pop("land_hexes", None)
         return out
 
@@ -117,7 +118,10 @@ class CreateGameForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
         self.editor_changes, self.editor_errors = {}, {}
-        if self.errors or cleaned.get("preset") != CUSTOM:
+        if self.errors:
+            return cleaned
+        if cleaned.get("preset") != CUSTOM:
+            self._check_together()
             return cleaned
         players = cleaned["max_players"]
         base = load_preset(self.base_name(), {"players": {"max": players}}, players=players)
@@ -139,6 +143,10 @@ class CreateGameForm(forms.Form):
                 while path and path not in known:
                     path = path.rpartition(".")[0]
                 message = validation_message(err.get("type", ""))
+                if self.cleaned_data.get("preset") != CUSTOM:
+                    # Only the map can make another game type invalid: no field shows the setting.
+                    self.add_error(None, message)
+                    continue
                 knob = next((k for k in KNOBS if ".".join(k.path) == path), None)
                 if knob is not None:
                     self.add_error(knob.name, message)

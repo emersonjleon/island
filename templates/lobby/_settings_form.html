@@ -17,11 +17,18 @@
       {% endfor %}
     </fieldset>
 
-    <div class="players-field">
-      <label for="{{ form.max_players.id_for_label }}">{{ form.max_players.label }}</label>
-      {{ form.max_players }}
-      <span class="helptext">{{ form.max_players.help_text }}</span>
-      {{ form.max_players.errors }}
+    <div class="table-fields">
+      <div class="players-field">
+        <label for="{{ form.max_players.id_for_label }}">{{ form.max_players.label }}</label>
+        {{ form.max_players }}
+        {{ form.max_players.errors }}
+      </div>
+      <div class="map-field">
+        <label for="{{ form.map.id_for_label }}">{{ form.map.label }}</label>
+        {{ form.map }}
+        {{ form.map.errors }}
+      </div>
+      <p class="helptext">{{ form.max_players.help_text }} {{ form.map.help_text }}</p>
     </div>
 
     <details class="preset-stats" id="stats-box">
