@@ -409,6 +409,7 @@
     "resume": "Resume",
     "by": "{{who}} paused the game",
     "byYou": "You paused the game",
-    "left": "resumes in {{time}}"
+    "left": "resumes in {{time}}",
+    "short": "Pause"
   }
 }

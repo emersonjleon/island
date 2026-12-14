@@ -181,6 +181,9 @@ function Hud(props: HudProps & { handle: HudHandle }) {
   const finished = s?.phase === "finished";
   const resigned = seated && !!store.player(store.seat!)?.resigned;
   const playing = seated && !finished && !resigned;
+  // Only the game's creator may pause it (stage 3, clock.host_pause).
+  const canPause = !!s && seated && !finished && feed.link === "open" && !s.pause?.paused
+    && s.pause?.host !== null && s.pause?.host !== undefined && s.pause.host === store.seat;
   return (
     <div class={props.touch ? "hud touch" : "hud"}>
       <div class="hud-top-left">
@@ -188,7 +191,8 @@ function Hud(props: HudProps & { handle: HudHandle }) {
         {s && <GuidePanel store={store} t={t} touch={!!props.touch} onHelp={() => setDialog("help")} />}
       </div>
       {s && (
-        <Scores {...props} onStats={() => setDialog("stats")} onResign={playing ? () => setDialog("resign") : undefined} />
+        <Scores {...props} onStats={() => setDialog("stats")} onResign={playing ? () => setDialog("resign") : undefined}
+                onPause={canPause ? () => props.send({ a: "pause" }) : undefined} />
       )}
       <div class="hud-bottom">
         <div class="hud-slot-log">{s && <Log t={t} lines={log} />}</div>
@@ -334,15 +338,9 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
       </>
     );
   }
-  const canPause = !!s && feed.link === "open" && s.phase !== "finished" && !s.pause?.paused
-    && s.pause?.host !== null && s.pause?.host !== undefined && s.pause.host === store.seat;
   return (
     <div class={`hud-panel hud-clock${feed.mode && s ? " in-mode" : ""}${s?.pause?.paused ? " paused" : ""}`} role="status">
       {body}
-      {canPause && (
-        <button type="button" class="hud-pause" onClick={() => props.send({ a: "pause" })}
-                aria-label={t("hud:pause.pause")} title={t("hud:pause.pause")}>⏸</button>
-      )}
     </div>
   );
 }
@@ -384,7 +382,7 @@ function smallScreen(): boolean {
     && window.matchMedia("(max-width: 720px), (max-height: 500px)").matches;
 }
 
-function Scores({ store, t, onStats, onResign }: HudProps & { onStats(): void; onResign?: () => void }) {
+function Scores({ store, t, onStats, onResign, onPause }: HudProps & { onStats(): void; onResign?: () => void; onPause?: () => void }) {
   const s = store.state!;
   const target = victoryTarget(store.settings);
   const many = s.players.length > MANY_PLAYERS;
@@ -445,6 +443,12 @@ function Scores({ store, t, onStats, onResign }: HudProps & { onStats(): void; o
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
           <span>{t("hud:stats.open")}</span>
         </button>
+        {onPause && (
+          <button type="button" class="pause-open" onClick={onPause} aria-label={t("hud:pause.pause")} title={t("hud:pause.pause")}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+            <span>{t("hud:pause.short")}</span>
+          </button>
+        )}
         {onResign && (
           <button type="button" class="resign-open" onClick={onResign} aria-label={t("hud:resign.open")} title={t("hud:resign.open")}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 22V3M5 4h12l-3 4 3 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /></svg>

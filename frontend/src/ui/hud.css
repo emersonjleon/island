@@ -517,7 +517,6 @@ table.keys td { padding: 4px 0; }
 .age-tag { font-weight: 600; }
 .hud-hand .age-tag.age-max { align-self: center; padding: 0 8px; }
 .dev-effect { white-space: nowrap; }
-.hud-pause { margin-left: auto; min-width: 32px; padding: 2px 8px; font-size: 0.95rem; line-height: 1.4; }
 .hud-clock.paused { border-color: rgba(255, 214, 120, 0.7); }
 .hud-paused { color: #ffd678; }
 .hud-pause-left { padding-left: 8px; color: #e8dcb8; font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
