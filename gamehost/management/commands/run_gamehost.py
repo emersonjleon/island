@@ -2,7 +2,7 @@ import asyncio
 import logging
 import signal
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from gamehost.runner import GameHost
 
@@ -20,5 +20,6 @@ class Command(BaseCommand):
         for sig in (signal.SIGINT, signal.SIGTERM):
             loop.add_signal_handler(sig, stop.set)
         self.stdout.write("game host running (Ctrl-C to stop)")
-        await GameHost().serve(stop)
+        if not await GameHost().serve(stop):
+            raise CommandError("game host failed; exiting so it gets restarted")
         self.stdout.write("game host stopped; games snapshotted")

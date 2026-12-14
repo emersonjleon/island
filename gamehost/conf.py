@@ -12,6 +12,8 @@ DEFAULTS = {
     "LEASE_REFRESH_MS": 3000,
     "IDLE_RESIGN_MS": 30 * 60_000,    # resign a person who sends nothing for this long (None = never)
     "MAX_GAME_MS": 6 * 3_600_000,     # end a game still running after this much game time (None = never)
+    "START_TIMEOUT_S": 600,           # a game still STARTING this long after Start is cancelled, not started
+    "MAX_SCAN_FAILURES": 12,          # this many failed scans in a row: exit, so the supervisor restarts us
 }
 
 
