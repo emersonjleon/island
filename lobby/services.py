@@ -6,6 +6,7 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.conf import settings as django_settings
 from django.db import transaction
+from django.utils import timezone
 from pydantic import ValidationError
 
 from engine.board.generator import BoardGenerationError, check_board_settings
@@ -284,6 +285,7 @@ def start_game(game: Game, user) -> Game:
     game.settings_schema_version = CURRENT_SCHEMA_VERSION
     game.engine_version = str(CODEC_VERSION)
     game.status = GameStatus.STARTING
+    game.started_at = timezone.now()  # when Start was pressed; the game host sets it again once running
     game.save()
 
     game_id = game.pk

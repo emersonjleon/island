@@ -3,7 +3,6 @@ import asyncio
 import logging
 from typing import Any
 
-from asgiref.sync import sync_to_async
 from channels.layers import get_channel_layer
 
 from lobby.services import started_message
@@ -11,11 +10,11 @@ from lobby.services import started_message
 from . import conf, store
 from .clock import MonotonicClock
 from .core import GameCore, Outgoing
+from .db import db
 from .leases import make_leases
 from .models import GameSnapshot
 
 log = logging.getLogger(__name__)
-db = sync_to_async  # ORM calls run in the default thread executor
 RECEIVE_RETRY_S = 0.1
 
 
@@ -133,6 +132,7 @@ class GameHost:
         self._taking: set[int] = set()
         self._starts: set[asyncio.Task] = set()   # keeps start tasks referenced until done
         self.channel = conf.get("CHANNEL")
+        self.failed = asyncio.Event()   # set when the host cannot go on and should be restarted
 
     # ----------------------------------------------------------- taking games
     async def take(self, game_id: int) -> GameRunner | None:
@@ -168,12 +168,17 @@ class GameHost:
             return None
         runner = GameRunner(core, self.layer, self.clock_factory(core.state.now_ms))
         self.runners[game_id] = runner
-        if resumed:
-            await runner.send(core.resumed_messages())
-        else:
-            await self.layer.group_send(game.group_name, started_message(game))
+        # The loop runs before anyone is told: a failed message must not leave a runner without one.
         self.tasks[game_id] = asyncio.create_task(self._run(game_id, runner), name=f"game-{game.code}")
         log.info("%s game %s", "restored" if resumed else "started", game.code)
+        try:
+            if resumed:
+                await runner.send(core.resumed_messages())
+            else:
+                await self.layer.group_send(game.group_name, started_message(game))
+        except Exception:
+            # Lobby pages also poll their seats, so they still find the running game.
+            log.exception("could not announce game %s", game.code)
         return runner
 
     async def _run(self, game_id: int, runner: GameRunner) -> None:
@@ -187,9 +192,20 @@ class GameHost:
             await self.leases.release(game_id)
 
     async def scan(self) -> None:
+        for group in await db(store.abort_stale_starts)():
+            log.warning("cancelled %s: it waited too long to start", group)
+            await self.layer.group_send(group, {"type": "lobby.changed"})
         starting, running = await db(store.games_to_take)()
-        for game_id in starting + [g for g in running if g not in self.runners]:
-            await self.take(game_id)
+        todo = starting + [g for g in running if g not in self.runners]
+        failed = 0
+        for game_id in todo:
+            try:  # one game that cannot be loaded must not keep the others waiting
+                await self.take(game_id)
+            except Exception:
+                log.exception("could not take game %s", game_id)
+                failed += 1
+        if failed and failed == len(todo):
+            raise RuntimeError(f"could not take any of {failed} games")
 
     # ----------------------------------------------------------- messages
     async def dispatch(self, message: dict[str, Any]) -> None:
@@ -258,6 +274,7 @@ class GameHost:
             log.exception("bad gamehost message %r", message.get("type"))
 
     async def scan_loop(self) -> None:
+        failures = 0
         while True:
             try:
                 await self.scan()
@@ -265,8 +282,17 @@ class GameHost:
                     if not await self.leases.refresh(game_id):
                         log.warning("lost lease on game %s; stopping it", game_id)
                         await self.stop_game(game_id, snapshot=False)
+                failures = 0
             except Exception:
-                log.exception("scan failed")
+                failures += 1
+                log.exception("scan failed (%s in a row)", failures)
+                limit = conf.get("MAX_SCAN_FAILURES")
+                if limit and failures >= limit:
+                    # Something this process cannot fix (database, Redis): stop, and let the
+                    # supervisor start a fresh host. Staying up would leave games STARTING forever.
+                    log.critical("game host gives up after %s failed scans", failures)
+                    self.failed.set()
+                    return
             await asyncio.sleep(min(conf.get("SCAN_S"), conf.get("LEASE_REFRESH_MS") / 1000))
 
     # ----------------------------------------------------------- shutdown
@@ -283,11 +309,17 @@ class GameHost:
     async def shutdown(self) -> None:
         """Flush, snapshot every game and release the leases."""
         for game_id in list(self.runners):
-            await self.stop_game(game_id)
+            try:
+                await self.stop_game(game_id)
+            except Exception:
+                log.exception("could not snapshot game %s on shutdown", game_id)
 
-    async def serve(self, stop: asyncio.Event) -> None:
+    async def serve(self, stop: asyncio.Event) -> bool:
+        """Run until ``stop`` is set (True) or the host gives up (False)."""
         workers = [asyncio.create_task(self.receive_loop()), asyncio.create_task(self.scan_loop())]
-        await stop.wait()
-        for w in workers:
+        waits = [asyncio.create_task(stop.wait()), asyncio.create_task(self.failed.wait())]
+        await asyncio.wait(waits, return_when=asyncio.FIRST_COMPLETED)
+        for w in workers + waits:
             w.cancel()
         await self.shutdown()
+        return not self.failed.is_set()

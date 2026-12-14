@@ -1,5 +1,8 @@
 """Database side of the game host (synchronous ORM; the runner calls it through threads)."""
+from datetime import timedelta
+
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from engine import codec
@@ -103,6 +106,25 @@ def finish_game(core: GameCore) -> None:
 
 def abort_game(game_id: int) -> None:
     Game.objects.filter(pk=game_id, status=GameStatus.STARTING).update(status=GameStatus.ABORTED)
+
+
+def abort_stale_starts() -> list[str]:
+    """Cancel games left STARTING too long (the host was down); returns their lobby groups.
+
+    Their players have long left the waiting page, so starting them now would only make a game
+    nobody plays. ``started_at`` is the moment Start was pressed (``created_at`` for games
+    started before that was recorded)."""
+    limit = conf.get("START_TIMEOUT_S")
+    if limit is None:
+        return []
+    cutoff = timezone.now() - timedelta(seconds=limit)
+    stale = Game.objects.filter(status=GameStatus.STARTING).filter(
+        Q(started_at__lt=cutoff) | Q(started_at=None, created_at__lt=cutoff))
+    groups = []
+    for game in stale:
+        if Game.objects.filter(pk=game.pk, status=GameStatus.STARTING).update(status=GameStatus.ABORTED):
+            groups.append(game.group_name)
+    return groups
 
 
 def games_to_take() -> tuple[list[int], list[int]]:
