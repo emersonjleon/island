@@ -24,7 +24,7 @@
     "setupRoadTouch": "Toca una de las líneas punteadas junto a él",
     "megacity": "Construye una metrópolis",
     "route": "Construye una ruta marítima",
-    "boat": "Amarra una lancha pesquera"
+    "boat": "Bota una lancha pesquera"
   },
   "help": "WASD o flechas: caminar · Clic derecho: caminar o construir · R E C M: construir · Mayús+WASD: cámara",
   "rejected": "No es posible ({{code}})"

@@ -165,5 +165,6 @@ def blocked_hexes(state: GameState) -> frozenset[int]:
         return frozenset()
     vh = state.board.board.vertex_hexes
     guard = state.settings.ages.settler_guard_age
-    return frozenset(h for s in state.settlers.values() if age_state.has_age(state, s.seat, guard)
+    return frozenset(h for s in state.settlers.values()
+                     if s.boat is None and age_state.has_age(state, s.seat, guard)
                      for h in vh[s.vertex])

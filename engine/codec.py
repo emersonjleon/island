@@ -21,7 +21,7 @@ from engine.settings.enums import STAGE_LATER, BuildKind, Resource, Terrain
 from engine.settings.migrations import migrate
 from engine.settings.models import GameSettings
 from engine.state import (
-    Building, Construction, GameState, PlayerState, SeatInfo, Settler, SettlerStep,
+    Boat, Building, Construction, GameState, PlayerState, SeatInfo, Settler, SettlerStep,
 )
 
 __all__ = ["dump", "load", "state_hash", "canonical_json", "dump_board", "load_board", "CODEC_VERSION"]
@@ -100,17 +100,45 @@ def _load_player(d: dict[str, Any]) -> PlayerState:
     )
 
 
+def _dump_step(st: SettlerStep | None) -> dict[str, int] | None:
+    return None if st is None else {"edge": st.edge, "from_v": st.from_v, "to_v": st.to_v, "t0": st.t0, "t1": st.t1}
+
+
 def _dump_settler(s: Settler) -> dict[str, Any]:
-    st = s.step
-    return {"id": s.id, "seat": s.seat, "vertex": s.vertex, "path": list(s.path), "timer_id": s.timer_id,
-            "step": None if st is None else
-            {"edge": st.edge, "from_v": st.from_v, "to_v": st.to_v, "t0": st.t0, "t1": st.t1}}
+    d = {"id": s.id, "seat": s.seat, "vertex": s.vertex, "path": list(s.path), "timer_id": s.timer_id,
+         "step": _dump_step(s.step)}
+    if s.boat is not None:
+        d["boat"] = s.boat
+    return d
 
 
 def _load_settler(d: dict[str, Any]) -> Settler:
     st = d["step"]
     return Settler(id=d["id"], seat=d["seat"], vertex=d["vertex"], path=list(d["path"]),
-                   step=None if st is None else SettlerStep(**st), timer_id=d["timer_id"])
+                   step=None if st is None else SettlerStep(**st), timer_id=d["timer_id"], boat=d.get("boat"))
+
+
+def _dump_boat(b: Boat) -> dict[str, Any]:
+    return {"id": b.id, "seat": b.seat, "vertex": b.vertex, "path": list(b.path), "timer_id": b.timer_id,
+            "step": _dump_step(b.step)}
+
+
+def _load_boats(d: dict[str, Any]) -> dict[int, Boat]:
+    """Boats by id. Games saved before boats could sail kept ``{vertex, seat}`` records:
+    those get ids 1, 2, ... (see :func:`_boat_counter`)."""
+    out: dict[int, Boat] = {}
+    for i, b in enumerate(d.get("boats", []), start=1):
+        st = b.get("step")
+        boat = Boat(id=b.get("id", i), seat=b["seat"], vertex=b["vertex"], path=list(b.get("path", [])),
+                    step=None if st is None else SettlerStep(**st), timer_id=b.get("timer_id"))
+        out[boat.id] = boat
+    return out
+
+
+def _boat_counter(counters: dict[str, int], boats: dict[int, Boat]) -> dict[str, int]:
+    if boats and counters.get("boat", 1) <= max(boats):
+        counters["boat"] = max(boats) + 1
+    return counters
 
 
 def _dump_construction(c: Construction) -> dict[str, Any]:
@@ -142,7 +170,7 @@ def dump(state: GameState) -> dict[str, Any]:
                       for v, b in sorted(state.buildings.items())],
         "roads": [{"edge": e, "seat": s} for e, s in sorted(state.roads.items())],
         "routes": [{"edge": e, "seat": s} for e, s in sorted(state.routes.items())],
-        "boats": [{"vertex": v, "seat": s} for v, s in sorted(state.boats.items())],
+        "boats": [_dump_boat(b) for _, b in sorted(state.boats.items())],
         "settlers": [_dump_settler(s) for _, s in sorted(state.settlers.items())],
         "constructions": [_dump_construction(c) for _, c in sorted(state.constructions.items())],
         "robber_hex": state.robber_hex,
@@ -178,7 +206,7 @@ def load(d: dict[str, Any]) -> GameState:
         buildings={b["vertex"]: Building(b["seat"], BuildKind(b["kind"])) for b in d["buildings"]},
         roads={r["edge"]: r["seat"] for r in d["roads"]},
         routes={r["edge"]: r["seat"] for r in d.get("routes", [])},
-        boats={b["vertex"]: b["seat"] for b in d.get("boats", [])},
+        boats=(boats := _load_boats(d)),
         settlers={s["id"]: _load_settler(s) for s in d["settlers"]},
         constructions={c["id"]: _load_construction(c) for c in d["constructions"]},
         robber_hex=d["robber_hex"],
@@ -188,7 +216,7 @@ def load(d: dict[str, Any]) -> GameState:
         last_roll=None if d["last_roll"] is None else list(d["last_roll"]),
         dice_history=list(d["dice_history"]),
         timers=Scheduler.from_dict(copy.deepcopy(d["timers"])),
-        id_counters=dict(d["id_counters"]),
+        id_counters=_boat_counter(dict(d["id_counters"]), boats),
         winner=d["winner"],
         finished_at=d["finished_at"],
         buildable_cache={int(k): copy.deepcopy(v) for k, v in d["buildable_cache"].items()},

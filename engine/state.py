@@ -26,7 +26,7 @@ from engine.settings.enums import BuildKind, Resource
 from engine.settings.models import GameSettings
 
 __all__ = [
-    "Phase", "PHASES", "SeatInfo", "PlayerState", "SettlerStep", "Settler", "Construction", "Building",
+    "Phase", "PHASES", "SeatInfo", "PlayerState", "SettlerStep", "Settler", "Boat", "Construction", "Building",
     "GameState", "empty_resources",
 ]
 
@@ -89,6 +89,19 @@ class Settler:
     path: list[int] = field(default_factory=list)   # queued vertices still to walk to (after step.to_v)
     step: SettlerStep | None = None
     timer_id: int | None = None          # pending "settler_arrive" timer
+    boat: int | None = None              # the boat it is aboard (its vertex follows the boat)
+
+
+@dataclass
+class Boat:
+    """A fishing boat (navigation): stands on a sea corner, sails from corner to corner over
+    open sea and carries its owner's settlers (Emerson, Dec 14, 2026)."""
+    id: int
+    seat: int
+    vertex: int                          # current sea corner, or the corner it last left while sailing
+    path: list[int] = field(default_factory=list)   # queued corners still to sail to (after step.to_v)
+    step: SettlerStep | None = None      # the edge it is sailing now
+    timer_id: int | None = None          # pending "boat_arrive" timer
 
 
 @dataclass
@@ -124,7 +137,7 @@ class GameState:
     buildings: dict[int, Building] = field(default_factory=dict)      # vertex id -> building
     roads: dict[int, int] = field(default_factory=dict)               # edge id -> seat
     routes: dict[int, int] = field(default_factory=dict)              # sea route: edge id -> seat
-    boats: dict[int, int] = field(default_factory=dict)               # fishing boat: vertex id -> seat
+    boats: dict[int, Boat] = field(default_factory=dict)              # fishing boat id -> boat
     settlers: dict[int, Settler] = field(default_factory=dict)        # settler id -> settler
     constructions: dict[int, Construction] = field(default_factory=dict)
     robber_hex: int | None = None

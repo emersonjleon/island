@@ -2692,8 +2692,28 @@ msgid "Fish per fishing boat catch"
 msgstr "每艘渔船每次捕鱼量"
 
 #: lobby/setting_labels.py
-msgid "A fishing boat moors at a coast corner where your sea route leaves, and gets this much fish each time the number of a hex around it is rolled."
-msgstr "渔船停在你的海上航线出发的海岸角落，周围六边形的数字每被掷出一次，就获得这么多鱼。"
+msgid "A fishing boat stopped on a sea corner gets this much fish each time the number of a fishing ground around it is rolled."
+msgstr "停在海上角落的渔船，周围渔场的数字每被掷出一次，就获得这么多鱼。"
+
+#: lobby/setting_labels.py
+msgid "Seconds a fishing boat takes per sea edge"
+msgstr "渔船每段海路所需秒数"
+
+#: lobby/setting_labels.py
+msgid "Settlers a fishing boat carries"
+msgstr "每艘渔船可载的拓荒者数"
+
+#: lobby/setting_labels.py
+msgid "0 means boats carry nobody."
+msgstr "0 表示渔船不载人。"
+
+#: lobby/setting_labels.py
+msgid "Settlers found towns on other islands"
+msgstr "拓荒者可在其他岛屿建立定居点"
+
+#: lobby/setting_labels.py
+msgid "A settler standing on the coast of an island other than the starting one (carried there by boat) may build a settlement there without a road."
+msgstr "站在起始岛以外岛屿海岸上的拓荒者（乘船抵达）可以在那里建造定居点，无需道路。"
 
 #: lobby/setting_labels.py
 msgid "Who sees offers made to chosen players"
