@@ -78,6 +78,34 @@
       "title": "BankTrade",
       "type": "object"
     },
+    "BoardBoat": {
+      "additionalProperties": false,
+      "description": "``settler``, at rest on a corner next to ``boat`` (stopped), goes aboard.",
+      "properties": {
+        "a": {
+          "const": "board_boat",
+          "default": "board_boat",
+          "title": "A",
+          "type": "string"
+        },
+        "boat": {
+          "minimum": 0,
+          "title": "Boat",
+          "type": "integer"
+        },
+        "settler": {
+          "minimum": 0,
+          "title": "Settler",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "settler",
+        "boat"
+      ],
+      "title": "BoardBoat",
+      "type": "object"
+    },
     "Build": {
       "additionalProperties": false,
       "description": "Start building. Settlement/city/fishing boat need ``vertex``; road and sea route need ``edge``.\n``settler`` names the builder when one is required (setup / Settlers variation).",
@@ -295,6 +323,62 @@
       ],
       "title": "DevCardKind",
       "type": "string"
+    },
+    "LeaveBoat": {
+      "additionalProperties": false,
+      "description": "``settler``, aboard a stopped boat, goes ashore at ``vertex``, a land corner next to it.",
+      "properties": {
+        "a": {
+          "const": "leave_boat",
+          "default": "leave_boat",
+          "title": "A",
+          "type": "string"
+        },
+        "settler": {
+          "minimum": 0,
+          "title": "Settler",
+          "type": "integer"
+        },
+        "vertex": {
+          "minimum": 0,
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "settler",
+        "vertex"
+      ],
+      "title": "LeaveBoat",
+      "type": "object"
+    },
+    "MoveBoat": {
+      "additionalProperties": false,
+      "description": "Sail ``boat`` over open sea to the sea corner ``to_vertex`` (after the current edge).",
+      "properties": {
+        "a": {
+          "const": "move_boat",
+          "default": "move_boat",
+          "title": "A",
+          "type": "string"
+        },
+        "boat": {
+          "minimum": 0,
+          "title": "Boat",
+          "type": "integer"
+        },
+        "to_vertex": {
+          "minimum": 0,
+          "title": "To Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "boat",
+        "to_vertex"
+      ],
+      "title": "MoveBoat",
+      "type": "object"
     },
     "MoveRobber": {
       "additionalProperties": false,
@@ -566,6 +650,7 @@
       "accept_offer": "#/$defs/AcceptOffer",
       "advance_age": "#/$defs/AdvanceAge",
       "bank_trade": "#/$defs/BankTrade",
+      "board_boat": "#/$defs/BoardBoat",
       "build": "#/$defs/Build",
       "buy_dev_card": "#/$defs/BuyDevCard",
       "buy_settler": "#/$defs/BuySettler",
@@ -573,6 +658,8 @@
       "cancel_build": "#/$defs/CancelBuild",
       "cancel_offer": "#/$defs/CancelOffer",
       "claim_cards": "#/$defs/ClaimCards",
+      "leave_boat": "#/$defs/LeaveBoat",
+      "move_boat": "#/$defs/MoveBoat",
       "move_robber": "#/$defs/MoveRobber",
       "move_settler": "#/$defs/MoveSettler",
       "pause": "#/$defs/Pause",
@@ -586,6 +673,15 @@
   "oneOf": [
     {
       "$ref": "#/$defs/MoveSettler"
+    },
+    {
+      "$ref": "#/$defs/MoveBoat"
+    },
+    {
+      "$ref": "#/$defs/BoardBoat"
+    },
+    {
+      "$ref": "#/$defs/LeaveBoat"
     },
     {
       "$ref": "#/$defs/Build"

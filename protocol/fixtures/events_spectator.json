@@ -38,6 +38,52 @@
       "seat": 0
     },
     {
+      "at": 7000,
+      "boat": 1,
+      "k": "boat_arrived",
+      "seat": 0,
+      "vertex": 119
+    },
+    {
+      "at": 6000,
+      "boat": 1,
+      "k": "boat_launched",
+      "seat": 0,
+      "vertex": 142
+    },
+    {
+      "at": 6000,
+      "boat": 1,
+      "k": "boat_path",
+      "path": [
+        118,
+        93,
+        120,
+        95,
+        94,
+        69,
+        68,
+        43,
+        42,
+        21,
+        20,
+        7,
+        22
+      ],
+      "seat": 0
+    },
+    {
+      "at": 6000,
+      "boat": 1,
+      "edge": 175,
+      "from_v": 142,
+      "k": "boat_step",
+      "seat": 0,
+      "t0": 6000,
+      "t1": 7000,
+      "to_v": 119
+    },
+    {
       "at": 11000,
       "k": "built",
       "kind": "settlement",
@@ -297,6 +343,22 @@
       "k": "settler_arrived",
       "settler": 1,
       "vertex": 66
+    },
+    {
+      "at": 66000,
+      "boat": 1,
+      "k": "settler_ashore",
+      "seat": 0,
+      "settler": 1,
+      "vertex": 23
+    },
+    {
+      "at": 6000,
+      "boat": 1,
+      "k": "settler_boarded",
+      "seat": 0,
+      "settler": 1,
+      "vertex": 142
     },
     {
       "at": 0,

@@ -16,7 +16,7 @@ from engine import sight
 from engine.events import Event
 from engine.settings.enums import BuildKind, InfoVisibility, Resource, ScoreVisibility
 from engine.settings.models import VisibilitySettings
-from engine.state import Construction, GameState, PlayerState, Settler
+from engine.state import Boat, Construction, GameState, PlayerState, Settler, SettlerStep
 
 __all__ = ["project_state", "filter_events", "register_buildable_provider", "BuildableProvider",
            "register_state_extension", "StateExtension", "board_for", "pieces_view", "viewer_seen", "viewer_live"]
@@ -72,12 +72,23 @@ def _player_view(state: GameState, p: PlayerState, viewer: int | None) -> dict[s
     return d
 
 
+def _step_view(st: SettlerStep | None) -> dict[str, int] | None:
+    return None if st is None else {"edge": st.edge, "from_v": st.from_v, "to_v": st.to_v, "t0": st.t0, "t1": st.t1}
+
+
 def _settler_view(s: Settler, own: bool = True) -> dict[str, Any]:
     """``own=False`` (another player's settler under fog): the queued path is left out."""
-    st = s.step
-    return {"id": s.id, "seat": s.seat, "vertex": s.vertex, "path": list(s.path) if own else [],
-            "step": None if st is None else
-            {"edge": st.edge, "from_v": st.from_v, "to_v": st.to_v, "t0": st.t0, "t1": st.t1}}
+    d: dict[str, Any] = {"id": s.id, "seat": s.seat, "vertex": s.vertex, "path": list(s.path) if own else [],
+                         "step": _step_view(s.step)}
+    if s.boat is not None:
+        d["boat"] = s.boat      # aboard this boat
+    return d
+
+
+def _boat_view(b: Boat, own: bool = True) -> dict[str, Any]:
+    """A fishing boat; ``own=False`` (another player's boat under fog): no course."""
+    return {"id": b.id, "seat": b.seat, "vertex": b.vertex, "path": list(b.path) if own else [],
+            "step": _step_view(b.step)}
 
 
 def _construction_view(c: Construction) -> dict[str, Any]:
@@ -161,8 +172,8 @@ def pieces_view(state: GameState, viewer: int | None, seen: frozenset[int] | Non
         # Sea routes: like roads, but nobody remembers other players' routes out of sight.
         out["routes"] = [{"edge": e, "seat": s} for e, s in sorted(state.routes.items())
                          if shows(s, seen is not None and sight.edge_seen(gb, seen, e))]
-        out["boats"] = [{"vertex": v, "seat": s} for v, s in sorted(state.boats.items())
-                        if shows(s, seen is not None and sight.vertex_seen(gb, seen, v))]
+        out["boats"] = [_boat_view(b, own=seen is None or b.seat == viewer) for _, b in sorted(state.boats.items())
+                        if shows(b.seat, seen is not None and sight.vertex_seen(gb, seen, b.vertex))]
     if seen is not None and viewer is not None and viewer >= 0 and sight.sight_only(state) and sight.remembers(state):
         out.update(_remembered(state, viewer, seen))
     return out
@@ -253,9 +264,15 @@ def _place_filter(state: GameState, ev: Event, d: dict[str, Any], viewer: int | 
         if k == "settler_step":
             return d if sight.edge_seen(gb, seen, d["edge"]) else None
         return d if sight.vertex_seen(gb, seen, d["vertex"]) else None
+    if k == "boat_path":
+        return None
+    if k == "boat_step":
+        return d if sight.edge_seen(gb, seen, d["edge"]) else None
+    if k in ("boat_launched", "boat_arrived", "settler_boarded", "settler_ashore"):
+        return d if sight.vertex_seen(gb, seen, d["vertex"]) else None
     if k in ("construction_started", "built"):
         kind = BuildKind(d["kind"])
-        ok = (sight.edge_seen(gb, seen, d["target"]) if kind is BuildKind.ROAD
+        ok = (sight.edge_seen(gb, seen, d["target"]) if kind in (BuildKind.ROAD, BuildKind.ROUTE)
               else sight.vertex_seen(gb, seen, d["target"]))
         return d if ok else None
     if k == "robber_moved":

@@ -31,7 +31,11 @@ export interface BoardMsg {
 export type BoardParts = Pick<BoardMsg, "hexes" | "vertices" | "edges" | "fishing" | "harbors">;
 
 export interface SettlerStep { edge: number; from_v: number; to_v: number; t0: number; t1: number }
-export interface SettlerView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null }
+export interface SettlerView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null;
+  /** Aboard this fishing boat (its vertex is the boat's). */
+  boat?: number | null }
+/** A fishing boat out at sea: sails from sea corner to sea corner like a settler walks. */
+export interface BoatView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null }
 export interface ConstructionView {
   id: number; seat: number; kind: BuildKind; target: number; builder: number | null; t0: number; t1: number; paid: ResMap; setup?: boolean;
 }
@@ -59,7 +63,7 @@ export interface GameStateView {
   /** Sea routes (only in games with ``navigation.enabled``). */
   routes?: { edge: number; seat: number }[];
   /** Fishing boats (only in games with ``navigation.enabled``). */
-  boats?: { vertex: number; seat: number }[];
+  boats?: BoatView[];
   settlers: SettlerView[];
   constructions: ConstructionView[];
   robber: number | null;
@@ -126,6 +130,9 @@ export type ServerMsg = WelcomeMsg | BoardMsg | StateMsg | EventsMsg | AckMsg | 
 
 export type Intent =
   | { a: "move_settler"; settler: number; to_vertex: number; mode: "replace" | "append" }
+  | { a: "move_boat"; boat: number; to_vertex: number }
+  | { a: "board_boat"; settler: number; boat: number }
+  | { a: "leave_boat"; settler: number; vertex: number }
   | { a: "build"; kind: BuildKind; vertex?: number; edge?: number; settler?: number }
   | { a: "cancel_build"; construction: number }
   | { a: "pause" }

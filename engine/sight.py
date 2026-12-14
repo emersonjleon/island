@@ -151,8 +151,8 @@ def settler_sight(state: GameState, s: Settler) -> set[int]:
 
 
 def seat_sight(state: GameState, seat: int) -> set[int]:
-    """Hexes in ``seat``'s sight now: around its buildings, roads and (when they
-    reveal) settlers."""
+    """Hexes in ``seat``'s sight now: around its buildings, roads, sea routes, fishing boats
+    and (when they reveal) settlers."""
     out: set[int] = set()
     for v, b in state.buildings.items():
         if b.seat == seat:
@@ -163,6 +163,9 @@ def seat_sight(state: GameState, seat: int) -> set[int]:
     for e, s in state.routes.items():
         if s == seat:
             out |= piece_sight(state, BuildKind.ROUTE, e)
+    for boat in state.boats.values():
+        if boat.seat == seat:
+            out |= piece_sight(state, BuildKind.BOAT, boat.vertex)
     if settlers_reveal(state, seat):
         for st in state.settlers.values():
             if st.seat == seat:

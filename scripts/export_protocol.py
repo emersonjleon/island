@@ -123,7 +123,7 @@ def fixtures() -> dict[str, Any]:
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
     ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
-                    + _party_batches())
+                    + _boat_batches() + _party_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -205,6 +205,43 @@ def _seven_mover_batches() -> list[tuple[list[Any], Any]]:
     while not sim.state.finished and not any(e.k == "robber_placed" for b in batches for e in b):
         sim.step()
     return [(b, sim.state) for b in batches]
+
+
+def _boat_batches() -> list[tuple[list[Any], Any]]:
+    """A mother-island game: seat 0 launches a fishing boat, takes its settler aboard, sails
+    to an islet and lands it there (setup skipped by hand)."""
+    from engine.board.topology import land_islands
+    from engine.rules import boats
+    from engine.settings.enums import BuildKind
+    from engine.state import Building
+    st, _ = game.new_game(make_settings(ISLANDS_SETTINGS, implemented_stage=3), make_seats(FIXTURE_SEATS), FIXTURE_SEED)
+    b = st.board.board
+    p = st.players[0]
+    p.setup_done = True
+    p.setup_remaining = {k: 0 for k in p.setup_remaining}
+    isl = land_islands(b)
+
+    def dock(island: frozenset[int]) -> tuple[int, int]:
+        return next((v, n) for v in b.coastal_vertices if any(h in island for h in b.vertex_hexes[v])
+                    for n in b.vertex_neighbors[v] if boats.sea_corner(b, n))
+
+    shore, sea = dock(isl[0])
+    land_at, there = dock(isl[1])
+    st.buildings[shore] = Building(0, BuildKind.SETTLEMENT)
+    st.routes[next(e for e in b.vertex_edges[shore] if sea in b.edge_vertices[e])] = 0
+    for r, n in st.settings.economy.costs.boat.items():
+        st.bank[r] -= n
+        p.hand[r] += n
+    settler = st.settlers[p.settler_ids[0]]
+    settler.vertex = shore
+    out = [game.apply(st, 0, {"a": "build", "kind": "boat", "vertex": sea}, st.now_ms)]
+    out.append(game.advance(st, st.now_ms + st.settings.build.time_ms.boat))
+    boat = next(iter(st.boats))
+    out.append(game.apply(st, 0, {"a": "board_boat", "settler": settler.id, "boat": boat}, st.now_ms))
+    out.append(game.apply(st, 0, {"a": "move_boat", "boat": boat, "to_vertex": there}, st.now_ms))
+    out.append(game.advance(st, st.now_ms + 60000))
+    out.append(game.apply(st, 0, {"a": "leave_boat", "settler": settler.id, "vertex": land_at}, st.now_ms))
+    return [(batch, st) for batch in out]
 
 
 def _pause_batches() -> list[tuple[list[Any], Any]]:

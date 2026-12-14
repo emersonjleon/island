@@ -58,7 +58,7 @@ def _pieces(state: GameState) -> list[str]:
         used = {k: 0 for k in BuildKind}
         used[BuildKind.ROAD] = sum(1 for s in state.roads.values() if s == p.seat)
         used[BuildKind.ROUTE] = sum(1 for s in state.routes.values() if s == p.seat)
-        used[BuildKind.BOAT] = sum(1 for s in state.boats.values() if s == p.seat)
+        used[BuildKind.BOAT] = sum(1 for b in state.boats.values() if b.seat == p.seat)
         for b in state.buildings.values():
             if b.seat == p.seat:
                 used[b.kind] += 1
@@ -197,6 +197,20 @@ def _timers(state: GameState) -> list[str]:
         for sid in p.settler_ids:
             if sid not in state.settlers:
                 out.append(f"settler.missing: {sid}")
+    stops: dict[int, int] = {}
+    for b in state.boats.values():
+        if b.step is not None and state.timers.get(b.timer_id) is None and state.phase != "finished":
+            out.append(f"boat.no_timer: {b.id}")
+        stop = b.path[-1] if b.path else (b.step.to_v if b.step is not None else b.vertex)
+        if stop in stops:
+            out.append(f"boat.two_on_corner: {stops[stop]} {b.id} at {stop}")
+        stops[stop] = b.id
+    for s in state.settlers.values():
+        if s.boat is None:
+            continue
+        boat = state.boats.get(s.boat)
+        if boat is None or boat.seat != s.seat or boat.vertex != s.vertex:
+            out.append(f"settler.aboard: {s.id}")
     for c in state.constructions.values():
         if state.phase != "finished" and state.timers.get(c.timer_id) is None:
             out.append(f"construction.no_timer: {c.id}")

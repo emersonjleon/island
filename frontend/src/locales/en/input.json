@@ -24,7 +24,7 @@
     "setupRoadTouch": "Tap one of the dashed lines next to it",
     "megacity": "Build a megacity",
     "route": "Build a sea route",
-    "boat": "Moor a fishing boat"
+    "boat": "Launch a fishing boat"
   },
   "help": "WASD or arrows: walk · Right-click: walk or build · R E C M: build · Shift+WASD: camera",
   "rejected": "Not possible ({{code}})"

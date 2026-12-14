@@ -3,7 +3,7 @@
 // imports, so a later 3D renderer reuses it unchanged.
 import type {
   BoardMsg, BoardParts, BuildKind, ConstructionView, DevCardKind, DevCardsPlayer, DevCardsView, GameEvent, GameStateView, PlayerView,
-  ResMap, Resource, ServerMsg, SettlerView, StatsView,
+  BoatView, ResMap, Resource, ServerMsg, SettlerView, StatsView,
 } from "../protocol/types";
 import { EDGE_KINDS } from "../protocol/types";
 import { applyAgeEvent } from "./ages";
@@ -149,8 +149,8 @@ function applyRevealedPieces(state: GameStateView, pieces: Partial<GameStateView
     state.routes = [...(state.routes ?? []).filter((r) => !sea.has(r.edge)), ...pieces.routes];
   }
   if (pieces.boats) {
-    const moored = new Set(pieces.boats.map((b) => b.vertex));
-    state.boats = [...(state.boats ?? []).filter((b) => !moored.has(b.vertex)), ...pieces.boats];
+    const ids = new Set(pieces.boats.map((b) => b.id));
+    state.boats = [...(state.boats ?? []).filter((b) => !ids.has(b.id)), ...pieces.boats];
   }
   const settlers = pieces.settlers ?? [];
   const sids = new Set(settlers.map((s) => s.id));
@@ -173,6 +173,7 @@ export function applySight(state: GameStateView, board: BoardMsg, inSight: numbe
   const edgeIn = (e: number) => (board.edges[e]?.hexes ?? []).some((h) => sight.has(h));
   const me = state.viewer;
   state.settlers = state.settlers.filter((s) => s.seat === me || vertexIn(s.vertex));
+  if (state.boats) state.boats = state.boats.filter((b) => b.seat === me || vertexIn(b.vertex));
   state.constructions = state.constructions.filter((c) => c.seat === me
     || (EDGE_KINDS.includes(c.kind) ? edgeIn(c.target) : vertexIn(c.target)));
   if (state.robber !== null && !sight.has(state.robber)) state.robber = null;
@@ -181,11 +182,25 @@ export function applySight(state: GameStateView, board: BoardMsg, inSight: numbe
   state.buildings = state.buildings.filter((b) => b.seat === me || vertexIn(b.vertex));
   state.roads = state.roads.filter((r) => r.seat === me || edgeIn(r.edge));
   if (state.routes) state.routes = state.routes.filter((r) => r.seat === me || edgeIn(r.edge));
-  if (state.boats) state.boats = state.boats.filter((b) => b.seat === me || vertexIn(b.vertex));
 }
 
 function settler(state: GameStateView, id: number): SettlerView | undefined {
   return state.settlers.find((s) => s.id === id);
+}
+
+function boat(state: GameStateView, id: number): BoatView | undefined {
+  return state.boats?.find((b) => b.id === id);
+}
+
+/** A boat seen for the first time (another player's boat sailing into sight). */
+function boatFrom(state: GameStateView, ev: GameEvent, vertex: number): BoatView {
+  const id = num(ev.boat);
+  let b = boat(state, id);
+  if (!b) {
+    b = { id, seat: num(ev.seat), vertex, path: [], step: null };
+    state.boats = [...(state.boats ?? []), b];
+  }
+  return b;
 }
 
 function setPlayer(state: GameStateView, seat: number, patch: Partial<PlayerView>): void {
@@ -306,6 +321,41 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       }
       break;
     }
+    case "settler_boarded":
+    case "settler_ashore": {
+      const s = settler(state, num(ev.settler));
+      if (s) {
+        s.vertex = num(ev.vertex);
+        s.step = null;
+        s.path = [];
+        s.boat = ev.k === "settler_boarded" ? num(ev.boat) : null;
+      }
+      break;
+    }
+    case "boat_launched": {
+      const id = num(ev.boat);
+      state.boats = [...(state.boats ?? []).filter((b) => b.id !== id),
+        { id, seat: num(ev.seat), vertex: num(ev.vertex), path: [], step: null }];
+      break;
+    }
+    case "boat_path": {
+      const b = boat(state, num(ev.boat));
+      if (b) b.path = ev.path as number[];
+      break;
+    }
+    case "boat_step": {
+      const b = boatFrom(state, ev, num(ev.from_v));
+      b.step = { edge: num(ev.edge), from_v: num(ev.from_v), to_v: num(ev.to_v), t0: num(ev.t0), t1: num(ev.t1) };
+      if (b.path[0] === b.step.to_v) b.path = b.path.slice(1);
+      break;
+    }
+    case "boat_arrived": {
+      const b = boatFrom(state, ev, num(ev.vertex));
+      b.vertex = num(ev.vertex);
+      b.step = null;
+      for (const s of state.settlers) if (s.boat === b.id) s.vertex = b.vertex;
+      break;
+    }
     case "settler_left": {
       const id = num(ev.settler);
       state.settlers = state.settlers.filter((s) => s.id !== id);
@@ -352,7 +402,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.constructions = state.constructions.filter((c) => !(c.target === target && c.kind === kind && c.seat === seat));
       if (kind === "road") state.roads = [...state.roads, { edge: target, seat }];
       else if (kind === "route") state.routes = [...(state.routes ?? []), { edge: target, seat }];
-      else if (kind === "boat") state.boats = [...(state.boats ?? []), { vertex: target, seat }];
+      else if (kind === "boat") { /* the boat comes with boat_launched */ }
       else state.buildings = [...state.buildings.filter((b) => b.vertex !== target), { kind, seat, vertex: target }];
       if (ev.points_after != null) {
         setPlayer(state, seat, { points: num(ev.points_after) });

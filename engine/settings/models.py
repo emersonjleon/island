@@ -641,8 +641,15 @@ class NavigationSettings(_Group):
     """Segments one paid sea route gives (Emerson, Dec 9, 2026: two): the first is built
     now, the others are free routes to build later."""
     boat_fish: int = setting(1, label="settings.navigation.boat_fish", ge=0, le=5)
-    """Fish a fishing boat gets each time the number of a hex around it is rolled (and the
-    robber is not on that hex)."""
+    """Fish a fishing boat at rest gets each time the number of a hex around its sea corner
+    is rolled (a fishing ground; and the robber is not on that hex)."""
+    boat_ms_per_edge: int = setting(1000, label="settings.navigation.boat_ms_per_edge", ge=100, le=60000)
+    """Game ms a fishing boat takes to sail one edge between two sea corners."""
+    boat_capacity: int = setting(2, label="settings.navigation.boat_capacity", ge=0, le=10)
+    """Settlers one fishing boat carries at a time (0: boats carry nobody)."""
+    settler_founds_coast: bool = setting(False, label="settings.navigation.settler_founds_coast")
+    """A settler standing on the coast of an island other than the starting one may build a
+    settlement there without a road reaching it (Emerson, Dec 14, 2026: optional, off by default)."""
 
 
 # ------------------------------------------------------------------------ party
