@@ -31,6 +31,7 @@ from engine.game import (
     SIG_SETTLER_DEPARTING, TIMER_SETTLER_ARRIVE, command_handler, emit, on_new_game, timer_handler,
 )
 from engine.commands import MoveSettler
+from engine.rules.start_islands import coast_vertices, home_island, separate
 from engine.scheduler import Timer
 from engine.settings.enums import Landing
 from engine.state import GameState, Settler, SettlerStep
@@ -59,15 +60,35 @@ def land_settlers(state: GameState, now_ms: int) -> list[Event]:
     if ss.landing is not Landing.EVEN_COAST:
         raise EngineError(f"movement: unsupported landing {ss.landing!r}")
     n = len(state.players)
-    points = walkgraph.landing_points(state.board.board, n * ss.start_count, state.rng)
+    if separate(state):
+        landings = _landings_by_island(state, n * ss.start_count)
+    else:
+        points = walkgraph.landing_points(state.board.board, n * ss.start_count, state.rng)
+        landings = [(k % n, v) for k, v in enumerate(points)]
     events: list[Event] = []
-    for k, v in enumerate(points):
-        seat = k % n
+    for seat, v in landings:
         sid = state.next_id("settler")
         state.settlers[sid] = Settler(id=sid, seat=seat, vertex=v)
         state.players[seat].settler_ids.append(sid)
         events.append(SettlerLanded(at=now_ms, settler=sid, seat=seat, vertex=v))
     return events
+
+
+def _landings_by_island(state: GameState, count: int) -> list[tuple[int, int]]:
+    """(seat, vertex) landings when players start on islands of their own: point ``k``
+    goes to seat ``k % players`` on that seat's island; the settlers bound for each island
+    are spread evenly around its coast (one RNG draw per island, in island order)."""
+    n = len(state.players)
+    by_island: dict[int, list[int]] = {}
+    for k in range(count):
+        by_island.setdefault(home_island(state, k % n) or 0, []).append(k % n)
+    out: list[tuple[int, int]] = []
+    for island in sorted(by_island):
+        seats = by_island[island]
+        cycle = coast_vertices(state.board.board, island)
+        offset = state.rng.randbelow(len(cycle))
+        out += [(seat, cycle[(offset + i * len(cycle) // len(seats)) % len(cycle)]) for i, seat in enumerate(seats)]
+    return out
 
 
 # -------------------------------------------------------------------- command

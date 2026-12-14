@@ -44,23 +44,36 @@ EXPERIMENTAL_INFO = {
 # ------------------------------------------------------------------- maps
 @dataclass(frozen=True)
 class IslandMap:
-    """A map a custom game can choose: one island, or a starting island with islets.
+    """A map a custom game can choose: one island, a starting island with islets, or an
+    archipelago of islands of about the same size.
 
-    A map with islets turns sailing (sea routes) on, since the islets can only be
-    reached by sea. Islets come on top of the starting island's land hexes."""
+    A map with several islands turns sailing (sea routes) on, since the other islands can
+    only be reached by sea. Islets come on top of the starting island's land hexes; an
+    archipelago shares that land plus ``extra_hexes`` among its ``islands``."""
 
     name: str
     label: Any
     description: Any
     islets: int = 0
     islet_size: int = 0
+    islands: int = 0
+    extra_hexes: int = 0
 
     @property
     def islet_hexes(self) -> int:
-        return self.islets * self.islet_size
+        """Land hexes the map adds to the starting island."""
+        return self.islets * self.islet_size + self.extra_hexes
+
+    @property
+    def navigation(self) -> bool:
+        return bool(self.islets or self.islands)
 
     def overrides(self, main_hexes: int) -> dict[str, Any]:
         """Settings for this map around a starting island of ``main_hexes`` land hexes."""
+        if self.islands:
+            return {"board": {"land_hexes": main_hexes + self.extra_hexes,
+                              "islands": {"layout": IslandLayout.ARCHIPELAGO.value, "count": self.islands}},
+                    "navigation": {"enabled": True}}
         if not self.islets:
             return {"board": {"islands": {"layout": IslandLayout.SINGLE.value}}, "navigation": {"enabled": False}}
         return {"board": {"land_hexes": main_hexes + self.islet_hexes,
@@ -72,9 +85,11 @@ class IslandMap:
 MAPS = [
     IslandMap("single", _("One island"), _("The classic island, with no sea routes.")),
     IslandMap("mother", _("Mother island and islets"),
-              _("A starting island with 4 islets around it. Sea routes are on to reach them."), 4, 4),
+              _("A big starting island with 4 small islets around it. Sea routes are on to reach them."), 4, 4),
     IslandMap("archipelago", _("Archipelago"),
-              _("A starting island with 6 small islets around it. Sea routes are on to reach them."), 6, 3),
+              _("5 islands of about the same size in a ring around a lagoon, each with the same mix of land. "
+                "Everyone starts on one of them, or each player on their own. Sea routes are on to reach the others."),
+              islands=5, extra_hexes=26),
 ]
 MAPS_BY_NAME = {m.name: m for m in MAPS}
 
@@ -82,9 +97,11 @@ MAPS_BY_NAME = {m.name: m for m in MAPS}
 def map_of(settings: GameSettings) -> str:
     """The name of the map ``settings`` use ("" for islets that match no map)."""
     islands = settings.board.islands
+    if islands.layout == IslandLayout.ARCHIPELAGO:
+        return "archipelago"
     if islands.layout != IslandLayout.MOTHER:
         return "single"
-    return next((m.name for m in MAPS if (m.islets, m.islet_size) == (islands.count, islands.size)), "")
+    return next((m.name for m in MAPS if m.islets and (m.islets, m.islet_size) == (islands.count, islands.size)), "")
 
 
 def experimental_names() -> list[str]:
@@ -167,6 +184,9 @@ KNOBS = [
     Knob("land_hexes", ("board", "land_hexes"), "island", _("Island size (land hexes)"), 7, 250,
          help=_("Blank grows the island with the number of players.")),
     Knob("red_may_touch", ("board", "red_may_touch"), "island", _("6 and 8 may be next to each other"), boolean=True),
+    Knob("separate_starts", ("board", "islands", "separate_starts"), "island",
+         _("Archipelago: each player starts on an island of their own"), boolean=True,
+         help=_("Off, everyone starts on the same island.")),
     Knob("harbor_ratio", ("board", "harbors", "generic_ratio"), "island", _("Generic harbor trade (cards for 1)"), 1, 10),
     Knob("special_harbor_ratio", ("board", "harbors", "specific_ratio"), "island",
          _("Special harbor trade (cards for 1)"), 1, 10),
@@ -211,6 +231,7 @@ INFO: dict[str, Any] = {
     "friendly_robber": lambda s: s.robber.friendly_min_points,
     "robber_fishing": lambda s: s.robber.may_enter_fishing,
     "islets": lambda s: s.board.islands.count if s.board.islands.layout == IslandLayout.MOTHER else 0,
+    "archipelago": lambda s: s.board.islands.count if s.board.islands.layout == IslandLayout.ARCHIPELAGO else 0,
     "navigation": lambda s: s.navigation.enabled,
     # Not a summary row: the custom form adds a map's islets to it.
     "main_hexes": lambda s: s.board.main_island_hexes,
@@ -222,12 +243,12 @@ INFO_PATHS = {
     "longest_road_points": "victory.longest_road.points", "largest_army_points": "victory.largest_army.points",
     "largest_population_points": "settlers.largest_population.points", "fish_ransom": "robber.fish_ransom",
     "friendly_robber": "robber.friendly_min_points", "robber_fishing": "robber.may_enter_fishing",
-    "islets": "board.islands.count", "navigation": "navigation.enabled",
+    "islets": "board.islands.count", "archipelago": "board.islands.count", "navigation": "navigation.enabled",
 }
 
 # Summary values "This game" does not edit in place (the setting means the opposite, or
 # the map stands for them).
-NOT_EDITABLE = frozenset({"settlers_stay", "islets"})
+NOT_EDITABLE = frozenset({"settlers_stay", "islets", "archipelago"})
 
 # The summary shown for every game type: (label, knob or info names joined with " / ").
 STATS = [
@@ -282,12 +303,12 @@ def presets_data() -> dict[str, Any]:
         },
         "stats": [{"label": str(label), "knobs": list(knobs)} for label, knobs in STATS],
         "custom": CUSTOM,
-        "maps": {m.name: {"label": str(m.label), "islets": m.islets, "islet_hexes": m.islet_hexes,
-                          "navigation": bool(m.islets)} for m in MAPS},
+        "maps": {m.name: {"label": str(m.label), "islets": m.islets, "islands": m.islands,
+                          "islet_hexes": m.islet_hexes, "navigation": m.navigation} for m in MAPS},
         # Where "This game" edits each value in Custom: a quick rule's field or a setting's input.
         "fields": {**{k.name: k.name for k in KNOBS},
                    **{name: "s:" + path for name, path in INFO_PATHS.items() if name not in NOT_EDITABLE},
-                   "islets": "map"},
+                   "islets": "map", "archipelago": "map"},
     }
 
 

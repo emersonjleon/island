@@ -40,6 +40,7 @@ __all__ = [
     "STANDARD_LAND_HEXES", "STANDARD_TERRAIN_COUNTS", "STANDARD_NUMBER_TOKENS",
     "STANDARD_FISHING_GROUNDS", "STANDARD_GENERIC_HARBORS",
     "ResolvedBoardCounts", "resolve_board_counts", "scale_counts", "scale_round", "board_coast_edges",
+    "archipelago_sizes", "harbor_coast_edges",
 ]
 
 K = TypeVar("K", bound=Hashable)
@@ -102,14 +103,33 @@ def _coast_edges_cached(land_hexes: int, shape: str) -> int:
     return len(Board.spiral_island(land_hexes, 0).coastal_edges)
 
 
+def archipelago_sizes(land_hexes: int, count: int) -> list[int]:
+    """Land hexes of each island of an archipelago, biggest first: ``land_hexes`` shared
+    as evenly as possible among ``count`` islands."""
+    base, extra = divmod(land_hexes, max(count, 1))
+    return [base + (1 if i < extra else 0) for i in range(max(count, 1))]
+
+
 def board_coast_edges(board: BoardSettings) -> int:
     """Coastal edges of every island these board settings generate (islets are spirals
     with sea between them, so their coasts never touch the starting island's)."""
     islands = getattr(board, "islands", None)
+    if islands is not None and islands.layout == "archipelago":
+        return sum(coast_edges(n, board.shape) for n in archipelago_sizes(board.land_hexes, islands.count))
     if islands is None or islands.layout != "mother":
         return coast_edges(board.land_hexes, board.shape)
     main = board.land_hexes - islands.count * islands.size
     return coast_edges(main, board.shape) + islands.count * coast_edges(islands.size, board.shape)
+
+
+def harbor_coast_edges(board: BoardSettings) -> int:
+    """Coastal edges the harbor count scales with: the starting island's; in an
+    archipelago, those of one island of all its land (the harbors are spread over every
+    island, but no more of them than the same land in one piece would hold)."""
+    islands = getattr(board, "islands", None)
+    if islands is not None and islands.layout == "archipelago":
+        return coast_edges(board.land_hexes, board.shape)
+    return coast_edges(board.main_island_hexes, board.shape)
 
 
 def scale_by_coast(standard: int, coast: int) -> int:
@@ -183,7 +203,7 @@ def resolve_board_counts(settings: GameSettings | BoardSettings) -> ResolvedBoar
     fg = board.fishing_grounds
     hb = board.harbors
     coast = board_coast_edges(board) if fg.count is None else 0
-    harbor_coast = coast_edges(board.main_island_hexes, board.shape) if hb.generic is None else 0
+    harbor_coast = harbor_coast_edges(board) if hb.generic is None else 0
     fishing_count = scale_by_coast(STANDARD_FISHING_GROUNDS, coast) if fg.count is None else fg.count
     generic = scale_by_coast(STANDARD_GENERIC_HARBORS, harbor_coast) if hb.generic is None else hb.generic
     return ResolvedBoardCounts(

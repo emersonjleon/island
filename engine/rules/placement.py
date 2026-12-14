@@ -12,7 +12,7 @@ Build modes (per player and kind, see :func:`build_mode`):
   builds). Settlement: land, empty, distance rule. Road: land, empty, touches the
   player's newest finished setup settlement (``setup.road_touches_new_settlement``;
   otherwise any own building). With several islands, setup settlements go on the
-  starting island, where the settlers land.
+  island the player starts on (:mod:`engine.rules.start_islands`), where the settlers land.
 * ``"network"`` -- after the player's own setup (or during it when
   ``setup.network_build_during_setup``). Settlement: land, empty, distance rule,
   touches an own finished road (or, with ``navigation.settler_founds_coast``, has an own
@@ -51,7 +51,8 @@ from engine.errors import RuleError
 from engine.events import Buildable, Event
 from engine.game import after_step
 from engine.rules import age_state, boats, dev_effects
-from engine.settings.enums import BuildKind, IslandLayout, Resource
+from engine.rules.start_islands import home_island
+from engine.settings.enums import BuildKind, Resource
 from engine.state import GameState, PlayerState
 from engine.views import register_buildable_provider
 
@@ -178,12 +179,14 @@ def _sea_edge(state: GameState, e: int) -> bool:
     return 0 <= e < len(b.edges) and not any(b.is_land(h) for h in b.edge_hexes[e])
 
 
-def _on_start_island(state: GameState, v: int) -> bool:
-    """Whether ``v`` touches the starting island (always true with a single island)."""
-    if state.settings.board.islands.layout != IslandLayout.MOTHER:
+def _on_start_island(state: GameState, seat: int, v: int) -> bool:
+    """Whether ``v`` touches the island ``seat`` starts on (always true with a single
+    island, see :mod:`engine.rules.start_islands`)."""
+    island = home_island(state, seat)
+    if island is None:
         return True
     b = state.board.board
-    home = land_islands(b)[0]
+    home = land_islands(b)[island]
     return any(h in home for h in b.vertex_hexes[v])
 
 
@@ -225,7 +228,7 @@ def settlement_error(state: GameState, seat: int, vertex: int, mode: Mode) -> Ru
     board = state.board.board
     if any(n in state.buildings for n in board.vertex_neighbors[vertex]):
         return _err("build.distance_rule", k, vertex)
-    if mode == SETUP and not _on_start_island(state, vertex):
+    if mode == SETUP and not _on_start_island(state, seat, vertex):
         return _err("build.not_start_island", k, vertex)
     if mode == NETWORK and not any(_own_line(state, seat, e) for e in board.vertex_edges[vertex]) \
             and not founds_coast(state, seat, vertex):
@@ -235,14 +238,14 @@ def settlement_error(state: GameState, seat: int, vertex: int, mode: Mode) -> Ru
 
 def founds_coast(state: GameState, seat: int, vertex: int) -> bool:
     """``navigation.settler_founds_coast``: an own settler at rest on a coast corner of an
-    island other than the starting one may build a settlement there without a road (Emerson,
+    island other than the one the player starts on may build a settlement there without a road (Emerson,
     Dec 14, 2026: optional; settlers carried by boat). The settler must stay until it is done."""
     if not (state.settings.navigation.enabled and state.settings.navigation.settler_founds_coast):
         return False
     b = state.board.board
     if vertex not in b.coastal_vertices:
         return False
-    home = land_islands(b)[0]
+    home = land_islands(b)[home_island(state, seat) or 0]
     if any(h in home for h in b.vertex_hexes[vertex]):
         return False
     return any(s.seat == seat and s.vertex == vertex and s.boat is None and s.step is None and not s.path
