@@ -2976,9 +2976,6 @@ msgstr "Archipiélago: cada jugador empieza en su propia isla"
 msgid "Off, everyone starts on the same island."
 msgstr "Desactivado, todos empiezan en la misma isla."
 
-msgid "Islands of the archipelago"
-msgstr "Islas del archipiélago"
-
 msgid "In an archipelago, its number of islands."
 msgstr "En un archipiélago, su número de islas."
 
