@@ -17,16 +17,30 @@ class MapTests(TestCase):
     def test_main_choices_are_four(self):
         self.assertEqual(preset_names(), ["blitz", "classic", "ages", CUSTOM])
 
-    def test_islet_maps_turn_sailing_on_and_add_their_land(self):
-        for name, islets, size in (("mother", 4, 4), ("archipelago", 6, 3)):
-            with self.subTest(map=name):
-                form = custom(map=name)
-                s = load_preset(form.chosen_preset(), form.overrides())
-                self.assertEqual(s.board.islands.layout, IslandLayout.MOTHER)
-                self.assertEqual((s.board.islands.count, s.board.islands.size), (islets, size))
-                self.assertTrue(s.navigation.enabled)
-                self.assertEqual(s.board.main_island_hexes, 19)
-                self.assertEqual(map_of(s), name)
+    def test_mother_turns_sailing_on_and_adds_its_islets(self):
+        form = custom(map="mother")
+        s = load_preset(form.chosen_preset(), form.overrides())
+        self.assertEqual(s.board.islands.layout, IslandLayout.MOTHER)
+        self.assertEqual((s.board.islands.count, s.board.islands.size), (4, 4))
+        self.assertTrue(s.navigation.enabled)
+        self.assertEqual(s.board.main_island_hexes, 19)
+        self.assertEqual(map_of(s), "mother")
+
+    def test_archipelago_is_its_own_layout(self):
+        form = custom(map="archipelago")
+        s = load_preset(form.chosen_preset(), form.overrides())
+        self.assertEqual(s.board.islands.layout, IslandLayout.ARCHIPELAGO)
+        self.assertEqual((s.board.islands.count, s.board.land_hexes), (5, 45))
+        self.assertTrue(s.navigation.enabled)
+        self.assertFalse(s.board.islands.separate_starts)
+        self.assertEqual(map_of(s), "archipelago")
+
+    def test_archipelago_with_separate_starts(self):
+        form = custom(map="archipelago", separate_starts="on")
+        s = load_preset(form.chosen_preset(), form.overrides())
+        self.assertTrue(s.board.islands.separate_starts)
+        data = settings_form_data(form.chosen_preset(), form.overrides())
+        self.assertEqual((data["map"], data["separate_starts"]), ("archipelago", "on"))
 
     def test_one_island_from_the_islands_type(self):
         form = custom(base="islands", map="single")

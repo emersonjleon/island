@@ -95,6 +95,8 @@ class IslandLayout(StrEnum):
     SINGLE = "single"
     MOTHER = "mother"
     """One big starting island with small islets around it (islands design, WP40)."""
+    ARCHIPELAGO = "archipelago"
+    """``count`` islands of about the same size in a ring around an open lagoon."""
 
 
 class PartyLoot(StrEnum):

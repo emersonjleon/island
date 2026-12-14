@@ -56,8 +56,11 @@ LABELS = {
     "players.min_land_per_player": (_("Land hexes needed per player on big tables"), ""),
     # board
     "board.land_hexes": (_("Island size (land hexes)"), ""),
-    "board.islands.layout": (_("Islands"), _("Mother island: a starting island and small islets around it.")),
-    "board.islands.count": (_("Islets"), ""),
+    "board.islands.layout": (_("Islands"), _("Mother island: a starting island and small islets around it. "
+                                              "Archipelago: islands of about the same size around a lagoon.")),
+    "board.islands.count": (_("Islets"), _("In an archipelago, its number of islands.")),
+    "board.islands.separate_starts": (_("Archipelago: each player starts on an island of their own"),
+                                      _("Off, everyone starts on the same island.")),
     "board.islands.size": (_("Land hexes per islet"), _("They come out of the island size.")),
     "board.islands.gap_min": (_("Fewest sea hexes between islands"), ""),
     "board.islands.gap_max": (_("Most sea hexes from an islet to the starting island"), ""),
@@ -331,6 +334,7 @@ CHOICES = {
     ("Cooldown", "ms"): _("A number of seconds"),
     ("IslandLayout", "single"): _("One island"),
     ("IslandLayout", "mother"): _("Mother island and islets"),
+    ("IslandLayout", "archipelago"): _("Archipelago"),
 }
 
 # Keys of map settings: resources and development kinds.

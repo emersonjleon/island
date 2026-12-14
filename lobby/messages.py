@@ -36,6 +36,7 @@ def error_message(code: str):
 VALIDATION_MESSAGES = {
     "settings.players.min_gt_max": _("More players are needed to start than fit at the table."),
     "settings.board.too_small_for_players": _("The island is too small for this many players."),
+    "settings.board.islands.archipelago_too_small": _("An archipelago needs 2 or more islands of 3 land hexes or more."),
     "settings.setup.exceeds_pieces": _("The first settlements and roads need more pieces than a player has."),
     "settings.economy.bank_too_small": _("The bank cannot pay every player's starting materials."),
     "settings.board.token_out_of_range": _("Some number tokens cannot be rolled with these dice."),

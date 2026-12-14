@@ -3,7 +3,7 @@
 // panBy / zoomAt / centerOn.
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 
-import { BoardGeometry, hexCenter, hexCorners, landIslands, type Pt } from "../board/geometry";
+import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt } from "../board/geometry";
 import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
@@ -933,7 +933,7 @@ export class PixiRenderer implements Renderer {
   private islandBounds(home = false): { minX: number; minY: number; maxX: number; maxY: number } {
     const geo = this.geo!;
     const fishing = new Set(this.board!.fishing.map((f) => f.hex));
-    const shown = home ? new Set(landIslands(this.board!)[0]) : null;
+    const shown = home ? new Set(homeIsland(this.board!, this.store?.settings ?? {}, this.store?.seat ?? null)) : null;
     const pts = this.board!.hexes
       .filter((h) => (shown ? shown.has(h.id) : h.land || fishing.has(h.id)))
       .map((h) => geo.hex[h.id]!);
