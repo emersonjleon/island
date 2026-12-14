@@ -17,7 +17,8 @@ from pydantic_core import PydanticCustomError, PydanticUndefined
 
 from .enums import (
     AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind,
-    DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, ProductionLog, Resource, Rounding,
+    DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, PartyLoot, ProductionLog, Resource,
+    Rounding,
     RobberStart, ScoreVisibility, SeatOrder, SevenMover, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
     TradeOffers, value_stage,
 )
@@ -30,7 +31,7 @@ __all__ = [
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
-    "AgesSettings", "IslandSettings", "NavigationSettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
+    "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
 
 IMPLEMENTED_STAGE = 2
@@ -55,6 +56,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
     "economy.costs.boat", "pieces.boats", "build.time_ms.boat",                  # fishing boats WP42
+    "party",                                                                     # party mode
 })
 """Later-stage settings (``path``) and enum values (``path=value``) already available,
 as the packages implementing them land. Emptied when ``IMPLEMENTED_STAGE`` reaches their stage."""
@@ -643,6 +645,27 @@ class NavigationSettings(_Group):
     robber is not on that hex)."""
 
 
+# ------------------------------------------------------------------------ party
+class PartySettings(_Group):
+    """Party mode (Emerson, Dec 14, 2026): each roll puts cards on the producing hexes and the
+    first player to click them takes them (with settlers staying, a settler walks there).
+    No computer players."""
+    enabled: bool = setting(False, label="settings.party.enabled")
+    loot: PartyLoot = setting(PartyLoot.EXTRA, label="settings.party.loot")
+    free_cards: int = setting(1, label="settings.party.free_cards", ge=1, le=10)
+    """Cards anyone may take that each producing hex (not the raider's) gets per roll."""
+    token_ms: int = setting(5000, label="settings.party.token_ms", ge=1000, le=60000)
+    """How long the cards stay on a hex before going back to the bank."""
+    tie_window: int = setting(150, label="settings.party.tie_window", ge=0, le=2000)
+    """Milliseconds: clicks (or settlers arriving) this close after the first one share the draw
+    for the cards."""
+    others_take: int = setting(1, label="settings.party.others_take", ge=1, le=10)
+    """Shared loot: the most a player takes per click from a hex where they have no building."""
+    city_direct: int = setting(1, label="settings.party.city_direct", ge=0, le=10)
+    """Shared loot: cards a city or megacity pays straight to its owner; the rest of its
+    production goes on the pile (a settlement puts all of its production on the pile)."""
+
+
 # -------------------------------------------------------------------- dev cards
 class DevCardSettings(_Group):
     deck: dict[DevCardKind, Annotated[int, Field(ge=0, le=100)]] = setting(
@@ -724,6 +747,7 @@ class GameSettings(_Group):
     dev_cards: DevCardSettings = setting(label="settings.dev_cards", stage=2, factory=DevCardSettings)
     ages: AgesSettings = setting(label="settings.ages", stage=3, factory=AgesSettings)
     navigation: NavigationSettings = setting(label="settings.navigation", stage=3, factory=NavigationSettings)
+    party: PartySettings = setting(label="settings.party", stage=3, factory=PartySettings)
 
     @model_validator(mode="after")
     def _check_stage(self, info: ValidationInfo) -> Self:

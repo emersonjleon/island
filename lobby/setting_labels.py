@@ -23,6 +23,7 @@ GROUP_LABELS = {
     "dev_cards": _("Developments"),
     "ages": _("Ages"),
     "navigation": _("Sailing"),
+    "party": _("Party"),
 }
 
 # Sub-groups that get their own heading inside a group.
@@ -270,6 +271,20 @@ LABELS = {
     "dev_cards.architect_rolls": (_("Rolls an architect lasts"), ""),
     "dev_cards.architect_discount": (_("Cards an architect takes off a city or megacity"), ""),
     "dev_cards.tribute_cards": (_("Cards each player ahead gives with a tribute"), ""),
+    # party
+    "party.enabled": (_("Party: cards on the hexes for the fastest"),
+                      _("Each roll puts cards on the hexes with that number; whoever clicks them first takes them. "
+                        "With settlers on the island, your settler walks there. No computer players.")),
+    "party.loot": (_("What buildings give"),
+                   _("Extra: buildings produce as usual, straight to you, and the free cards come on top. "
+                     "Shared: your buildings add their cards to the pile and only you can take them all in one "
+                     "click; a city pays part straight to you.")),
+    "party.free_cards": (_("Free cards per hex and roll"), ""),
+    "party.token_ms": (_("Seconds the cards stay on a hex"), ""),
+    "party.tie_window": (_("Clicks this close count as a tie (milliseconds)"),
+                              _("Every click on the same cards within this time joins a draw for them.")),
+    "party.others_take": (_("Shared: most cards a click takes on a hex without your buildings"), ""),
+    "party.city_direct": (_("Shared: cards a city pays straight to its owner"), ""),
 }
 
 # (enum class name, value) -> label
@@ -294,6 +309,8 @@ CHOICES = {
     ("SevenMover", "random"): _("A random player"),
     ("BuilderRequired", "setup_only"): _("Only for the first settlements"),
     ("BuilderRequired", "always"): _("Always"),
+    ("PartyLoot", "extra"): _("Extra: production as usual plus the free cards"),
+    ("PartyLoot", "shared"): _("Shared: buildings add to the pile"),
     ("MapVisibility", "open"): _("Open map"),
     ("MapVisibility", "growing"): _("Growing sight"),
     ("MapVisibility", "explored"): _("Explored"),

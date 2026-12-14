@@ -51,6 +51,7 @@ export function ruleParams(t: TFunction, settings: Record<string, unknown>): Rec
     age2: formatRes(t, ageCost(settings, "age2")), age3: formatRes(t, ageCost(settings, "age3")),
     population: num(settings, "settlers", "largest_population", "points") ?? 2,
     route: cost("route"), dominion: num(settings, "board", "islands", "dominion_points") ?? 1,
+    others: num(settings, "party", "others_take") ?? 1, direct: num(settings, "party", "city_direct") ?? 1,
   };
 }
 
@@ -73,6 +74,8 @@ export function variantHelpKeys(settings: Record<string, unknown>): string[] {
   if (settlers) keys.push("settlers");
   if (vis["map"] && vis["map"] !== "open") keys.push("fog");
   if (vis["hidden_numbers"] === true) keys.push("numbers");
+  const party = group("party");
+  if (party["enabled"] === true) keys.push(party["loot"] === "shared" ? "party_shared" : "party");
   return keys;
 }
 

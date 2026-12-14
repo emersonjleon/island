@@ -225,7 +225,7 @@ class ViewTests(TestCase):
         self.client.force_login(self.host)
         page = self.client.get(reverse("lobby:list"))
         cards = [c["name"] for c in page.context["preset_cards"]]
-        self.assertEqual(cards, ["blitz", "classic", "ages", "custom"])
+        self.assertEqual(cards, ["blitz", "classic", "ages", "party", "custom"])
         for name in ("ages_big", "expanded", "huge", "islands"):  # other types live inside Custom
             self.assertNotContains(page, f'value="{name}"')
             self.assertContains(page, f'data-base-choice="{name}"')

@@ -1775,6 +1775,86 @@
       "title": "NavigationSettings",
       "type": "object"
     },
+    "PartyLoot": {
+      "description": "Party mode (Emerson, Dec 14, 2026): what a roll gives besides the free cards.",
+      "enum": [
+        "extra",
+        "shared"
+      ],
+      "title": "PartyLoot",
+      "type": "string"
+    },
+    "PartySettings": {
+      "additionalProperties": false,
+      "description": "Party mode (Emerson, Dec 14, 2026): each roll puts cards on the producing hexes and the\nfirst player to click them takes them (with settlers staying, a settler walks there).\nNo computer players.",
+      "properties": {
+        "city_direct": {
+          "default": 1,
+          "description": "Shared loot: cards a city or megacity pays straight to its owner; the rest of its\nproduction goes on the pile (a settlement puts all of its production on the pile).",
+          "label": "settings.party.city_direct",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "City Direct",
+          "type": "integer"
+        },
+        "enabled": {
+          "default": false,
+          "label": "settings.party.enabled",
+          "stage": 1,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "free_cards": {
+          "default": 1,
+          "description": "Cards anyone may take that each producing hex (not the raider's) gets per roll.",
+          "label": "settings.party.free_cards",
+          "maximum": 10,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Free Cards",
+          "type": "integer"
+        },
+        "loot": {
+          "$ref": "#/$defs/PartyLoot",
+          "default": "extra",
+          "label": "settings.party.loot",
+          "stage": 1
+        },
+        "others_take": {
+          "default": 1,
+          "description": "Shared loot: the most a player takes per click from a hex where they have no building.",
+          "label": "settings.party.others_take",
+          "maximum": 10,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Others Take",
+          "type": "integer"
+        },
+        "tie_window": {
+          "default": 150,
+          "description": "Milliseconds: clicks (or settlers arriving) this close after the first one share the draw\nfor the cards.",
+          "label": "settings.party.tie_window",
+          "maximum": 2000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Tie Window",
+          "type": "integer"
+        },
+        "token_ms": {
+          "default": 5000,
+          "description": "How long the cards stay on a hex before going back to the bank.",
+          "label": "settings.party.token_ms",
+          "maximum": 60000,
+          "minimum": 1000,
+          "stage": 1,
+          "title": "Token Ms",
+          "type": "integer"
+        }
+      },
+      "title": "PartySettings",
+      "type": "object"
+    },
     "PieceSettings": {
       "additionalProperties": false,
       "properties": {
@@ -2744,6 +2824,11 @@
       "label": "settings.navigation",
       "stage": 3
     },
+    "party": {
+      "$ref": "#/$defs/PartySettings",
+      "label": "settings.party",
+      "stage": 3
+    },
     "pieces": {
       "$ref": "#/$defs/PieceSettings",
       "label": "settings.pieces",
@@ -2818,6 +2903,7 @@
     "economy.costs.route",
     "economy.costs.settler",
     "navigation",
+    "party",
     "pieces.boats",
     "pieces.routes",
     "robber.adjacency_timing=after_move",

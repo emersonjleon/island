@@ -13,6 +13,7 @@ import { known, type GameStore } from "../state/store";
 import { drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
+import { drawPile, drawPileRing, PILE_MIN_PX, PILE_R } from "./party";
 import * as P from "./palette";
 
 const UNIT = 60;
@@ -139,6 +140,10 @@ export class PixiRenderer implements Renderer {
   private veilKey = "";
   private veilFades: { c: Container; from: number; to: number; t0: number }[] = [];
   private focusLayer = new Graphics();
+  /** Party mode: the cards on the hexes (rebuilt when the state changes) and their time rings. */
+  private partyLayer = new Container();
+  private partyRings = new Graphics();
+  private piles = new Map<string, { box: Container; x: number; y: number; expires: number }>();
   private geo: BoardGeometry | null = null;
   private board: BoardMsg | null = null;
   private drawnVersion = -1;
@@ -172,7 +177,8 @@ export class PixiRenderer implements Renderer {
     this.app.canvas.addEventListener("webglcontextrestored", this.onContextRestored);
     document.addEventListener("visibilitychange", this.onVisibility);
     this.world.addChild(this.boardLayer, this.piecesLayer, this.progressLayer, this.robberLayer, this.veilLayer,
-                        this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels);
+                        this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels,
+                        this.partyRings, this.partyLayer);
     this.app.stage.addChild(this.world);
   }
 
@@ -204,6 +210,7 @@ export class PixiRenderer implements Renderer {
     }
     this.fadeVeil();
     this.drawMoving(store, now);
+    this.drawParty(store, now);
     this.drawFocus(now);
     this.cacheBoard();
   }
@@ -515,6 +522,7 @@ export class PixiRenderer implements Renderer {
       else if (c.kind !== "road" && c.kind !== "route" && p) this.building(g, p, c.kind, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
     for (const b of s.boats ?? []) this.boat(g, store, b.vertex, P.playerColour(store.colourOf(b.seat)), 1);
+    this.buildPiles(store);
     const r = this.robberLayer.clear();
     if (s.robber !== null && geo.hex[s.robber]) {
       const c = geo.hex[s.robber]!;
@@ -523,6 +531,54 @@ export class PixiRenderer implements Renderer {
       const y = c.y * UNIT + UNIT * 0.04;
       this.raider(r, x, y);
     }
+  }
+
+  /** Party mode: one medallion per pile of cards, on its hex. */
+  private buildPiles(store: GameStore): void {
+    for (const { box } of this.piles.values()) box.destroy({ children: true });
+    this.piles.clear();
+    this.partyLayer.removeChildren();
+    const geo = this.geo!;
+    const seat = store.seat;
+    for (const [id, pile] of Object.entries(store.state?.party?.piles ?? {})) {
+      const c = geo.hex[pile.hex];
+      if (!c) continue;
+      const mine = seat !== null && seat !== undefined && (pile.stake[String(seat)] ?? 0) > 0;
+      const box = drawPile(pile, UNIT, mine);
+      box.position.set(c.x * UNIT, c.y * UNIT);
+      this.partyLayer.addChild(box);
+      this.piles.set(id, { box, x: c.x * UNIT, y: c.y * UNIT, expires: pile.expires_at });
+    }
+  }
+
+  /** The pile's scale on this frame: at least PILE_MIN_PX on screen, with a gentle pulse. */
+  private pileScale(now: number): number {
+    const minScale = PILE_MIN_PX / (UNIT * PILE_R * this.world.scale.x);
+    return Math.max(1, minScale) * (1 + 0.05 * Math.sin(now / 160));
+  }
+
+  private drawParty(store: GameStore, now: number): void {
+    const g = this.partyRings.clear();
+    if (!this.piles.size) return;
+    const life = Number((store.settings as { party?: { token_ms?: number } } | null)?.party?.token_ms ?? 5000);
+    const k = this.pileScale(now);
+    for (const p of this.piles.values()) {
+      p.box.scale.set(k);
+      drawPileRing(g, p.x, p.y, UNIT * PILE_R * k, Math.max(0, Math.min(1, (p.expires - now) / life)));
+    }
+  }
+
+  /** Party mode: the pile under a screen point (its medallion, widened by ``slopPx``). */
+  pickPile(sx: number, sy: number, slopPx = 0): number | null {
+    const k = this.pileScale(this.lastNow) * this.world.scale.x;
+    let best: { id: number; d2: number } | null = null;
+    for (const [id, p] of this.piles) {
+      const at = this.world.toGlobal({ x: p.x, y: p.y });
+      const r = UNIT * PILE_R * 1.2 * k + slopPx;
+      const d2 = (at.x - sx) ** 2 + (at.y - sy) ** 2;
+      if (d2 <= r * r && (!best || d2 < best.d2)) best = { id: Number(id), d2 };
+    }
+    return best ? best.id : null;
   }
 
   /** The raider: a cloaked bandit with a scarf over the face, a stolen sack and a knife. */

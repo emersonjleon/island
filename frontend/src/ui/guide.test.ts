@@ -30,6 +30,8 @@ describe("in-game guide", () => {
     const s = state({ players: [done], clock_started: true, phase: "running", dice_history: new Array(TIP_ROLLS).fill(8) });
     expect(guideStep(s, 0, {})).toEqual({ key: "tip", tip: TIPS[1], index: 1 });
     expect(guideStep(s, null, {})).toBeNull();
+    const first = state({ players: [done], clock_started: true, phase: "running", dice_history: [] });
+    expect(guideStep(first, 0, { party: { enabled: true } })).toEqual({ key: "tip", tip: "party", index: 0 });
     expect(guideStep(state({ phase: "finished" }), 0, {})).toBeNull();
   });
 
@@ -38,7 +40,7 @@ describe("in-game guide", () => {
       for (const k of ["setup_settlement", "setup_road", "building", "wait_clock", "title", "hide", "show", "help"]) {
         expect(hud.guide[k], k).toBeTruthy();
       }
-      for (const tip of TIPS) expect((hud.guide["tips"] as Record<string, string>)[tip], tip).toBeTruthy();
+      for (const tip of [...TIPS, "party"]) expect((hud.guide["tips"] as Record<string, string>)[tip], tip).toBeTruthy();
       for (const k of ["title", "goal", "dice", "build", "robber", "trade", "cards", "keys", "touch", "full"]) {
         expect(hud.help[k], k).toBeTruthy();
       }

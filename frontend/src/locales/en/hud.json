@@ -310,7 +310,8 @@
       "trade": "Too much of one resource? Trade {{ratio}} of the same kind with the bank for any other, or better at a harbor. Or post an offer on the trade board for other players.",
       "robber": "On a 7 nothing is produced and the raider takes half the resources of everyone holding more than {{limit}}. Spend before the 7!",
       "cards": "Developments ({{card}}) give soldiers, free roads, resources or hidden points.",
-      "goal": "The first player to reach {{target}} points wins. The royal road and the biggest militia give extra points."
+      "goal": "The first player to reach {{target}} points wins. The royal road and the biggest militia give extra points.",
+      "party": "Party: every few seconds the dice roll and cards appear on the hexes with that number. Click or tap them before the others do!"
     }
   },
   "help": {
@@ -362,7 +363,9 @@
       "numbers": "Hidden numbers: you see only the numbers you discover yourself, next to your buildings or under your settlers.",
       "sailing": "Sea routes ({{route}}): build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on other islands. Key N. Fishing boats (key L) moor at a corner where your route leaves and give 1 fish each time a number around them comes up.",
       "sailing_ages": "Sea routes ({{route}}) open in the Age of the Sea: build them on open sea (never along the beach) from a coast corner with your town or road; each one bought gives two segments. Settle on the islets. Key N. Fishing boats (key L) moor at a corner where your route leaves and give 1 fish each time a number around them comes up.",
-      "dominion": "Islands: the biggest building on each islet is worth {{dominion}} point; a bigger one takes it. F switches between the main island and the whole map."
+      "dominion": "Islands: the biggest building on each islet is worth {{dominion}} point; a bigger one takes it. F switches between the main island and the whole map.",
+      "party": "Party: each roll puts cards on the hexes with that number. Click (or tap) them first to take them; your buildings also produce for you as usual. Cards nobody takes go back after a few seconds. With settlers on the island, your fastest settler runs there and takes them on arrival.",
+      "party_shared": "Party: each roll puts cards on the hexes with that number. Click (or tap) them first to take them. Your buildings add their cards to the pile: on a hex with your buildings you take them all in one click, the others only {{others}} per click (a city also pays you {{direct}} straight away). With settlers on the island, your fastest settler runs there."
     }
   },
   "settler": {

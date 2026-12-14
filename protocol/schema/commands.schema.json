@@ -254,6 +254,28 @@
       "title": "CancelOffer",
       "type": "object"
     },
+    "ClaimCards": {
+      "additionalProperties": false,
+      "description": "Party mode: take the cards of pile ``token`` (a click on them). With settlers staying\non the island, the player's fastest free settler walks there and takes them on arrival.",
+      "properties": {
+        "a": {
+          "const": "claim_cards",
+          "default": "claim_cards",
+          "title": "A",
+          "type": "string"
+        },
+        "token": {
+          "minimum": 0,
+          "title": "Token",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "title": "ClaimCards",
+      "type": "object"
+    },
     "DevCardKind": {
       "enum": [
         "knight",
@@ -550,6 +572,7 @@
       "cancel_age": "#/$defs/CancelAge",
       "cancel_build": "#/$defs/CancelBuild",
       "cancel_offer": "#/$defs/CancelOffer",
+      "claim_cards": "#/$defs/ClaimCards",
       "move_robber": "#/$defs/MoveRobber",
       "move_settler": "#/$defs/MoveSettler",
       "pause": "#/$defs/Pause",
@@ -608,6 +631,9 @@
     },
     {
       "$ref": "#/$defs/Resign"
+    },
+    {
+      "$ref": "#/$defs/ClaimCards"
     }
   ]
 }

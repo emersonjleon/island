@@ -40,6 +40,21 @@ describe("the creator's pause", () => {
   });
 });
 
+describe("party piles", () => {
+  it("follow party_cards, party_taken and party_gone", () => {
+    const s = baseState();
+    applyEvent(s, { k: "party_cards", at: 1000, token: 4, hex: 2, resource: "ore", cards: 2, stake: { "1": 1 }, expires_at: 6000 });
+    expect(s.party?.piles?.["4"]).toEqual({ hex: 2, resource: "ore", cards: 2, stake: { "1": 1 }, expires_at: 6000 });
+    applyEvent(s, { k: "party_taken", at: 1200, token: 4, seat: 0, resource: "ore", cards: 1, left: 1 });
+    expect(s.party?.piles?.["4"]?.cards).toBe(1);
+    applyEvent(s, { k: "party_taken", at: 1400, token: 4, seat: 2, resource: "ore", cards: 1, left: 0 });
+    expect(s.party?.piles?.["4"]).toBeUndefined();
+    applyEvent(s, { k: "party_cards", at: 2000, token: 5, hex: 3, resource: "wool", cards: 1, stake: {}, expires_at: 7000 });
+    applyEvent(s, { k: "party_gone", at: 7000, token: 5, cards: 1 });
+    expect(s.party?.piles).toEqual({});
+  });
+});
+
 describe("GameStore contract with the Python fixtures", () => {
   it("loads board and state fixtures", () => {
     const store = new GameStore();

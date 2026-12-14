@@ -56,6 +56,15 @@ class BotServiceTests(TestCase):
         # a removed bot's name is free again
         self.assertEqual(services.add_bot(self.game, self.host, "easy").bot_name, BOT_NAMES[0])
 
+    def test_no_bots_in_a_party(self):
+        party = services.create_game(self.host, "party", {"players": {"max": 3}})
+        for call in (lambda: services.add_bot(party, self.host, "easy"),
+                     lambda: services.fill_with_bots(party, self.host, "easy")):
+            with self.assertRaises(LobbyError) as ctx:
+                call()
+            self.assertEqual(ctx.exception.code, "lobby.no_bots_in_party")
+        self.assertFalse(party.players.filter(user=None).exists())
+
     def test_one_person_and_bots_can_start(self):
         self.assertEqual(services.start_problems(self.game), ["lobby.too_few_players"])
         services.add_bot(self.game, self.host, "hard")
@@ -143,6 +152,12 @@ class QuickBotTests(TestCase):
         response = self.client.post(url, {"level": "easy"}, headers={"X-Lobby-Quick": "1"})
         self.assertEqual(response.status_code, 400)
         self.assertIn("full", response.content.decode())
+
+    def test_no_play_now_against_bots_in_a_party(self):
+        response = self.client.post(reverse("lobby:list"), {"preset": "party", "max_players": "4",
+                                                            "bot_level": "easy", "play_bots": "1"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Game.objects.exists())
 
     def test_play_now_against_bots(self):
         response = self.client.post(reverse("lobby:list"), {"preset": "blitz", "max_players": "4",

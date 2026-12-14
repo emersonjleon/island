@@ -8,6 +8,7 @@ ERROR_MESSAGES = {
     "lobby.not_joined": _("You are not in this game."),
     "lobby.not_finished": _("This game has not finished yet."),
     "lobby.full": _("This game is full."),
+    "lobby.no_bots_in_party": _("Party games are for people only: no computer players."),
     "lobby.bad_colour": _("Unknown colour."),
     "lobby.colour_taken": _("Another player already has that colour."),
     "lobby.not_host": _("Only the host can do that."),

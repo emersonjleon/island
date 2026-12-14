@@ -9,6 +9,8 @@
   (sum == ``robber_roll`` and ``robber.enabled``) or production (any other sum).
   On a robber roll nothing is produced, even with the robber disabled.
 
+Party mode (``party.enabled``): :func:`engine.rules.party.on_roll` replaces production.
+
 Event order of one roll: ``DiceRolled`` then either the production events
 (``Produced``, ``Hand``..., then the settlers' ``SettlersGathered``, ``Hand``...) or the robber events (``RobberStole``/``Hand`` per
 target, ``RobberMoved``).
@@ -108,6 +110,9 @@ def on_dice_roll(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
         if state.settings.robber.enabled:
             from engine.rules import robber
             events += robber.on_seven(state, now_ms)
+    elif state.settings.party.enabled:
+        from engine.rules import party
+        events += party.on_roll(state, total, now_ms)
     else:
         from engine.rules import production, settlers
         events += production.produce(state, total, now_ms)

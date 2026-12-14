@@ -122,7 +122,8 @@ def fixtures() -> dict[str, Any]:
                      board=standard_board(), on_events=fog_batches.append)
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
-    ages_batches = _ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
+    ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
+                    + _party_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -212,6 +213,23 @@ def _pause_batches() -> list[tuple[list[Any], Any]]:
     seats[0].host = True
     st, _ = game.new_game(make_settings(), seats, FIXTURE_SEED, board=standard_board())
     return [(game.apply(st, 0, {"a": "pause"}, 0), st), (game.apply(st, 0, {"a": "resume"}, 0), st)]
+
+
+def _party_batches() -> list[tuple[list[Any], Any]]:
+    """Party mode: a roll puts cards on the hexes; seat 0 takes one pile, another goes back."""
+    from engine.rules import party
+    st, _ = game.new_game(make_settings({"party": {"enabled": True}}, implemented_stage=3),
+                          make_seats(FIXTURE_SEATS), FIXTURE_SEED, board=standard_board())
+    for sid in list(st.settlers):
+        del st.settlers[sid]
+    for p in st.players:
+        p.settler_ids = []
+    st.phase = "running"
+    roll = party.on_roll(st, 6, 0)
+    first = min(int(k) for k in party.piles(st))
+    claim = game.apply(st, 0, {"a": "claim_cards", "token": first}, 0)
+    rest = game.advance(st, st.settings.party.token_ms)
+    return [(roll, st), (claim + rest, st)]
 
 
 def age_state_of(state: Any) -> int:

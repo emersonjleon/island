@@ -54,5 +54,7 @@ export interface Renderer {
   /** Where the HUD covers the screen, asked for each time the camera fits the island. */
   setFitInsets?(fn: () => Insets): void;
   setOverlays(opts: Overlays): void;
+  /** Party mode: the id of the pile of cards under a screen point, or null. */
+  pickPile?(screenX: number, screenY: number, slopPx?: number): number | null;
   destroy(): void;
 }

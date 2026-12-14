@@ -136,5 +136,11 @@
     "not_host": "Solo quien creó la partida puede pausarla",
     "already": "La partida ya está en pausa",
     "not_paused": "La partida no está en pausa"
+  },
+  "party": {
+    "disabled": "Esta partida no es una fiesta",
+    "no_cards": "Esas cartas ya no están",
+    "no_settler": "Todos tus colonos están construyendo",
+    "unreachable": "Ninguno de tus colonos puede llegar ahí"
   }
 }

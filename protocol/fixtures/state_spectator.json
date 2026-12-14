@@ -92,6 +92,7 @@
     },
     "next_roll_at": 131000,
     "now": 111000,
+    "party": {},
     "pause": {
       "at": null,
       "by": null,

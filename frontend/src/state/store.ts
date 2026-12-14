@@ -221,6 +221,24 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.pause = { host: state.pause?.host ?? num(ev.seat), paused: true, by: num(ev.seat), at: num(ev.at ?? state.now),
         limit_ms: typeof ev.limit_ms === "number" ? ev.limit_ms : null };
       break;
+    case "party_cards": {
+      const piles = (state.party ??= {}).piles ??= {};
+      piles[String(ev.token)] = { hex: num(ev.hex), resource: String(ev.resource), cards: num(ev.cards),
+        stake: (ev.stake ?? {}) as Record<string, number>, expires_at: num(ev.expires_at) };
+      break;
+    }
+    case "party_taken": {
+      const piles = state.party?.piles;
+      const pile = piles?.[String(ev.token)];
+      if (piles && pile) {
+        if (num(ev.left) > 0) pile.cards = num(ev.left);
+        else delete piles[String(ev.token)];
+      }
+      break;
+    }
+    case "party_gone":
+      delete state.party?.piles?.[String(ev.token)];
+      break;
     case "game_resumed":
       state.pause = { host: state.pause?.host ?? null, paused: false, by: null, at: null, limit_ms: null };
       break;

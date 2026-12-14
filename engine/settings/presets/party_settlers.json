@@ -1,0 +1,7 @@
+{
+  "clock": {"roll_interval_ms": 12000},
+  "economy": {"starting_resources": {"granting_settlements": 0}},
+  "pieces": {"megacities": 0},
+  "settlers": {"leave_after_setup": false, "builder_required": "always", "block_robber": true},
+  "party": {"enabled": true}
+}

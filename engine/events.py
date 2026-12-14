@@ -34,6 +34,7 @@ __all__ = [
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
+    "PartyCards", "PartyTaken", "PartyGone",
 ]
 
 ResMap = dict[Resource, int]
@@ -531,12 +532,44 @@ class IslandDominion(Event):
     previous: int | None
 
 
+class PartyCards(Event):
+    """Party mode: a roll put ``cards`` of ``resource`` on ``hex`` for whoever takes them first
+    (``token`` names the pile). ``stake``: seat -> cards of the pile that seat's buildings put
+    there (shared loot; that seat may take its stake plus the free cards in one click).
+    The cards go back to the bank at ``expires_at``."""
+    k: Literal["party_cards"] = "party_cards"
+    token: int
+    hex: int
+    resource: Resource
+    cards: int
+    stake: dict[int, int] = Field(default_factory=dict)
+    expires_at: int
+
+
+class PartyTaken(Event):
+    """Party mode: ``seat`` took ``cards`` of the pile ``token`` (``left`` remain on the hex)."""
+    k: Literal["party_taken"] = "party_taken"
+    token: int
+    seat: int
+    resource: Resource
+    cards: int
+    left: int
+
+
+class PartyGone(Event):
+    """Party mode: nobody took the last ``cards`` of pile ``token`` in time; they went back to
+    the bank (0 when the pile was emptied)."""
+    k: Literal["party_gone"] = "party_gone"
+    token: int
+    cards: int
+
+
 _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerLeft, ConstructionStarted, ConstructionCancelled, Built,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
-    LargestPopulation, IslandDominion, GamePaused, GameResumed,
+    LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
 )
 EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _EVENT_CLASSES}
 
@@ -547,7 +580,7 @@ AnyEvent = Annotated[
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
-    | IslandDominion | GamePaused | GameResumed,
+    | IslandDominion | GamePaused | GameResumed | PartyCards | PartyTaken | PartyGone,
     Field(discriminator="k"),
 ]
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(AnyEvent)

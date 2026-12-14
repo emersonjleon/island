@@ -14,8 +14,8 @@ def custom(**fields) -> CreateGameForm:
 
 
 class MapTests(TestCase):
-    def test_main_choices_are_four(self):
-        self.assertEqual(preset_names(), ["blitz", "classic", "ages", CUSTOM])
+    def test_main_choices(self):
+        self.assertEqual(preset_names(), ["blitz", "classic", "ages", "party", CUSTOM])
 
     def test_islet_maps_turn_sailing_on_and_add_their_land(self):
         for name, islets, size in (("mother", 4, 4), ("archipelago", 6, 3)):
