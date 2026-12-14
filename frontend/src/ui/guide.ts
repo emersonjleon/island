@@ -12,7 +12,7 @@ export type GuideStep =
   | { key: "setup_settlement" | "setup_road"; step: number; total: number }
   | { key: "building"; kind: string }
   | { key: "wait_clock" }
-  | { key: "tip"; tip: (typeof TIPS)[number]; index: number };
+  | { key: "tip"; tip: (typeof TIPS)[number] | "party"; index: number };
 
 function setupCount(settings: Settings, kind: "settlements" | "roads", fallback: number): number {
   const setup = settings["setup"] as Record<string, unknown> | undefined;
@@ -38,5 +38,8 @@ export function guideStep(state: GameStateView, seat: number | null, settings: S
   }
   if (!state.clock_started) return { key: "wait_clock" };
   const index = Math.floor(state.dice_history.length / TIP_ROLLS) % TIPS.length;
-  return { key: "tip", tip: TIPS[index]!, index };
+  // Party mode: the first tip says to grab the cards on the hexes.
+  const party = (settings["party"] as Record<string, unknown> | undefined)?.["enabled"] === true;
+  const tip = party && TIPS[index] === "produce" ? "party" : TIPS[index]!;
+  return { key: "tip", tip, index };
 }

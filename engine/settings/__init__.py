@@ -12,7 +12,7 @@ from .enums import (
     LATER_STAGE_VALUES, PRODUCING_TERRAINS, STAGE_LATER, TERRAIN_RESOURCE, AdjacencyTiming, BoardLayout,
     BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind, DiceMode, InfoVisibility,
     Landing, MapVisibility, MoveOnSeven, SevenMover, ProductionLog, Resource, RobberStart, Rounding, ScoreVisibility,
-    SeatOrder, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain, TradeOffers, IslandLayout, value_stage,
+    SeatOrder, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain, TradeOffers, IslandLayout, PartyLoot, value_stage,
 )
 from .loading import merge_overrides, parse_settings
 from .migrations import MIGRATIONS, MigrationError, migrate
@@ -20,7 +20,7 @@ from .models import (
     CURRENT_SCHEMA_VERSION, EARLY_FEATURES, IMPLEMENTED_STAGE, BankSettings, BoardSettings, BuildSettings,
     BuildTimeSettings, ClockSettings, CostSettings, DevCardSettings, EconomySettings,
     FishingGroundSettings, GameSettings, HarborSettings, IslandSettings, LargestArmySettings, LongestRoadSettings,
-    NavigationSettings,
+    NavigationSettings, PartySettings,
     PieceSettings, PlayersSettings, ProductionSettings, RobberSettings, SettlerSettings, SetupSettings,
     SightSettings, StartingResourcesSettings, TradeRatioSettings, TradingSettings, VictorySettings,
     VisibilitySettings, feature_stage, stage_violations,
@@ -40,10 +40,10 @@ __all__ = [
     "SeatOrder", "BoardShape", "BoardLayout", "RobberStart", "DiceMode", "StartTrigger", "ShortageRule",
     "ConflictRule", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding", "Landing",
     "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility", "ScoreVisibility", "ProductionLog",
-    "TradeOffers", "Cooldown", "IslandLayout", "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage",
+    "TradeOffers", "Cooldown", "IslandLayout", "PartyLoot", "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage",
     # models
     "IMPLEMENTED_STAGE", "EARLY_FEATURES", "feature_stage", "CURRENT_SCHEMA_VERSION", "GameSettings", "PlayersSettings", "BoardSettings",
-    "FishingGroundSettings", "HarborSettings", "IslandSettings", "NavigationSettings", "ClockSettings", "EconomySettings", "CostSettings",
+    "FishingGroundSettings", "HarborSettings", "IslandSettings", "NavigationSettings", "PartySettings", "ClockSettings", "EconomySettings", "CostSettings",
     "ProductionSettings", "StartingResourcesSettings", "BankSettings", "TradeRatioSettings",
     "PieceSettings", "BuildSettings", "BuildTimeSettings", "SetupSettings", "RobberSettings",
     "SettlerSettings", "VisibilitySettings", "SightSettings", "VictorySettings", "LongestRoadSettings",

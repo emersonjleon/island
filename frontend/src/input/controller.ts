@@ -753,7 +753,16 @@ export class InputController {
     this.box = null;
   }
 
+  /** Party mode: a click or tap on a pile of cards claims it. */
+  private claimPile(p: Pt, slopPx: number): boolean {
+    const pile = this.opts.renderer.pickPile?.(p.x, p.y, slopPx) ?? null;
+    if (pile === null || this.opts.store.seat === null || this.opts.store.seat === undefined) return false;
+    this.send({ a: "claim_cards", token: pile });
+    return true;
+  }
+
   private leftClick(p: Pt, shift: boolean): void {
+    if (this.mode?.kind !== "robber" && this.claimPile(p, 0)) return;
     const hit = this.opts.renderer.pick(p.x, p.y);
     if (this.mode?.kind === "robber") {
       const h = this.nearestOnScreen("robber", p, FEEL.hexPickPx);
@@ -793,6 +802,7 @@ export class InputController {
    * settlers, or walk / open the build menu there (what right-click does with a mouse). */
   tap(p: Pt): void {
     if (this.paused) return;
+    if (this.mode?.kind !== "robber" && this.claimPile(p, FEEL.touchPickPx / 2)) return;
     if (this.mode) {
       const spot = this.nearestOnScreen(this.mode.kind, p, this.mode.kind === "robber" ? FEEL.hexPickPx : FEEL.touchPickPx);
       if (spot !== null) this.build(this.mode.kind, spot);

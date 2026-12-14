@@ -264,6 +264,31 @@
       "to": null
     },
     {
+      "at": 0,
+      "cards": 1,
+      "expires_at": 5000,
+      "hex": 2,
+      "k": "party_cards",
+      "resource": "grain",
+      "stake": {},
+      "token": 1
+    },
+    {
+      "at": 5000,
+      "cards": 1,
+      "k": "party_gone",
+      "token": 2
+    },
+    {
+      "at": 150,
+      "cards": 1,
+      "k": "party_taken",
+      "left": 0,
+      "resource": "grain",
+      "seat": 0,
+      "token": 1
+    },
+    {
       "at": 11000,
       "k": "points",
       "points": 1,

@@ -151,5 +151,12 @@
     "not_aboard": "这个拓荒者不在船上",
     "aboard": "这个拓荒者已经在船上",
     "settler_busy": "这个拓荒者正忙"
+  },
+  "party": {
+    "disabled": "这局不是派对模式",
+    "no_cards": "这些卡牌已经没了",
+    "no_settler": "你的移民都在建造",
+    "unreachable": "你的移民都到不了那里",
+    "cooldown": "再抢之前请等待 {{wait_ms}} 毫秒"
   }
 }

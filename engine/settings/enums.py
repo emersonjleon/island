@@ -14,7 +14,7 @@ __all__ = [
     "ShortageRule", "ConflictRule", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding",
     "Landing", "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility",
     "ScoreVisibility", "ProductionLog", "TradeOffers", "Cooldown",
-    "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage", "IslandLayout",
+    "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage", "IslandLayout", "PartyLoot",
 ]
 
 
@@ -97,6 +97,15 @@ class IslandLayout(StrEnum):
     """One big starting island with small islets around it (islands design, WP40)."""
     ARCHIPELAGO = "archipelago"
     """``count`` islands of about the same size in a ring around an open lagoon."""
+
+
+class PartyLoot(StrEnum):
+    """Party mode (Emerson, Dec 14, 2026): what a roll gives besides the free cards."""
+    EXTRA = "extra"
+    """Buildings produce as usual, straight to their owners; the free cards are extra."""
+    SHARED = "shared"
+    """Buildings add their production to the pile on the hex (a city pays part of it straight
+    to its owner): the owner may take more per click than the others."""
 
 
 class BoardLayout(StrEnum):

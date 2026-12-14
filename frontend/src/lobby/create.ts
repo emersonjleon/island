@@ -146,6 +146,10 @@ export function initCreateForm(form: HTMLFormElement, data: PresetsData, editor?
     }
     const values = presetValues(data, preset, count, read, base());
     if (values && stats) fill(stats, values);
+    // Party games are for people only: no "play now against bots".
+    for (const el of form.querySelectorAll<HTMLElement>(".play-bots, .create-actions .or, .play-bots-help")) {
+      el.style.display = values?.party ? "none" : "";
+    }
     syncProxies(proxies, values ?? {}, yes, no);
     if (baseLabel) baseLabel.textContent = data.presets[base()]?.label ?? base();
     fillEditor(form, editor?.placeholders[base()]);

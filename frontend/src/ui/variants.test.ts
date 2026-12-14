@@ -14,6 +14,13 @@ describe("variantHelpKeys", () => {
     expect(variantHelpKeys({ visibility: { map: "explored", hidden_numbers: true } })).toEqual(["fog", "numbers"]);
   });
 
+  it("explains the party, extra or shared", () => {
+    expect(variantHelpKeys({ party: { enabled: true, loot: "extra" } })).toEqual(["party"]);
+    expect(variantHelpKeys({ party: { enabled: true, loot: "shared" }, settlers: { leave_after_setup: false } }))
+      .toEqual(["settlers", "party_shared"]);
+    expect(variantHelpKeys({ party: { enabled: false } })).toEqual([]);
+  });
+
   it("adds sailing and island dominion for the islands preset", () => {
     expect(variantHelpKeys({ ages: { enabled: true }, navigation: { enabled: true }, board: { islands: { layout: "mother", dominion_points: 1 } } }))
       .toEqual(["ages", "sailing_ages", "dominion"]);

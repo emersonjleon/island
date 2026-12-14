@@ -37,6 +37,8 @@ EXPERIMENTAL_INFO = {
     "ages_explorer": (_("Explorers of the ages"), _("Settlers and ages on a hidden island: explore to find land and fishing grounds. 16 points.")),
     "settlers": (_("Settlers"), _("Settlers stay after the first settlements: every building needs one on the spot. Buy more, let them gather on 3, 11 and 2 or 12, and use them to keep the raider away.")),
     "explorer": (_("Explorer"), _("Settlers, and the island is hidden: you see only the land you have explored.")),
+    "party": (_("Party"), _("Each roll puts cards on the hexes with that number: whoever clicks them first takes them, and your buildings still produce for you. Start with nothing. People only, no computer players.")),
+    "party_settlers": (_("Party with settlers"), _("Party, but settlers stay on the island: click the cards and your fastest settler runs to fetch them. People only.")),
     "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 4 points, what it takes goes back to the bank, and the bank holds 40 cards of each resource.")),
 }
 
@@ -233,6 +235,7 @@ INFO: dict[str, Any] = {
     "islets": lambda s: s.board.islands.count if s.board.islands.layout == IslandLayout.MOTHER else 0,
     "archipelago": lambda s: s.board.islands.count if s.board.islands.layout == IslandLayout.ARCHIPELAGO else 0,
     "navigation": lambda s: s.navigation.enabled,
+    "party": lambda s: s.party.enabled,
     # Not a summary row: the custom form adds a map's islets to it.
     "main_hexes": lambda s: s.board.main_island_hexes,
 }
@@ -243,7 +246,7 @@ INFO_PATHS = {
     "longest_road_points": "victory.longest_road.points", "largest_army_points": "victory.largest_army.points",
     "largest_population_points": "settlers.largest_population.points", "fish_ransom": "robber.fish_ransom",
     "friendly_robber": "robber.friendly_min_points", "robber_fishing": "robber.may_enter_fishing",
-    "islets": "board.islands.count", "archipelago": "board.islands.count", "navigation": "navigation.enabled",
+    "islets": "board.islands.count", "archipelago": "board.islands.count", "navigation": "navigation.enabled", "party": "party.enabled",
 }
 
 # Summary values "This game" does not edit in place (the setting means the opposite, or
@@ -267,6 +270,7 @@ STATS = [
      ("longest_road_points", "largest_army_points", "largest_population_points")),
     (_("Settlers stay after the first settlements"), ("settlers_stay",)),
     (_("Hidden island to explore"), ("hidden_island",)),
+    (_("Party: cards on the hexes for the fastest (no computer players)"), ("party",)),
     (_("Fish that buy off the raider (0 = off)"), ("fish_ransom",)),
     (_("Points before the raider can rob you (0 = always)"), ("friendly_robber",)),
     (_("The raider may enter fishing grounds"), ("robber_fishing",)),

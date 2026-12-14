@@ -92,5 +92,7 @@
   "game_paused_you": "You paused the game",
   "game_resumed_host": "{{who}} resumed the game",
   "game_resumed_time": "The pause ended: the game goes on",
-  "game_resumed_left": "{{who}} left: the game goes on"
+  "game_resumed_left": "{{who}} left: the game goes on",
+  "party_taken": "{{who}} grabbed {{res}}",
+  "party_taken_you": "You grabbed {{res}}"
 }

@@ -6,7 +6,7 @@
 {% include "how_to_play_tabs.html" with active="variations" %}
 <nav class="toc" aria-label="{% translate 'Contents' %}">
   <a href="#ages">{% translate "Ages" %}</a> · <a href="#settlers">{% translate "Settlers" %}</a> ·
-  <a href="#fog">{% translate "Hidden island" %}</a> · <a href="#more">{% translate "More rules" %}</a>
+  <a href="#fog">{% translate "Hidden island" %}</a> · <a href="#party">{% translate "Party" %}</a> · <a href="#more">{% translate "More rules" %}</a>
 </nav>
 <p class="muted">{% blocktranslate trimmed %}
   Pick them under Custom when you create a game. Everything from the classic game still applies; these rules are added on top.
@@ -118,6 +118,18 @@
     <li>{% translate "Only your field of vision shows what happens now. With Growing sight and Explored, land you saw before but do not see now stays under the mist, with other players' buildings and roads as you last saw them." %}</li>
     <li>{% translate "Numbers show by default. With hidden numbers, you only see the numbers you discover yourself: next to your buildings or where your settlers stand. The ones other players find stay hidden for you." %}</li>
     <li>{% translate "When the game ends, the mist lifts for everyone." %}</li>
+  </ul>
+</section>
+
+<section id="party">
+  <h2>{% translate "Party" %}</h2>
+  <p>{% translate "A game of reflexes for people only (no computer players). You start with nothing: the first settlements are free." %}</p>
+  <ul>
+    <li>{% translate "Each roll puts cards on the hexes with that number (not on the raider's). Whoever clicks or taps them first takes them; cards nobody takes go back to the bank after a few seconds." %}</li>
+    <li>{% translate "Clicks that arrive almost together count as a tie, and a draw decides who takes the cards." %}</li>
+    <li>{% translate "<strong>Extra</strong> (the default): your buildings also produce for you as usual, and the cards on the hexes come on top." %}</li>
+    <li>{% translate "<strong>Shared</strong>: your buildings add their cards to the pile on the hex. There you take it all in one click; the others take only one card per click, so if you are slow they can still take everything. A city pays you one card straight away and puts the other on the pile." %}</li>
+    <li>{% translate "<strong>Party with settlers</strong>: settlers stay on the island. Clicking the cards sends your fastest free settler there; it takes them when it reaches a corner of the hex." %}</li>
   </ul>
 </section>
 

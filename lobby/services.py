@@ -113,6 +113,11 @@ def max_players(game: Game) -> int:
     return load_preset(game.preset, game.overrides).players.max
 
 
+def allows_bots(game: Game) -> bool:
+    """Party games are for people only: computer players cannot race for the cards."""
+    return not load_preset(game.preset, game.overrides).party.enabled
+
+
 def _require_premium(host, preset: str, overrides: dict[str, Any]) -> None:
     """Custom games, big tables and premium game types need a premium host (lobby.premium)."""
     if not premium.can_create(host, preset, overrides):
@@ -177,6 +182,8 @@ def add_bot(game: Game, user, level: str) -> GamePlayer:
         raise LobbyError("lobby.not_host")
     if level not in {value for value, _label in BOT_LEVELS}:
         raise LobbyError("lobby.bad_bot_level")
+    if not allows_bots(game):
+        raise LobbyError("lobby.no_bots_in_party")
     if game.players.count() >= max_players(game):
         raise LobbyError("lobby.full")
     seat = GamePlayer.objects.create(
@@ -190,6 +197,9 @@ def add_bot(game: Game, user, level: str) -> GamePlayer:
 def fill_with_bots(game: Game, user, level: str) -> list[GamePlayer]:
     """The host fills every free seat with computer players of ``level``."""
     game = _locked(game)
+    if not allows_bots(game):
+        _require_open(game)
+        raise LobbyError("lobby.no_bots_in_party")
     free = max_players(game) - game.players.count()
     if free <= 0:
         _require_open(game)

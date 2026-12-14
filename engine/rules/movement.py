@@ -28,7 +28,7 @@ from engine.board import walkgraph
 from engine.errors import EngineError, RuleError
 from engine.events import Event, SettlerArrived, SettlerLanded, SettlerPath, SettlerStepEvent
 from engine.game import (
-    SIG_SETTLER_DEPARTING, TIMER_SETTLER_ARRIVE, command_handler, emit, on_new_game, timer_handler,
+    SIG_SETTLER_ARRIVED, SIG_SETTLER_DEPARTING, TIMER_SETTLER_ARRIVE, command_handler, emit, on_new_game, timer_handler,
 )
 from engine.commands import MoveSettler
 from engine.rules.start_islands import coast_vertices, home_island, separate
@@ -158,6 +158,7 @@ def settler_arrive(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
     s.step = None
     s.timer_id = None
     events: list[Event] = [SettlerArrived(at=now_ms, settler=s.id, vertex=s.vertex)]
-    if s.path:
+    events += emit(state, SIG_SETTLER_ARRIVED, now_ms, settler=s.id, vertex=s.vertex)
+    if state.settlers.get(s.id) is s and s.step is None and s.path:
         events.extend(_start_step(state, s, now_ms))
     return events
