@@ -1,8 +1,9 @@
 """Island dominion (islands design, WP41): a point for the biggest building on each islet.
 
-Played on maps with several islands (``board.islands.layout`` = ``mother``) when
-``board.islands.dominion_points`` > 0. Every island except the starting one (the
-biggest, index 0 of :func:`engine.board.topology.land_islands`) gives those points to
+Played on maps with several islands (``board.islands.layout`` = ``mother`` or
+``archipelago``) when ``board.islands.dominion_points`` > 0. Every island except the
+ones players are made to start on (:func:`engine.rules.start_islands.start_island_indexes`:
+the biggest with ``mother``, each player's own with separate starts) gives those points to
 the player with the biggest building there, like the Longest Road (Emerson, Dec 3,
 2026): the first settlement takes it, a bigger building (a city over a settlement, a
 megacity over a city) takes it away, and a tie keeps the holder. When the holder's
@@ -23,6 +24,7 @@ from engine.board.topology import land_islands
 from engine.events import Event, IslandDominion
 from engine.game import after_step
 from engine.rules import longest_road, victory
+from engine.rules.start_islands import start_island_indexes
 from engine.settings.enums import BuildKind, IslandLayout
 from engine.state import GameState
 from engine.views import register_state_extension
@@ -38,7 +40,7 @@ RANK = {BuildKind.SETTLEMENT: 1, BuildKind.CITY: 2, BuildKind.MEGACITY: 3}
 
 def active(state: GameState) -> bool:
     islands = state.settings.board.islands
-    return islands.layout == IslandLayout.MOTHER and islands.dominion_points > 0
+    return islands.layout != IslandLayout.SINGLE and islands.dominion_points > 0
 
 
 def island_of_hex(state: GameState) -> dict[int, int]:
@@ -47,16 +49,17 @@ def island_of_hex(state: GameState) -> dict[int, int]:
 
 
 def sizes(state: GameState) -> dict[int, dict[int, int]]:
-    """Island index (not 0) -> seat -> rank of that seat's biggest building there.
-    A building stands on one island only: islands never touch."""
+    """Island index (not a starting island) -> seat -> rank of that seat's biggest
+    building there. A building stands on one island only: islands never touch."""
     of_hex = island_of_hex(state)
+    homes = start_island_indexes(state)
     board = state.board.board
     out: dict[int, dict[int, int]] = {}
     for v, b in state.buildings.items():
         if state.player(b.seat).resigned:
             continue
-        island = next((of_hex[h] for h in board.vertex_hexes[v] if h in of_hex), 0)
-        if island == 0:
+        island = next((of_hex[h] for h in board.vertex_hexes[v] if h in of_hex), None)
+        if island is None or island in homes:
             continue
         by_seat = out.setdefault(island, {})
         by_seat[b.seat] = max(by_seat.get(b.seat, 0), RANK.get(b.kind, 0))

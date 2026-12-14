@@ -2750,8 +2750,12 @@ msgid "Only used when sailing is on."
 msgstr "Solo se usan con la navegación activada."
 
 #: lobby/presets.py lobby/setting_labels.py
-msgid "Mother island: a starting island and small islets around it."
-msgstr "Isla madre: una isla de inicio con islotes alrededor."
+msgid ""
+"Mother island: a starting island and small islets around it. Archipelago: "
+"islands of about the same size around a lagoon."
+msgstr ""
+"Isla madre: una isla de inicio con islotes alrededor. Archipiélago: islas "
+"de tamaño parecido alrededor de una laguna."
 
 #: lobby/presets.py lobby/setting_labels.py
 msgid "Islets"
@@ -2816,8 +2820,12 @@ msgstr "Tramos por ruta marítima comprada"
 msgid "A paid route builds the first segment; the others are free to build later."
 msgstr "Una ruta pagada construye el primer tramo; los demás se construyen gratis después."
 
-msgid "Maps with islets turn sea routes on. Islets come on top of the starting island."
-msgstr "Los mapas con islotes activan las rutas marítimas. Los islotes se suman a la isla inicial."
+msgid ""
+"Maps with several islands turn sea routes on. Their land comes on top of the "
+"starting island."
+msgstr ""
+"Los mapas con varias islas activan las rutas marítimas. Su tierra se suma a "
+"la isla inicial."
 
 msgid "Same as the game type"
 msgstr "Igual que el tipo de partida"
@@ -2834,14 +2842,15 @@ msgstr "La isla clásica, pero el saqueador no roba a quien tenga menos de 4 pun
 msgid "The classic island, with no sea routes."
 msgstr "La isla clásica, sin rutas marítimas."
 
-msgid "A starting island with 4 islets around it. Sea routes are on to reach them."
-msgstr "Una isla inicial con 4 islotes alrededor. Las rutas marítimas se activan para llegar a ellos."
+msgid ""
+"A big starting island with 4 small islets around it. Sea routes are on to "
+"reach them."
+msgstr ""
+"Una isla inicial grande con 4 islotes pequeños alrededor. Las rutas "
+"marítimas se activan para llegar a ellos."
 
 msgid "Archipelago"
 msgstr "Archipiélago"
-
-msgid "A starting island with 6 small islets around it. Sea routes are on to reach them."
-msgstr "Una isla inicial con 6 islotes pequeños alrededor. Las rutas marítimas se activan para llegar a ellos."
 
 msgid "Islets around the starting island"
 msgstr "Islotes alrededor de la isla inicial"
@@ -2931,3 +2940,27 @@ msgstr "Pausa máxima si hay otras personas jugando (segundos)"
 #: lobby/setting_labels.py
 msgid "With only computer players besides the creator, a pause has no limit."
 msgstr "Si los demás jugadores son de la computadora, la pausa no tiene límite."
+
+msgid ""
+"5 islands of about the same size in a ring around a lagoon, each with the "
+"same mix of land. Everyone starts on one of them, or each player on their "
+"own. Sea routes are on to reach the others."
+msgstr ""
+"5 islas de tamaño parecido en anillo alrededor de una laguna, cada una con "
+"la misma mezcla de terrenos. Todos empiezan en una de ellas, o cada jugador "
+"en la suya. Las rutas marítimas se activan para llegar a las demás."
+
+msgid "Archipelago: each player starts on an island of their own"
+msgstr "Archipiélago: cada jugador empieza en su propia isla"
+
+msgid "Off, everyone starts on the same island."
+msgstr "Desactivado, todos empiezan en la misma isla."
+
+msgid "Islands of the archipelago"
+msgstr "Islas del archipiélago"
+
+msgid "In an archipelago, its number of islands."
+msgstr "En un archipiélago, su número de islas."
+
+msgid "An archipelago needs 2 or more islands of 3 land hexes or more."
+msgstr "Un archipiélago necesita 2 islas o más de 3 hexágonos de tierra o más."

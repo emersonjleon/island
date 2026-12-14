@@ -8,7 +8,11 @@
    ``land_hexes - count * size`` hexes and ``count`` islets of ``size`` hexes
    are placed around it (see :func:`_mother_land`); terrain then never puts a
    desert on an islet, fishing grounds use every coastline and harbors stay on
-   the starting island.
+   the starting island. With ``islands.layout == "archipelago"`` the land is shared
+   among ``count`` islands of about the same size set in a ring around an open
+   lagoon (see :func:`_archipelago_land`); terrain is dealt so every island gets
+   about the same mix (:func:`_deal_terrain`), and fishing grounds and harbors use
+   every coastline.
 2. **Terrain**: the resolved terrain counts, shuffled over the land hexes.
 3. **Fishing grounds**: sea hexes next to land, taken in outer-coastline order,
    evenly spaced with a random rotation offset. ``fishing_grounds.min_gap`` is
@@ -29,8 +33,8 @@
    or with ``random_land``, a random land hex. ``None`` if the robber is
    disabled (``settings.robber.enabled``).
 
-Randomness: everything comes from ``rng``, in the order islets (``mother``
-only), terrain, fishing grounds, tokens, harbors, robber. With ``board.layout == "seeded"`` and
+Randomness: everything comes from ``rng``, in the order islets (``mother`` and
+``archipelago`` only), terrain, fishing grounds, tokens, harbors, robber. With ``board.layout == "seeded"`` and
 ``board.seed`` set, a fresh ``Rng(board.seed)`` is used instead and the passed
 ``rng`` is left untouched, so a seeded layout is the same in every game.
 
@@ -51,7 +55,7 @@ from engine.settings.enums import (
     TERRAIN_RESOURCE, BoardLayout, BoardShape, IslandLayout, Resource, RobberStart, Terrain,
 )
 from engine.settings.models import GameSettings
-from engine.settings.resolve import ResolvedBoardCounts, resolve_board_counts
+from engine.settings.resolve import ResolvedBoardCounts, archipelago_sizes, resolve_board_counts
 
 __all__ = ["BoardGenerationError", "generate_board", "check_board_settings", "MAX_RED_RESTARTS"]
 
@@ -82,16 +86,25 @@ def generate_board(settings: GameSettings, rng: Rng) -> GeneratedBoard:
                                    land_hexes=bs.land_hexes)
 
     mother = bs.islands.layout == IslandLayout.MOTHER
+    archipelago = bs.islands.layout == IslandLayout.ARCHIPELAGO
     if mother:
         land = _mother_land(settings, rng)
         board = Board(land, sea_around(land, bs.sea_margin))
         coast_edges = _all_outer_coasts(board)
         harbor_coast = _outer_coast(board)  # the starting island: islets are reached late
+    elif archipelago:
+        land = _archipelago_land(settings, rng)
+        board = Board(land, sea_around(land, bs.sea_margin) | _lagoon(land))
+        coast_edges = _all_outer_coasts(board)
+        harbor_coast = coast_edges  # every island may be a starting one
     else:
         board = Board.spiral_island(bs.land_hexes, bs.sea_margin)
         coast_edges = _outer_coast(board)
         harbor_coast = coast_edges
-    terrain = _place_terrain(board, counts, rng)
+    if archipelago:
+        terrain = _deal_terrain(board, counts, rng)
+    else:
+        terrain = _place_terrain(board, counts, rng)
     if mother:
         terrain = _deserts_home(board, terrain, rng)
     fishing = _place_fishing(board, coast_edges, counts.fishing_count, bs.fishing_grounds.min_gap, rng)
@@ -180,6 +193,70 @@ def _islet_near(aim: coords.Hex, land: set[coords.Hex], main: Sequence[coords.He
         if _min_distance(islet, taken) > gap_min and _min_distance(islet, main) <= gap_max + 1:
             return islet
     return None
+
+
+def _archipelago_land(settings: GameSettings, rng: Rng) -> set[coords.Hex]:
+    """``count`` spiral islands (sizes from :func:`archipelago_sizes`) centred on a ring
+    around the origin, which stays open sea (the lagoon).
+
+    For ring radius ``R`` from the smallest upwards, the centres are the ring hexes
+    ``(o + i * 6R // count) % 6R``, trying ``o = t*R, t*R + 1, ...`` (``t`` a random
+    side of the hexagon, one draw). The first placement whose islands keep at least
+    ``gap_min`` sea hexes between any two, and at most ``gap_max`` between ring
+    neighbours, is taken.
+    """
+    bs = settings.board
+    isl = bs.islands
+    sizes = archipelago_sizes(bs.land_hexes, isl.count)
+    radius = _spiral_radius(sizes[0])
+    n = len(sizes)
+    turn = rng.randbelow(6)
+    for ring in range(radius + 1, radius + 1 + n * (2 * radius + 1 + isl.gap_max)):
+        hexes = coords.hex_ring((0, 0), ring)
+        for step in range(len(hexes)):
+            offset = turn * ring + step
+            islands = [coords.spiral(hexes[(offset + i * len(hexes) // n) % len(hexes)], size)
+                       for i, size in enumerate(sizes)]
+            if _ring_fits(islands, isl.gap_min, isl.gap_max):
+                return {h for island in islands for h in island}
+    raise BoardGenerationError("board.islands_unplaceable", count=isl.count, size=sizes[0],
+                               gap_min=isl.gap_min, gap_max=isl.gap_max)
+
+
+def _lagoon(land: set[coords.Hex]) -> set[coords.Hex]:
+    """The sea inside the ring: every hex no farther from the origin than some land."""
+    reach = max(coords.hex_distance((0, 0), h) for h in land)
+    return {h for r in range(reach + 1) for h in coords.hex_ring((0, 0), r) if h not in land}
+
+
+def _ring_fits(islands: Sequence[Sequence[coords.Hex]], gap_min: int, gap_max: int) -> bool:
+    n = len(islands)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if _min_distance(islands[i], islands[j]) <= gap_min:
+                return False
+    if n == 2:
+        return _min_distance(islands[0], islands[1]) <= gap_max + 1
+    return all(_min_distance(islands[i], islands[(i + 1) % n]) <= gap_max + 1 for i in range(n))
+
+
+def _deal_terrain(board: Board, counts: ResolvedBoardCounts, rng: Rng) -> tuple[Terrain | None, ...]:
+    """Every island gets about the same mix of terrain: the tiles, grouped by terrain
+    (in a random order of terrains), are dealt to the islands in turn, biggest island
+    first, and shuffled on each island."""
+    kinds = [t for t in counts.terrain_counts if counts.terrain_counts[t]]
+    rng.shuffle(kinds)
+    tiles = [t for t in kinds for _ in range(counts.terrain_counts[t])]
+    islands = land_islands(board)
+    hands: list[list[Terrain]] = [[] for _ in islands]
+    for j, t in enumerate(tiles):
+        hands[j % len(islands)].append(t)
+    out: list[Terrain | None] = [None] * len(board.hexes)
+    for island, hand in zip(islands, hands):
+        rng.shuffle(hand)
+        for h, t in zip(island, hand):
+            out[h] = t
+    return tuple(out)
 
 
 def _deserts_home(board: Board, terrain: tuple[Terrain | None, ...], rng: Rng) -> tuple[Terrain | None, ...]:
