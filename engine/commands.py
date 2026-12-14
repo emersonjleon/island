@@ -15,7 +15,7 @@ from engine.errors import RuleError
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 
 __all__ = [
-    "MoveSettler", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "Command", "COMMAND_TYPES",
+    "MoveSettler", "MoveBoat", "BoardBoat", "LeaveBoat", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "Command", "COMMAND_TYPES",
     "parse_command", "command_json_schema", "ENVELOPE_KEYS",
 ]
 
@@ -35,6 +35,27 @@ class MoveSettler(_Cmd):
     settler: Id
     to_vertex: Id
     mode: Literal["replace", "append"] = "replace"
+
+
+class MoveBoat(_Cmd):
+    """Sail ``boat`` over open sea to the sea corner ``to_vertex`` (after the current edge)."""
+    a: Literal["move_boat"] = "move_boat"
+    boat: Id
+    to_vertex: Id
+
+
+class BoardBoat(_Cmd):
+    """``settler``, at rest on a corner next to ``boat`` (stopped), goes aboard."""
+    a: Literal["board_boat"] = "board_boat"
+    settler: Id
+    boat: Id
+
+
+class LeaveBoat(_Cmd):
+    """``settler``, aboard a stopped boat, goes ashore at ``vertex``, a land corner next to it."""
+    a: Literal["leave_boat"] = "leave_boat"
+    settler: Id
+    vertex: Id
 
 
 class Build(_Cmd):
@@ -186,11 +207,12 @@ class Resign(_Cmd):
     a: Literal["resign"] = "resign"
 
 
-Command = Annotated[MoveSettler | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard | PostOffer | CancelOffer
+Command = Annotated[MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard | PostOffer | CancelOffer
                     | AcceptOffer | BuySettler | AdvanceAge | CancelAge | MoveRobber | Pause | Resume | Resign,
                     Field(discriminator="a")]
 COMMAND_TYPES: dict[str, type[_Cmd]] = {
-    "move_settler": MoveSettler, "build": Build, "cancel_build": CancelBuild, "bank_trade": BankTrade,
+    "move_settler": MoveSettler, "move_boat": MoveBoat, "board_boat": BoardBoat, "leave_boat": LeaveBoat,
+    "build": Build, "cancel_build": CancelBuild, "bank_trade": BankTrade,
     "buy_dev_card": BuyDevCard, "play_dev_card": PlayDevCard, "post_offer": PostOffer, "cancel_offer": CancelOffer,
     "accept_offer": AcceptOffer, "buy_settler": BuySettler, "advance_age": AdvanceAge, "cancel_age": CancelAge,
     "move_robber": MoveRobber, "pause": Pause, "resume": Resume, "resign": Resign,
@@ -198,7 +220,7 @@ COMMAND_TYPES: dict[str, type[_Cmd]] = {
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(Command)
 
 
-def parse_command(raw: Any) -> (MoveSettler | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard
+def parse_command(raw: Any) -> (MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard
                                 | PostOffer | CancelOffer | AcceptOffer | BuySettler | MoveRobber | Pause | Resume
                                 | Resign):
     """Validate a raw intent dict. Raises ``RuleError("command.invalid", {...})``.

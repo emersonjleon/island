@@ -24,7 +24,7 @@
     "setupRoadTouch": "轻触旁边的一条虚线",
     "megacity": "建造一座大都市",
     "route": "修建一条海上航线",
-    "boat": "停泊一艘渔船"
+    "boat": "让一艘渔船下水"
   },
   "help": "WASD 或方向键：走动 · 右键：走动或建造 · R E C M：建造 · Shift+WASD：镜头",
   "rejected": "无法执行（{{code}}）"
