@@ -1,4 +1,4 @@
-// Price list: what each purchase costs, big and easy to read (a reference card).
+// Price list: what each purchase costs, big and easy to read (a reference card in the help).
 import type { TFunction } from "i18next";
 
 import type { BuildKind, ResMap, Resource } from "../protocol/types";
@@ -6,7 +6,6 @@ import type { GameStore } from "../state/store";
 import { ageStep, agesOn } from "../state/ages";
 import { tiersOn } from "../state/devcards";
 import { settlersStay } from "../state/settlers";
-import { Dialog, useEscape } from "./Dialog";
 import { ResIcon } from "./icons";
 import { RESOURCES, canAfford, costOf } from "./model";
 
@@ -62,11 +61,11 @@ const NAME: Record<string, string> = {
   megacity: "hud:prices.megacity", route: "hud:build.route", boat: "hud:build.boat", dev_card: "hud:dev.button", settler: "hud:settler.button",
 };
 
-export function PricesDialog({ store, t, onClose }: { store: GameStore; t: TFunction; onClose(): void }) {
-  useEscape(onClose);
+/** The price list (a reference card inside the help): rows you can pay now are highlighted. */
+export function PriceTable({ store, t }: { store: GameStore; t: TFunction }) {
   const hand = store.seat !== null ? store.player(store.seat)?.hand : undefined;
   return (
-    <Dialog title={t("hud:prices.title")} t={t} closeKey="hud:prices.close" onClose={onClose}>
+    <>
       <table class="price-table">
         <tbody>
           {priceRows(store.settings).map(({ key, name, params, cost }) => {
@@ -84,7 +83,7 @@ export function PricesDialog({ store, t, onClose }: { store: GameStore; t: TFunc
           })}
         </tbody>
       </table>
-      <p class="help">{t("hud:prices.help")}</p>
-    </Dialog>
+      {hand && <p class="help">{t("hud:prices.help")}</p>}
+    </>
   );
 }
