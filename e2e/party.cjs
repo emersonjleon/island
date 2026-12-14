@@ -80,11 +80,20 @@ function pileSpot(page) {
     const piles = Object.entries(store.state?.party?.piles ?? {})
       .filter(([, p]) => !now || p.expires_at - now > 2500);
     if (!piles.length) return null;
-    const [id, pile] = piles[0];
-    const c = renderer.geo.hex[pile.hex];
-    const at = renderer.worldToScreen(c);
-    const box = document.querySelector("#game canvas, canvas").getBoundingClientRect();
-    return { id: Number(id), x: box.left + at.x, y: box.top + at.y, resource: pile.resource, cards: pile.cards };
+    const canvas = document.querySelector("#game canvas, canvas");
+    const box = canvas.getBoundingClientRect();
+    for (const [id] of piles) {
+      const drawn = renderer.piles.get(id);
+      if (!drawn) continue;
+      const at = renderer.world.toGlobal({ x: drawn.x, y: drawn.y });
+      const x = box.left + at.x;
+      const y = box.top + at.y;
+      // Only a pile the HUD does not cover (the click must reach the board).
+      if (document.elementFromPoint(x, y) !== canvas) continue;
+      const pile = store.state.party.piles[id];
+      return { id: Number(id), x, y, resource: pile.resource, cards: pile.cards };
+    }
+    return null;
   });
 }
 
@@ -155,6 +164,19 @@ function cardsOf(m) { return Object.values(m.hand).reduce((a, b) => a + b, 0); }
     await waitFor(async () => cardsOf(await me(phone)) > was, "the phone taking the cards", 5_000);
     await phone.waitForTimeout(120);
     await phone.screenshot({ path: `${OUT}/party-phone-taken.png` });
+    log("piles sharing a hex spread out, and a pile of several cards shows a stack (drawn on the desktop only)");
+    await desk.evaluate(() => {
+      const { store } = window.island;
+      const hex = store.board.hexes.find((h) => h.land && h.terrain && h.terrain !== "desert").id;
+      const far = window.island.connection.clock.now() + 60_000;
+      store.state.party = { piles: {
+        "901": { hex, resource: "grain", cards: 3, stake: {}, expires_at: far },
+        "902": { hex, resource: "grain", cards: 1, stake: { [String(store.seat)]: 1 }, expires_at: far },
+      } };
+      store.version += 1;
+    });
+    await desk.waitForTimeout(500);
+    await desk.screenshot({ path: `${OUT}/party-desk-stack.png` });
     log("PASS");
   } catch (err) {
     console.error("FAIL:", err.message);

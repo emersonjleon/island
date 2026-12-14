@@ -88,6 +88,7 @@
     "offer.private_disabled",
     "offer.setup_not_done",
     "offer.too_many",
+    "party.cooldown",
     "party.disabled",
     "party.no_cards",
     "party.no_settler",

@@ -1825,6 +1825,14 @@
       "additionalProperties": false,
       "description": "Party mode (Emerson, Dec 14, 2026): each roll puts cards on the producing hexes and the\nfirst player to click them takes them (with settlers staying, a settler walks there).\nNo computer players.",
       "properties": {
+        "accumulate": {
+          "default": false,
+          "description": "Cards a roll puts on a hex that still has cards join that pile (and its time starts\nagain) instead of making a second pile.",
+          "label": "settings.party.accumulate",
+          "stage": 1,
+          "title": "Accumulate",
+          "type": "boolean"
+        },
         "city_direct": {
           "default": 1,
           "description": "Shared loot: cards a city or megacity pays straight to its owner; the rest of its\nproduction goes on the pile (a settlement puts all of its production on the pile).",
@@ -1850,6 +1858,16 @@
           "minimum": 1,
           "stage": 1,
           "title": "Free Cards",
+          "type": "integer"
+        },
+        "grab_cooldown_ms": {
+          "default": 0,
+          "description": "After taking cards, a player must wait this long before reaching for more (0: no wait).",
+          "label": "settings.party.grab_cooldown_ms",
+          "maximum": 30000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Grab Cooldown Ms",
           "type": "integer"
         },
         "loot": {

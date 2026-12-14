@@ -286,11 +286,15 @@ LABELS = {
                      "Shared: your buildings add their cards to the pile and only you can take them all in one "
                      "click; a city pays part straight to you.")),
     "party.free_cards": (_("Free cards per hex and roll"), ""),
-    "party.token_ms": (_("Seconds the cards stay on a hex"), ""),
+    "party.token_ms": (_("Seconds to grab the cards"), _("After this, cards nobody took go back to the bank.")),
     "party.tie_window": (_("Clicks this close count as a tie (milliseconds)"),
                               _("Every click on the same cards within this time joins a draw for them.")),
     "party.others_take": (_("Shared: most cards a click takes on a hex without your buildings"), ""),
     "party.city_direct": (_("Shared: cards a city pays straight to its owner"), ""),
+    "party.accumulate": (_("Cards pile up"),
+                         _("If a hex still has cards when its number comes up again, the new ones join them and the time starts again.")),
+    "party.grab_cooldown_ms": (_("Seconds to wait after grabbing cards"),
+                               _("0: grab again at once.")),
 }
 
 # (enum class name, value) -> label

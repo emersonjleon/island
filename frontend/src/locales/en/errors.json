@@ -156,6 +156,7 @@
     "disabled": "This game is not a party",
     "no_cards": "Those cards are gone",
     "no_settler": "All your settlers are busy building",
-    "unreachable": "None of your settlers can get there"
+    "unreachable": "None of your settlers can get there",
+    "cooldown": "Wait {{wait_ms}} ms before grabbing again"
   }
 }

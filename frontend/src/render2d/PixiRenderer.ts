@@ -13,7 +13,7 @@ import { known, type GameStore } from "../state/store";
 import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
-import { animatePile, ConfettiBurst, drawPile, drawPileRing, PILE_MIN_PX, PILE_R, type PileSprite } from "./party";
+import { animatePile, ConfettiBurst, drawPile, drawPileRing, PILE_MIN_PX, PILE_R, stackOffset, type PileSprite } from "./party";
 import * as P from "./palette";
 
 const UNIT = 60;
@@ -145,7 +145,8 @@ export class PixiRenderer implements Renderer {
   /** Party mode: the cards on the hexes (rebuilt when the state changes) and their time rings. */
   private partyLayer = new Container();
   private partyRings = new Graphics();
-  private piles = new Map<string, { sprite: PileSprite; x: number; y: number; expires: number; born: number }>();
+  private piles = new Map<string, { sprite: PileSprite; cx: number; cy: number; dx: number; dy: number; x: number; y: number;
+    expires: number; born: number }>();
   /** When each pile id was first seen (so a redraw does not replay its pop-in). */
   private pileBorn = new Map<string, number>();
   private bursts: ConfettiBurst[] = [];
@@ -553,15 +554,21 @@ export class PixiRenderer implements Renderer {
     const seat = store.seat;
     const life = this.pileLife(store);
     const live = store.state?.party?.piles ?? {};
-    for (const [id, pile] of Object.entries(live)) {
+    // Piles sharing a hex (cards that do not pile up) spread around its centre, oldest on top.
+    const byHex = new Map<number, string[]>();
+    for (const [id, pile] of Object.entries(live)) byHex.set(pile.hex, [...(byHex.get(pile.hex) ?? []), id]);
+    for (const ids of byHex.values()) ids.sort((a, b) => Number(b) - Number(a));
+    for (const [id, pile] of Object.entries(live).sort(([a], [b]) => Number(b) - Number(a))) {
       const c = geo.hex[pile.hex];
       if (!c) continue;
       const mine = seat !== null && seat !== undefined && (pile.stake[String(seat)] ?? 0) > 0;
       const sprite = drawPile(pile, UNIT, mine);
-      sprite.box.position.set(c.x * UNIT, c.y * UNIT);
+      const ids = byHex.get(pile.hex)!;
+      const off = stackOffset(ids.indexOf(id), ids.length);
       this.partyLayer.addChild(sprite.box);
       if (!this.pileBorn.has(id)) this.pileBorn.set(id, Math.min(this.lastNow, pile.expires_at - life));
-      this.piles.set(id, { sprite, x: c.x * UNIT, y: c.y * UNIT, expires: pile.expires_at, born: this.pileBorn.get(id)! });
+      this.piles.set(id, { sprite, cx: c.x * UNIT, cy: c.y * UNIT, dx: off.dx, dy: off.dy, x: c.x * UNIT, y: c.y * UNIT,
+        expires: pile.expires_at, born: this.pileBorn.get(id)! });
     }
     for (const id of [...this.pileBorn.keys()]) if (!(id in live)) this.pileBorn.delete(id);
     if (store.lastEvents === this.burstBatch) return;
@@ -571,7 +578,8 @@ export class PixiRenderer implements Renderer {
       const at = old.get(String(ev.token)) ?? this.piles.get(String(ev.token));
       if (!at) continue;
       const colour = P.playerColour(store.colourOf(Number(ev.seat)));
-      const burst = new ConfettiBurst(at.x, at.y, this.lastNow, UNIT * PILE_R, colour, Number(ev.cards));
+      const spark = P.RESOURCE[String(ev.resource) as keyof typeof P.RESOURCE] ?? 0xffffff;
+      const burst = new ConfettiBurst(at.x, at.y, this.lastNow, UNIT * PILE_R, colour, Number(ev.cards), spark);
       this.bursts.push(burst);
       this.partyLayer.parent?.addChild(burst.label);
     }
@@ -591,7 +599,11 @@ export class PixiRenderer implements Renderer {
     const life = this.pileLife(store);
     const k = this.pileScale();
     for (const p of this.piles.values()) {
-      animatePile(p.sprite, now, p.born, k, UNIT * PILE_R);
+      // The spread grows with the pile's on-screen size, so zoomed-out piles do not overlap.
+      p.x = p.cx + p.dx * UNIT * PILE_R * k;
+      p.y = p.cy + p.dy * UNIT * PILE_R * k;
+      p.sprite.box.position.set(p.x, p.y);
+      animatePile(p.sprite, now, p.born, k);
       drawPileRing(g, p.x, p.y, UNIT * PILE_R * k, Math.max(0, Math.min(1, (p.expires - now) / life)));
     }
     const b = this.partyBursts.clear();

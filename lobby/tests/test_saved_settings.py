@@ -96,7 +96,7 @@ class SavedSettingsTests(TestCase):
         self.assertNotContains(page, "code-box")
         features = {g["key"]: {row["setting"].path for sec in g["sections"] for row in sec["rows"]}
                     for g in page.context["feature_editors"]}
-        self.assertEqual(list(features), ["ages", "settlers", "visibility"])
+        self.assertEqual(list(features), ["ages", "settlers", "visibility", "party"])
         self.assertIn("ages.age2.cost", features["ages"])
         self.assertIn("settlers.builder_required", features["settlers"])
         self.assertIn("visibility.map", features["visibility"])

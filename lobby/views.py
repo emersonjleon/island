@@ -164,7 +164,7 @@ def create_form_context(form: CreateGameForm) -> dict:
         "base_label": preset_label(base),
         "presets_data": presets_data(),
         "editor": [g for g in editor if g["key"] not in FEATURE_GROUPS],
-        # Ages, settlers and what players see: one section each, opened when used.
+        # Ages, settlers, what players see and party: one section each, opened when used.
         "feature_editors": [
             g | {"open": any(_in_group(p, g["key"]) for p in [*form.editor_errors, *posted])}
             for key in FEATURE_GROUPS for g in editor if g["key"] == key

@@ -152,6 +152,36 @@ class TakeTest(unittest.TestCase):
         game.advance(s, NOW + 1200)
         self.assertEqual(s.players[1].hand[res], 2)        # the owner takes double in one click
 
+    def test_accumulate_joins_the_pile_and_restarts_its_time(self) -> None:
+        s = new_state({"accumulate": True, "token_ms": 20000})
+        h, tok = some_hex(s)
+        first = of(roll(s, tok), PartyCards)[0]
+        again = of(roll(s, tok, NOW + 12000), PartyCards)[0]
+        self.assertEqual((again.token, again.cards, again.expires_at), (first.token, 2, NOW + 32000))
+        game.advance(s, NOW + 20000)
+        self.assertIn(str(first.token), party.piles(s))      # the first timer no longer closes it
+        events = game.advance(s, NOW + 32000)
+        self.assertEqual(of(events, PartyGone)[0].cards, 2)
+
+    def test_without_accumulate_a_second_pile(self) -> None:
+        s = new_state({"token_ms": 20000})
+        h, tok = some_hex(s)
+        roll(s, tok)
+        roll(s, tok, NOW + 12000)
+        self.assertEqual(len(party.piles(s)), 2)
+
+    def test_grab_cooldown(self) -> None:
+        s = new_state({"grab_cooldown_ms": 3000, "tie_window": 0})
+        h, tok = some_hex(s)
+        a = of(roll(s, tok), PartyCards)[0].token
+        claim(s, 0, a, NOW)
+        b = of(roll(s, tok, NOW + 1000), PartyCards)[0].token
+        with self.assertRaises(RuleError) as cm:
+            claim(s, 0, b, NOW + 1000)
+        self.assertEqual((cm.exception.code, cm.exception.params), ("party.cooldown", {"wait_ms": 2000}))
+        claim(s, 0, b, NOW + 3000)
+        self.assertNotIn(str(b), party.piles(s))
+
     def test_rejects(self) -> None:
         s = new_state()
         with self.assertRaises(RuleError) as cm:

@@ -3005,9 +3005,6 @@ msgstr "Extra: los edificios producen como siempre, directo para ti, y las carta
 msgid "Free cards per hex and roll"
 msgstr "Cartas libres por hexágono y tirada"
 
-#: lobby/setting_labels.py
-msgid "Seconds the cards stay on a hex"
-msgstr "Segundos que las cartas se quedan en un hexágono"
 
 #: lobby/setting_labels.py
 msgid "Clicks this close count as a tie (milliseconds)"
@@ -3077,3 +3074,27 @@ msgstr "En un archipiélago, su número de islas."
 
 msgid "An archipelago needs 2 or more islands of 3 land hexes or more."
 msgstr "Un archipiélago necesita 2 islas o más de 3 hexágonos de tierra o más."
+
+#: lobby/setting_labels.py
+msgid "Cards pile up"
+msgstr "Las cartas se acumulan"
+
+#: lobby/setting_labels.py
+msgid "If a hex still has cards when its number comes up again, the new ones join them and the time starts again."
+msgstr "Si un hexágono todavía tiene cartas cuando su número vuelve a salir, las nuevas se suman y el tiempo vuelve a empezar."
+
+#: lobby/setting_labels.py
+msgid "Seconds to wait after grabbing cards"
+msgstr "Segundos de espera después de atrapar cartas"
+
+#: lobby/setting_labels.py
+msgid "0: grab again at once."
+msgstr "0: puedes volver a atrapar enseguida."
+
+#: lobby/setting_labels.py
+msgid "Seconds to grab the cards"
+msgstr "Segundos para atrapar las cartas"
+
+#: lobby/setting_labels.py
+msgid "After this, cards nobody took go back to the bank."
+msgstr "Pasado ese tiempo, las cartas que nadie tomó vuelven al banco."

@@ -30,8 +30,13 @@ reaches}}}`` (``until``: end of the open window or None; ``reaches``: seats in i
 Events: ``PartyCards`` per pile, ``PartyTaken`` + ``Hand`` per take (and ``SIG_PRODUCED``
 so the statistics count it), ``PartyGone`` when a pile goes back to the bank.
 
+With ``party.accumulate``, cards a roll puts on a hex that still has a pile of the same
+resource join it: a new ``PartyCards`` with the same token and the new totals, and its time
+starts again. ``party.grab_cooldown_ms``: after taking cards a player waits this long before
+``claim_cards`` is accepted again (``state.ext["party"]["last_take"]``: seat -> game ms).
+
 Reject codes of ``claim_cards``: ``party.disabled``, ``party.no_cards`` {token},
-``party.no_settler``, ``party.unreachable`` {token}.
+``party.cooldown`` {wait_ms}, ``party.no_settler``, ``party.unreachable`` {token}.
 """
 from __future__ import annotations
 
@@ -118,13 +123,31 @@ def _spawn(state: GameState, hex_id: int, stake: dict[int, int], now_ms: int) ->
     if total <= 0:
         return []
     state.bank[res] -= total
-    pid = state.next_id("party")
     expires = now_ms + ps.token_ms
-    piles(state)[str(pid)] = {"hex": hex_id, "res": res.value, "left": total,
-                              "stake": {str(s): n for s, n in kept.items()},
-                              "expires": expires, "until": None, "reaches": []}
+    joined = _pile_on(state, hex_id, res) if ps.accumulate else None
+    if joined is not None:
+        pid_s, pile = joined
+        pile["left"] += total
+        for seat, n in kept.items():
+            pile["stake"][str(seat)] = pile["stake"].get(str(seat), 0) + n
+        pile["expires"] = expires
+        pid = int(pid_s)
+    else:
+        pid = state.next_id("party")
+        pile = {"hex": hex_id, "res": res.value, "left": total, "stake": {str(s): n for s, n in kept.items()},
+                "expires": expires, "until": None, "reaches": []}
+        piles(state)[str(pid)] = pile
     state.timers.schedule(expires, TIMER_PARTY, {"pile": pid})
-    return [PartyCards(at=now_ms, token=pid, hex=hex_id, resource=res, cards=total, stake=kept, expires_at=expires)]
+    stake = {int(k): v for k, v in sorted(pile["stake"].items(), key=lambda kv: int(kv[0]))}
+    return [PartyCards(at=now_ms, token=pid, hex=hex_id, resource=res, cards=pile["left"], stake=stake,
+                       expires_at=expires)]
+
+
+def _pile_on(state: GameState, hex_id: int, res: Resource) -> tuple[str, Pile] | None:
+    for pid, pile in piles(state).items():
+        if pile["hex"] == hex_id and pile["res"] == res.value:
+            return pid, pile
+    return None
 
 
 def on_roll(state: GameState, roll: int, now_ms: int) -> list[Event]:
@@ -176,6 +199,7 @@ def _resolve(state: GameState, pid: str, now_ms: int) -> list[Event]:
         pile["left"] -= n
         p = state.players[seat]
         p.hand[res] += n
+        state.ext[EXT_KEY].setdefault("last_take", {})[str(seat)] = now_ms
         events += [PartyTaken(at=now_ms, token=int(pid), seat=seat, resource=res, cards=n, left=pile["left"]),
                    Hand(at=now_ms, seat=seat, hand=dict(p.hand))]
         events += emit(state, SIG_PRODUCED, now_ms, gains={seat: {res: n}})
@@ -209,8 +233,8 @@ def on_party_timer(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
         return []
     if timer.payload.get("resolve"):
         return _resolve(state, pid, now_ms)
-    if pile["until"] is not None:
-        return []                       # a draw is open: it closes the pile when it ends
+    if pile["until"] is not None or now_ms < pile["expires"]:
+        return []                       # a draw is open (it closes the pile), or more cards came
     return _close(state, pid, now_ms)
 
 
@@ -270,6 +294,10 @@ def claim_cards(state: GameState, seat: int, cmd: ClaimCards, now_ms: int) -> li
     pile = piles(state).get(pid)
     if pile is None:
         raise RuleError("party.no_cards", {"token": cmd.token})
+    cooldown = state.settings.party.grab_cooldown_ms
+    last = state.ext[EXT_KEY].get("last_take", {}).get(str(seat))
+    if cooldown and last is not None and now_ms < last + cooldown:
+        raise RuleError("party.cooldown", {"wait_ms": last + cooldown - now_ms})
     if not _walking(state) or not state.player(seat).settler_ids:
         return _reach(state, pid, seat, now_ms)
     corners = set(_corners(state, pile["hex"]))

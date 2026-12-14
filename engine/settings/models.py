@@ -686,6 +686,11 @@ class PartySettings(_Group):
     city_direct: int = setting(1, label="settings.party.city_direct", ge=0, le=10)
     """Shared loot: cards a city or megacity pays straight to its owner; the rest of its
     production goes on the pile (a settlement puts all of its production on the pile)."""
+    accumulate: bool = setting(False, label="settings.party.accumulate")
+    """Cards a roll puts on a hex that still has cards join that pile (and its time starts
+    again) instead of making a second pile."""
+    grab_cooldown_ms: int = setting(0, label="settings.party.grab_cooldown_ms", ge=0, le=30000)
+    """After taking cards, a player must wait this long before reaching for more (0: no wait)."""
 
 
 # -------------------------------------------------------------------- dev cards

@@ -156,6 +156,7 @@
     "disabled": "这局不是派对模式",
     "no_cards": "这些卡牌已经没了",
     "no_settler": "你的移民都在建造",
-    "unreachable": "你的移民都到不了那里"
+    "unreachable": "你的移民都到不了那里",
+    "cooldown": "再抢之前请等待 {{wait_ms}} 毫秒"
   }
 }

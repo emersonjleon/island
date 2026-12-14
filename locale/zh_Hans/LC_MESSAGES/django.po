@@ -2803,9 +2803,6 @@ msgstr "额外：建筑照常直接为你生产，免费卡牌另算。共享：
 msgid "Free cards per hex and roll"
 msgstr "每个地块每次掷骰的免费卡牌"
 
-#: lobby/setting_labels.py
-msgid "Seconds the cards stay on a hex"
-msgstr "卡牌在地块上停留的秒数"
 
 #: lobby/setting_labels.py
 msgid "Clicks this close count as a tie (milliseconds)"
@@ -2854,3 +2851,27 @@ msgstr "<strong>共享</strong>：你的建筑把卡牌加到地块的堆里。�
 #: templates/how_to_play_variations.html
 msgid "<strong>Party with settlers</strong>: settlers stay on the island. Clicking the cards sends your fastest free settler there; it takes them when it reaches a corner of the hex."
 msgstr "<strong>带移民的派对</strong>：移民留在岛上。点击卡牌会派你最快的空闲移民过去，到达地块的角落时拿走。"
+
+#: lobby/setting_labels.py
+msgid "Cards pile up"
+msgstr "卡牌会累积"
+
+#: lobby/setting_labels.py
+msgid "If a hex still has cards when its number comes up again, the new ones join them and the time starts again."
+msgstr "如果某地块的数字再次掷出时上面还有卡牌，新卡牌会加进去，计时重新开始。"
+
+#: lobby/setting_labels.py
+msgid "Seconds to wait after grabbing cards"
+msgstr "抢到卡牌后需等待的秒数"
+
+#: lobby/setting_labels.py
+msgid "0: grab again at once."
+msgstr "0：可以立刻再抢。"
+
+#: lobby/setting_labels.py
+msgid "Seconds to grab the cards"
+msgstr "抢卡牌的秒数"
+
+#: lobby/setting_labels.py
+msgid "After this, cards nobody took go back to the bank."
+msgstr "超过这个时间，没人拿的卡牌回到银行。"
