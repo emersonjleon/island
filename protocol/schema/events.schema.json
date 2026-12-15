@@ -1161,6 +1161,59 @@
       "title": "LongestRoad",
       "type": "object"
     },
+    "LongestSeaRoute": {
+      "additionalProperties": false,
+      "description": "Sea route lengths (roads and sea routes, crossing the sea) or the Longest Sea Route\nholder changed (``seat`` None: nobody holds it).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "longest_sea_route",
+          "default": "longest_sea_route",
+          "title": "K",
+          "type": "string"
+        },
+        "lengths": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Lengths",
+          "type": "object"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous"
+        },
+        "seat": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seat"
+        }
+      },
+      "required": [
+        "at",
+        "seat",
+        "previous",
+        "lengths"
+      ],
+      "title": "LongestSeaRoute",
+      "type": "object"
+    },
     "NumbersRevealed": {
       "additionalProperties": false,
       "description": "Number tokens ``seat`` now sees because it discovered their hexes: one of its\nbuildings stands next to them or one of its settlers on a corner\n(``visibility.hidden_numbers``). ``tokens``: hex id -> token, only of hexes the\nseat has seen. Only that seat gets it.",
@@ -2335,6 +2388,7 @@
       "largest_army": "#/$defs/LargestArmy",
       "largest_population": "#/$defs/LargestPopulation",
       "longest_road": "#/$defs/LongestRoad",
+      "longest_sea_route": "#/$defs/LongestSeaRoute",
       "numbers_revealed": "#/$defs/NumbersRevealed",
       "offer_closed": "#/$defs/OfferClosed",
       "offer_posted": "#/$defs/OfferPosted",
@@ -2449,6 +2503,9 @@
     },
     {
       "$ref": "#/$defs/LongestRoad"
+    },
+    {
+      "$ref": "#/$defs/LongestSeaRoute"
     },
     {
       "$ref": "#/$defs/DevCardBought"

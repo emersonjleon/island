@@ -102,6 +102,10 @@
         "2": 2
       }
     },
+    "longest_sea_route": {
+      "holder": null,
+      "lengths": {}
+    },
     "next_roll_at": 131000,
     "now": 111000,
     "party": {},

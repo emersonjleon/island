@@ -1722,6 +1722,33 @@
       "title": "LongestRoadSettings",
       "type": "object"
     },
+    "LongestSeaRouteSettings": {
+      "additionalProperties": false,
+      "description": "The Longest Sea Route (Emerson, Dec 14, 2026): the longest trail of own roads and sea\nroutes together that crosses the sea at least once. The Royal Road counts roads only.",
+      "properties": {
+        "min": {
+          "default": 5,
+          "description": "Minimum length (road and sea route segments) to claim the award.",
+          "label": "settings.victory.longest_sea_route.min",
+          "maximum": 50,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Min",
+          "type": "integer"
+        },
+        "points": {
+          "default": 1,
+          "label": "settings.victory.longest_sea_route.points",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "title": "LongestSeaRouteSettings",
+      "type": "object"
+    },
     "MapVisibility": {
       "enum": [
         "open",
@@ -1780,14 +1807,6 @@
           "label": "settings.navigation.enabled",
           "stage": 1,
           "title": "Enabled",
-          "type": "boolean"
-        },
-        "routes_count_for_longest_road": {
-          "default": true,
-          "description": "Sea routes and roads together make the longest road.",
-          "label": "settings.navigation.routes_count_for_longest_road",
-          "stage": 1,
-          "title": "Routes Count For Longest Road",
           "type": "boolean"
         },
         "segments_per_purchase": {
@@ -2754,6 +2773,11 @@
         "longest_road": {
           "$ref": "#/$defs/LongestRoadSettings",
           "label": "settings.victory.longest_road",
+          "stage": 2
+        },
+        "longest_sea_route": {
+          "$ref": "#/$defs/LongestSeaRouteSettings",
+          "label": "settings.victory.longest_sea_route",
           "stage": 2
         },
         "target": {

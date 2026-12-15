@@ -396,6 +396,8 @@ function Scores({ store, t, onStats, onResign, onPause }: HudProps & { onStats()
           const cards = p.hand ? handTotal(p.hand) : p.hand_count;
           const road = s.longest_road?.lengths[String(p.seat)] ?? 0;
           const holds = s.longest_road?.holder === p.seat;
+          const sea = s.longest_sea_route?.lengths[String(p.seat)] ?? 0;
+          const holdsSea = s.longest_sea_route?.holder === p.seat;
           const dev = s.dev_cards?.players[String(p.seat)];
           const army = s.dev_cards?.army === p.seat;
           return (
@@ -416,6 +418,8 @@ function Scores({ store, t, onStats, onResign, onPause }: HudProps & { onStats()
                   {t("hud:scores.cards", { count: cards })}
                   {road > 0 && <> · {t("hud:scores.road", { count: road })}</>}
                   {holds && <> · <strong class="award">{t("hud:scores.longest_road")}</strong></>}
+                  {sea > 0 && <> · {t("hud:scores.sea_route", { count: sea })}</>}
+                  {holdsSea && <> · <strong class="award">{t("hud:scores.longest_sea_route")}</strong></>}
                   {p.seat !== store.seat && cardCount(dev) > 0 && <> · {t("hud:scores.dev", { count: cardCount(dev) })}</>}
                   {(dev?.knights ?? 0) > 0 && <> · {t("hud:scores.knights", { count: dev!.knights })}</>}
                   {Object.entries(dev?.effects ?? {}).map(([kind, left]) => (

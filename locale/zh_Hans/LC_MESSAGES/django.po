@@ -813,11 +813,12 @@ msgstr "<strong>纪念碑</strong>：使用时得 1 分。"
 #: templates/how_to_play.html:101
 #, python-format
 msgid ""
-"The royal road (at least %(road)s segments) is worth %(road_points)s points, "
+"The royal road (on land only, at least %(road)s segments) is worth "
+"%(road_points)s points, "
 "and the biggest militia (at least %(army)s soldiers played) another "
 "%(army_points)s."
 msgstr ""
-"皇家大道（至少 %(road)s 段）值 %(road_points)s 分，最强民兵（至少打出 %(army)s 名士兵）另值 "
+"皇家大道（仅限陆地，至少 %(road)s 段）值 %(road_points)s 分，最强民兵（至少打出 %(army)s 名士兵）另值 "
 "%(army_points)s 分。"
 
 #: templates/how_to_play.html:109
@@ -2600,10 +2601,6 @@ msgid ""
 msgstr "航线只能走开阔海域，不能沿海滩，并从有你的建筑或道路的海岸角落离岛。开启时代时，还需要海洋时代。"
 
 #: lobby/presets.py lobby/setting_labels.py
-msgid "Sea routes count for the royal road"
-msgstr "海上航线计入皇家大道"
-
-#: lobby/presets.py lobby/setting_labels.py
 msgid "One island"
 msgstr "单一岛屿"
 
@@ -2869,3 +2866,15 @@ msgstr "抢卡牌的秒数"
 #: lobby/setting_labels.py
 msgid "After this, cards nobody took go back to the bank."
 msgstr "超过这个时间，没人拿的卡牌回到银行。"
+
+msgid "Longest sea route"
+msgstr "最长海上航线"
+
+msgid "Shortest sea route that wins the award"
+msgstr "赢得奖励的最短航线长度"
+
+msgid "Roads and sea routes together, crossing the sea at least once."
+msgstr "道路与海上航线连在一起，并至少跨越一次海面。"
+
+msgid "<strong>Sailing</strong>: the royal road counts roads on land only. Your longest trail of roads and sea routes together that crosses the sea wins the longest sea route, worth its own point. Computer players sail too: they build sea routes and fishing boats and carry settlers to other islands."
+msgstr "<strong>航海</strong>：皇家大道只计算陆地上的道路。道路与海上航线连成并跨越海面的最长路线赢得最长海上航线，另得一分。电脑玩家也会航海：它们修建海上航线和渔船，并把定居者运到其他岛屿。"

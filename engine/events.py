@@ -33,7 +33,7 @@ __all__ = [
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerLeft",
     "BoatLaunched", "BoatPath", "BoatStep", "BoatArrived", "ConstructionStarted",
     "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
-    "Points", "LongestRoad", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
+    "Points", "LongestRoad", "LongestSeaRoute", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
     "PartyCards", "PartyTaken", "PartyGone",
 ]
@@ -353,6 +353,15 @@ class LongestRoad(Event):
     lengths: dict[int, int]
 
 
+class LongestSeaRoute(Event):
+    """Sea route lengths (roads and sea routes, crossing the sea) or the Longest Sea Route
+    holder changed (``seat`` None: nobody holds it)."""
+    k: Literal["longest_sea_route"] = "longest_sea_route"
+    seat: int | None
+    previous: int | None
+    lengths: dict[int, int]
+
+
 # -------------------------------------------------------------- dev cards
 class DevCardBought(Event):
     """``seat`` bought ``card``. Others see it per ``visibility.dev_cards``: ``open``
@@ -622,7 +631,7 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerLeft, BoatLaunched, BoatPath, BoatStep,
     BoatArrived, ConstructionStarted, ConstructionCancelled, Built,
-    SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
+    SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, LongestSeaRoute, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
     LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
 )
@@ -633,7 +642,7 @@ AnyEvent = Annotated[
     | SettlerPath
     | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerLeft | BoatLaunched | BoatPath | BoatStep
     | BoatArrived | ConstructionStarted | ConstructionCancelled | Built
-    | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | DevCardBought | DevCardPlayed | LargestArmy
+    | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | LongestSeaRoute | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
     | IslandDominion | GamePaused | GameResumed | PartyCards | PartyTaken | PartyGone,

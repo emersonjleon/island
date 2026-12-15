@@ -75,6 +75,8 @@ export interface GameStateView {
   finished_at: number | null;
   /** Stage 2. Lengths are keyed by seat (as a string). */
   longest_road?: { holder: number | null; lengths: Record<string, number> };
+  /** Longest Sea Route: roads and sea routes together, crossing the sea at least once. */
+  longest_sea_route?: { holder: number | null; lengths: Record<string, number> };
   /** Islands design: island index (as a string) -> the seat holding its dominion (empty object when not played). */
   dominion?: { holders?: Record<string, number> };
   /** Stage 2: development cards and Largest Army. */

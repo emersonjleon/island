@@ -175,7 +175,7 @@ def _ages_batches() -> list[tuple[list[Any], Any]]:
 
 def _islands_batches() -> list[tuple[list[Any], Any]]:
     """A mother-island game: a settlement of seat 0 appears on an islet (put there by hand,
-    as bots do not sail yet) and takes its dominion."""
+    so the fixture stays short) and takes its dominion."""
     from engine.board.topology import land_islands
     from engine.rules import dominion
     from engine.settings.enums import BuildKind
@@ -241,6 +241,10 @@ def _boat_batches() -> list[tuple[list[Any], Any]]:
     out.append(game.apply(st, 0, {"a": "move_boat", "boat": boat, "to_vertex": there}, st.now_ms))
     out.append(game.advance(st, st.now_ms + 60000))
     out.append(game.apply(st, 0, {"a": "leave_boat", "settler": settler.id, "vertex": land_at}, st.now_ms))
+    # the sea route laid by hand above counts towards the Longest Sea Route
+    from engine.rules import sea_route
+    route = next(e for e, seat in st.routes.items() if seat == 0)
+    out.append(sea_route.on_built(st, st.now_ms, seat=0, kind=BuildKind.ROUTE, target=route, setup=False, construction=0))
     return [(batch, st) for batch in out]
 
 

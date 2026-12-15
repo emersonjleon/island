@@ -1,11 +1,11 @@
 // Game statistics for the HUD: where each player's points come from, the score
 // history and what the dice paid. The split mirrors the engine's scoring
-// (engine/rules/victory.py, longest_road.py, devcards.py, ages.py); whatever it cannot
+// (engine/rules/victory.py, longest_road.py, sea_route.py, devcards.py, ages.py); whatever it cannot
 // place (victory point cards) is the rest of the player's score.
 import type { GameStateView, ResMap } from "../protocol/types";
 
-export type PointSource = "settlement" | "city" | "megacity" | "longest_road" | "largest_army" | "largest_population" | "dominion" | "ages" | "victory_point";
-export const POINT_SOURCES: PointSource[] = ["settlement", "city", "megacity", "longest_road", "largest_army", "largest_population", "dominion", "ages", "victory_point"];
+export type PointSource = "settlement" | "city" | "megacity" | "longest_road" | "longest_sea_route" | "largest_army" | "largest_population" | "dominion" | "ages" | "victory_point";
+export const POINT_SOURCES: PointSource[] = ["settlement", "city", "megacity", "longest_road", "longest_sea_route", "largest_army", "largest_population", "dominion", "ages", "victory_point"];
 
 /** One part of a score: ``count`` pieces/awards/cards worth ``points`` together. */
 export interface PointPart { source: PointSource; count: number; points: number }
@@ -32,6 +32,9 @@ export function pointsBreakdown(settings: Settings, state: GameStateView, seat: 
   ];
   if (state.longest_road?.holder === seat) {
     parts.push({ source: "longest_road", count: 1, points: num(settings, ["victory", "longest_road", "points"], 2) });
+  }
+  if (state.longest_sea_route?.holder === seat) {
+    parts.push({ source: "longest_sea_route", count: 1, points: num(settings, ["victory", "longest_sea_route", "points"], 1) });
   }
   if (state.dev_cards?.army === seat) {
     parts.push({ source: "largest_army", count: 1, points: num(settings, ["victory", "largest_army", "points"], 2) });

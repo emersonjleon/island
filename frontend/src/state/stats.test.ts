@@ -36,6 +36,18 @@ describe("stats", () => {
     expect(pointsBreakdown(settings, state(), 1)).toEqual([{ source: "settlement", count: 1, points: 1 }]);
   });
 
+  it("counts the Longest Sea Route as its own source", () => {
+    const s = state();
+    s.longest_sea_route = { holder: 0, lengths: { "0": 5 } };
+    const parts = pointsBreakdown({ ...settings, victory: { ...settings.victory, longest_sea_route: { points: 1 } } }, s, 0);
+    expect(parts).toEqual([
+      { source: "settlement", count: 2, points: 2 },
+      { source: "city", count: 1, points: 2 },
+      { source: "longest_road", count: 1, points: 2 },
+      { source: "longest_sea_route", count: 1, points: 1 },
+    ]);
+  });
+
   it("copes with ages off (an empty ages object)", () => {
     const s = state();
     s.ages = {};

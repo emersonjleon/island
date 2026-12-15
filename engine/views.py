@@ -110,6 +110,12 @@ def _longest_road_view(state: GameState) -> dict[str, Any]:
     return {"holder": lr.get("holder"), "lengths": dict(sorted(lr.get("lengths", {}).items(), key=lambda kv: int(kv[0])))}
 
 
+def _longest_sea_route_view(state: GameState) -> dict[str, Any]:
+    """Holder and sea route lengths (kept by rules.sea_route in ``ext``)."""
+    sr = state.ext.get("longest_sea_route", {})
+    return {"holder": sr.get("holder"), "lengths": dict(sorted(sr.get("lengths", {}).items(), key=lambda kv: int(kv[0])))}
+
+
 def viewer_seen(state: GameState, viewer: int | None) -> frozenset[int] | None:
     """Hexes ``viewer`` has seen, or None when they see everything (spectator, no fog)."""
     if viewer is None or not sight.fog_on(state) or not state.has_seat(viewer):
@@ -206,6 +212,7 @@ def project_state(state: GameState, viewer: int | None) -> dict[str, Any]:
         "finished_at": state.finished_at,
         "end_reason": state.ext.get("victory", {}).get("reason", "target") if state.phase == "finished" else None,
         "longest_road": _longest_road_view(state),
+        "longest_sea_route": _longest_sea_route_view(state),
         "visibility": _visibility_view(state, viewer),
     }
     for name, fn in sorted(_extensions.items()):

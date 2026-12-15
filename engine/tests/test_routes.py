@@ -9,9 +9,9 @@ from engine import codec, game, views
 from engine.board.generator import generate_board
 from engine.board.topology import land_islands
 from engine.errors import RuleError
-from engine.events import Buildable, Built, IslandDominion, Points
+from engine.events import Buildable, Built, IslandDominion, LongestSeaRoute, Points
 from engine.rng import Rng
-from engine.rules import dominion, longest_road, placement
+from engine.rules import dominion, longest_road, placement, sea_route
 from engine.settings import load_preset
 from engine.settings.enums import BuildKind, Resource
 from engine.settings.loading import parse_settings
@@ -278,20 +278,48 @@ class RouteRulesTest(unittest.TestCase):
         give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
         self.assertEqual(rejects(state, 0, RT, placement.sea_edges(state)[0]), "age.locked")
 
-    def test_longest_road_counts_routes(self) -> None:
-        state = new_state()
+    def _mixed_trail(self, state: GameState) -> tuple[int, int, int]:
+        """A settlement of seat 0 on the coast, a sea route from it and a road beside it."""
         b = state.board.board
         v = coastal_settlement(state)
         sea = set(placement.sea_edges(state))
         e1 = next(e for e in b.vertex_edges[v] if e in sea)
-        w = next(x for x in b.edge_vertices[e1] if x != v)
-        e2 = next(e for e in b.vertex_edges[w] if e != e1)
+        e2 = next(e for e in b.vertex_edges[v] if e != e1 and b.land_edge(e))
         state.routes[e1] = 0
         state.roads[e2] = 0
-        self.assertEqual(longest_road.road_length(state, 0), 2)
-        off = new_state({"navigation": {"enabled": True, "routes_count_for_longest_road": False}})
-        off.routes[e1], off.roads[e2] = 0, 0
-        self.assertEqual(longest_road.road_length(off, 0), 1)
+        return v, e1, e2
+
+    def test_royal_road_is_land_only(self) -> None:
+        state = new_state()
+        self._mixed_trail(state)
+        self.assertEqual(longest_road.road_length(state, 0), 1)
+        self.assertEqual(sea_route.sea_route_length(state, 0), 2)
+        self.assertEqual(sea_route.sea_route_length(state, 1), 0)
+
+    def test_sea_route_needs_the_sea(self) -> None:
+        state = new_state()
+        _, e1, _ = self._mixed_trail(state)
+        del state.routes[e1]
+        self.assertEqual(sea_route.sea_route_length(state, 0), 0)
+
+    def test_old_setting_is_dropped(self) -> None:
+        s = parse_settings({"navigation": {"enabled": True, "routes_count_for_longest_road": True}})
+        self.assertTrue(s.navigation.enabled)
+        self.assertEqual(s.victory.longest_sea_route.points, 1)
+
+    def test_longest_sea_route_award(self) -> None:
+        state = new_state({**NAV, "victory": {"longest_sea_route": {"min": 2}}})
+        after_setup(state)
+        v, e1, e2 = self._mixed_trail(state)
+        del state.routes[e1]
+        before = state.player(0).points
+        give(state, 0, {Resource.LUMBER: 1, Resource.WOOL: 1})
+        events = build(state, 0, RT, e1, 10) + game.advance(state, 10 + 600000)
+        self.assertIn(e1, state.routes)
+        self.assertEqual(sea_route.holder(state), 0)
+        self.assertEqual(state.player(0).points, before + 1)
+        self.assertTrue(any(isinstance(x, LongestSeaRoute) and x.seat == 0 for x in events))
+        self.assertEqual(views.project_state(state, None)["longest_sea_route"]["holder"], 0)
 
     def test_codec_and_views(self) -> None:
         state = new_state()
