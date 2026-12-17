@@ -2052,7 +2052,7 @@ msgid "Save the rules you like with the box above to use them again with one cli
 msgstr "Guarda las reglas que te gusten con la casilla de arriba para usarlas de nuevo con un clic."
 
 msgid "Megacities count as cities."
-msgstr "Las megaciudades cuentan como ciudades."
+msgstr "Las metrópolis cuentan como ciudades."
 
 msgid "Age that unlocks each building"
 msgstr "Edad que desbloquea cada construcción"
@@ -2109,7 +2109,7 @@ msgid "Golden Age (III): build time (%)"
 msgstr "Edad Dorada (III): tiempo de construcción (%)"
 
 msgid "Megacities too."
-msgstr "También las megaciudades."
+msgstr "También las metrópolis."
 
 msgid "Largest Population: points"
 msgstr "Mayor población: puntos"
@@ -2170,7 +2170,7 @@ msgid "Points for Royal Road / Biggest Militia / Largest Population"
 msgstr "Puntos por Camino más largo / Gran ejército / Mayor población"
 
 msgid "The classic island with ages: pay fish to reach the Age of the Sea and the Golden Age for points, a bigger safe hand, faster builds and the megacity. 16 points."
-msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del Mar y la Edad Dorada y gana puntos, una mano segura más grande, construcciones más rápidas y la megaciudad. 16 puntos."
+msgstr "La isla clásica con edades: paga con pescado para llegar a la Edad del Mar y la Edad Dorada y gana puntos, una mano segura más grande, construcciones más rápidas y la metrópolis. 16 puntos."
 
 msgid "Ages (Age of the Sea, Golden Age)"
 msgstr "Edades (Edad del Mar, Edad Dorada)"
@@ -3094,14 +3094,14 @@ msgid "Settlers sheltered in a city"
 msgstr "Colonos refugiados en una ciudad"
 
 msgid "Settlers sheltered in a megacity"
-msgstr "Colonos refugiados en una megaciudad"
+msgstr "Colonos refugiados en una metrópolis"
 
 msgid "A settler may walk over another player's settlement or city, but not stop there."
 msgstr "Un colono puede pasar por encima del poblado o la ciudad de otro jugador, pero no detenerse ahí."
 
 #, python-format
 msgid "Shelter: a settler can go inside your own city (%(city)s) or megacity (%(mega)s). Inside it does not build, gather or guard."
-msgstr "Refugio: un colono puede entrar en tu propia ciudad (%(city)s) o megaciudad (%(mega)s). Adentro no construye, no recoge y no vigila."
+msgstr "Refugio: un colono puede entrar en tu propia ciudad (%(city)s) o metrópolis (%(mega)s). Adentro no construye, no recoge y no vigila."
 
 msgid "War"
 msgstr "Guerra"
@@ -3109,8 +3109,8 @@ msgstr "Guerra"
 msgid "Paid to train a settler as a soldier (war)."
 msgstr "Se paga al entrenar un colono como soldado (guerra)."
 
-msgid "Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. Needs settlers that stay on the island."
-msgstr "Paz: como siempre. Saqueo: los soldados cortan caminos y rutas marítimas y saquean edificios, pero ningún edificio se destruye. Pide colonos que se queden en la isla."
+msgid "Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. War: Raid plus sieges, which destroy settlements and take cities and megacities down a level. Needs settlers that stay on the island."
+msgstr "Paz: como siempre. Saqueo: los soldados cortan caminos y rutas marítimas y saquean edificios, pero ningún edificio se destruye. Guerra: el Saqueo más los asedios, que destruyen poblados y bajan un nivel las ciudades y metrópolis. Pide colonos que se queden en la isla."
 
 msgid "Age needed to make soldiers and attack"
 msgstr "Edad necesaria para hacer soldados y atacar"
@@ -3180,7 +3180,7 @@ msgstr "Una opción para partidas en las que los colonos se quedan en la isla (t
 
 #, python-format
 msgid "A settler standing in your own city or megacity trains as a soldier for %(cost)s in %(seconds)s seconds (key K, or right-click the city). It can go back to being a settler the same way, for free."
-msgstr "Un colono que está en tu propia ciudad o megaciudad se entrena como soldado por %(cost)s en %(seconds)s segundos (tecla K, o clic derecho sobre la ciudad). Puede volver a ser colono de la misma forma, gratis."
+msgstr "Un colono que está en tu propia ciudad o metrópolis se entrena como soldado por %(cost)s en %(seconds)s segundos (tecla K, o clic derecho sobre la ciudad). Puede volver a ser colono de la misma forma, gratis."
 
 msgid "Soldiers do not build or gather, but they count for the Largest Population and, together with the knights played, for the Largest Army."
 msgstr "Los soldados no construyen ni recogen, pero cuentan para la Mayor población y, junto con los caballeros jugados, para el Mayor ejército."
@@ -3197,3 +3197,89 @@ msgstr "Un soldado que se detiene junto al saqueador lo echa a un hexágono veci
 
 msgid "With ages, soldiers and attacks need the Golden Age, and players still in the first age cannot be attacked."
 msgstr "Con edades, los soldados y los ataques piden la Edad Dorada, y no se puede atacar a quien sigue en la primera edad."
+
+msgid "Wall"
+msgstr "Muralla"
+
+msgid "Paid to put a Wall around one of your buildings (war)."
+msgstr "Se paga al poner una Muralla alrededor de uno de tus edificios (guerra)."
+
+msgid "Settlement life"
+msgstr "Vida del poblado"
+
+msgid "In a siege (War)."
+msgstr "En un asedio (Guerra)."
+
+msgid "City life"
+msgstr "Vida de la ciudad"
+
+msgid "Megacity life"
+msgstr "Vida de la metrópolis"
+
+msgid "Life a Wall adds"
+msgstr "Vida que añade una Muralla"
+
+msgid "Wall armour"
+msgstr "Armadura de la Muralla"
+
+msgid "Each blow on a building with a Wall does this much less."
+msgstr "Cada golpe a un edificio con Muralla hace esto de menos."
+
+msgid "Seconds of truce after a building falls a level"
+msgstr "Segundos de tregua tras bajar un nivel un edificio"
+
+msgid "Last buildings a siege never destroys"
+msgstr "Últimos edificios que un asedio nunca destruye"
+
+msgid "A city can still fall to a settlement."
+msgstr "Una ciudad aún puede bajar a poblado."
+
+msgid "Megacity arrows"
+msgstr "Flechas de la metrópolis"
+
+msgid "Every second a megacity shoots the nearest enemy soldier for this much."
+msgstr "Cada segundo una metrópolis dispara al soldado enemigo más cercano y le quita esto."
+
+msgid "Megacity arrow reach (roads)"
+msgstr "Alcance de las flechas de la metrópolis (caminos)"
+
+msgid "Soldiers inside a building strike out"
+msgstr "Los soldados dentro de un edificio golpean desde allí"
+
+msgid "They strike the nearest enemy soldier next to the building."
+msgstr "Golpean al soldado enemigo más cercano junto al edificio."
+
+msgid "Combat"
+msgstr "Combate"
+
+msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 16 points."
+msgstr "Colonos y edades en guerra: una Edad Dorada más temprana, y luego los soldados cortan caminos, saquean y asedian edificios. Elige cualquier mapa. 16 puntos."
+
+msgid "When soldiers set off to attack, the defender is warned and sees on the map when the first one arrives."
+msgstr "Cuando unos soldados salen a atacar, el defensor recibe un aviso y ve en el mapa cuándo llega el primero."
+
+msgid "War: sieges"
+msgstr "Guerra: asedios"
+
+msgid "The War option adds sieges to the raid. The Combat game type plays it with settlers, ages and an earlier Golden Age."
+msgstr "La opción Guerra añade asedios al saqueo. El tipo de partida Combate la juega con colonos, edades y una Edad Dorada más temprana."
+
+#, python-format
+msgid "Right-click a rival's building with your soldiers selected to besiege it. A settlement has %(s)s life, a city %(c)s and a megacity %(m)s."
+msgstr "Con tus soldados elegidos, haz clic derecho sobre un edificio de un rival para asediarlo. Un poblado tiene %(s)s de vida, una ciudad %(c)s y una metrópolis %(m)s."
+
+#, python-format
+msgid "At 0 life a settlement is destroyed and a city or megacity falls one level, back at full life. Then it has a truce of %(seconds)s seconds."
+msgstr "Con 0 de vida un poblado se destruye y una ciudad o metrópolis baja un nivel, con la vida llena otra vez. Luego tiene una tregua de %(seconds)s segundos."
+
+#, python-format
+msgid "A siege never destroys a player's last %(n)s buildings, and points from ages and development cards are never lost."
+msgstr "Un asedio nunca destruye los últimos %(n)s edificios de un jugador, y los puntos de las edades y de las cartas de desarrollo nunca se pierden."
+
+#, python-format
+msgid "From the Golden Age, a Wall around your building costs %(cost)s: %(life)s more life, and each blow does %(armour)s less. It falls when the building loses a level."
+msgstr "Desde la Edad Dorada, una Muralla alrededor de tu edificio cuesta %(cost)s: %(life)s más de vida, y cada golpe hace %(armour)s menos. Cae cuando el edificio baja un nivel."
+
+#, python-format
+msgid "Megacities shoot arrows at the nearest enemy soldier next to them (%(n)s a second), and soldiers sheltered inside a building strike out from it."
+msgstr "Las metrópolis disparan flechas al soldado enemigo más cercano que tengan al lado (%(n)s por segundo), y los soldados refugiados dentro de un edificio golpean desde allí."

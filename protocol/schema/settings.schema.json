@@ -843,7 +843,7 @@
     },
     "ConflictSettings": {
       "additionalProperties": false,
-      "description": "War (docs/WAR_PLAN.md). Peace: nothing new. Raid: soldiers cut roads and sea routes\nand plunder buildings. War (later): sieges too. Needs settlers that stay after setup.",
+      "description": "War (docs/WAR_PLAN.md). Peace: nothing new. Raid: soldiers cut roads and sea routes\nand plunder buildings. War: sieges and Walls too. Needs settlers that stay after setup.",
       "properties": {
         "army_max": {
           "default": 8,
@@ -853,6 +853,25 @@
           "minimum": 1,
           "stage": 1,
           "title": "Army Max",
+          "type": "integer"
+        },
+        "arrow_damage": {
+          "default": 4,
+          "description": "Each tick a megacity shoots the nearest enemy soldier in ``arrow_reach`` for this much.",
+          "label": "settings.conflict.arrow_damage",
+          "maximum": 1000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Arrow Damage",
+          "type": "integer"
+        },
+        "arrow_reach": {
+          "default": 1,
+          "label": "settings.conflict.arrow_reach",
+          "maximum": 3,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Arrow Reach",
           "type": "integer"
         },
         "attack_age": {
@@ -872,6 +891,24 @@
           "stage": 1,
           "title": "Attack Up Only",
           "type": "boolean"
+        },
+        "city_life": {
+          "default": 200,
+          "label": "settings.conflict.city_life",
+          "maximum": 5000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "City Life",
+          "type": "integer"
+        },
+        "megacity_life": {
+          "default": 300,
+          "label": "settings.conflict.megacity_life",
+          "maximum": 5000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Megacity Life",
+          "type": "integer"
         },
         "min_target_age": {
           "default": 2,
@@ -907,6 +944,16 @@
           "minimum": 0,
           "stage": 1,
           "title": "Plunder Ms",
+          "type": "integer"
+        },
+        "protected_buildings": {
+          "default": 2,
+          "description": "A siege never destroys a player's last buildings: this many always stay.",
+          "label": "settings.conflict.protected_buildings",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Protected Buildings",
           "type": "integer"
         },
         "reach": {
@@ -947,6 +994,15 @@
           "title": "Route Life",
           "type": "integer"
         },
+        "settlement_life": {
+          "default": 100,
+          "label": "settings.conflict.settlement_life",
+          "maximum": 5000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Settlement Life",
+          "type": "integer"
+        },
         "settler_life": {
           "default": 20,
           "label": "settings.conflict.settler_life",
@@ -955,6 +1011,14 @@
           "stage": 1,
           "title": "Settler Life",
           "type": "integer"
+        },
+        "shelter_defence": {
+          "default": true,
+          "description": "Soldiers sheltered in a building strike the nearest enemy soldier in reach.",
+          "label": "settings.conflict.shelter_defence",
+          "stage": 1,
+          "title": "Shelter Defence",
+          "type": "boolean"
         },
         "soldier_attack": {
           "default": 5,
@@ -993,6 +1057,36 @@
           "stage": 1,
           "title": "Train Ms",
           "type": "integer"
+        },
+        "truce_ms": {
+          "default": 60000,
+          "description": "A building that just lost a level cannot be besieged for this long.",
+          "label": "settings.conflict.truce_ms",
+          "maximum": 3600000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Truce Ms",
+          "type": "integer"
+        },
+        "wall_armour": {
+          "default": 2,
+          "description": "Each blow on a building with a Wall does this much less.",
+          "label": "settings.conflict.wall_armour",
+          "maximum": 1000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Wall Armour",
+          "type": "integer"
+        },
+        "wall_life": {
+          "default": 150,
+          "description": "Life a Wall adds to its building.",
+          "label": "settings.conflict.wall_life",
+          "maximum": 5000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Wall Life",
+          "type": "integer"
         }
       },
       "title": "ConflictSettings",
@@ -1020,7 +1114,6 @@
             "lumber": 1,
             "wool": 1
           },
-          "description": "A fishing boat (``navigation.enabled``).",
           "label": "settings.economy.costs.boat",
           "propertyNames": {
             "$ref": "#/$defs/Resource"
@@ -1223,6 +1316,25 @@
           },
           "stage": 3,
           "title": "Soldier",
+          "type": "object"
+        },
+        "wall": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "default": {
+            "brick": 2,
+            "ore": 1
+          },
+          "description": "The Wall (War, from ``conflict.attack_age``): more life and armour for a building.",
+          "label": "settings.economy.costs.wall",
+          "propertyNames": {
+            "$ref": "#/$defs/Resource"
+          },
+          "stage": 3,
+          "title": "Wall",
           "type": "object"
         }
       },
@@ -3212,10 +3324,12 @@
     "clock.pause_after_seven_ms",
     "conflict",
     "conflict.mode=raid",
+    "conflict.mode=war",
     "economy.costs.boat",
     "economy.costs.route",
     "economy.costs.settler",
     "economy.costs.soldier",
+    "economy.costs.wall",
     "navigation",
     "party",
     "pieces.boats",
@@ -3270,7 +3384,7 @@
     },
     "ConflictMode": {
       "raid": 3,
-      "war": 4
+      "war": 3
     },
     "DiceMode": {
       "deck": 3

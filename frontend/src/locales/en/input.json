@@ -12,7 +12,9 @@
     "soldier": "Train as a soldier",
     "unsoldier": "Back to settler",
     "cut": "Cut it",
-    "plunder": "Plunder"
+    "plunder": "Plunder",
+    "siege": "Besiege",
+    "wall": "Build a Wall"
   },
   "mode": {
     "robber": "Move the raider",

@@ -39,6 +39,7 @@ EXPERIMENTAL_INFO = {
     "explorer": (_("Explorer"), _("Settlers, and the island is hidden: you see only the land you have explored.")),
     "party": (_("Party"), _("Each roll puts cards on the hexes with that number: whoever clicks them first takes them, and your buildings still produce for you. Start with nothing. People only, no computer players.")),
     "party_settlers": (_("Party with settlers"), _("Party, but settlers stay on the island: click the cards and your fastest settler runs to fetch them. People only.")),
+    "combat": (_("Combat"), _("Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 16 points.")),
     "friendly": (_("Friendly raider"), _("The classic island, but the raider leaves alone anyone with fewer than 4 points, what it takes goes back to the bank, and the bank holds 40 cards of each resource.")),
 }
 

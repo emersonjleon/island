@@ -61,7 +61,14 @@ export interface ConflictView {
   targets?: Record<string, { kind: string; target: number }>;
   training?: Record<string, { done: number; soldier: boolean }>;
   plunder?: Record<string, number>;
+  /** War: vertices whose building has a Wall, and truces (vertex -> until). */
+  walls?: number[];
+  truce?: Record<string, number>;
+  /** Client only: attacks announced to this player (``attack_warning``), newest last. */
+  warnings?: AttackWarningView[];
 }
+
+export interface AttackWarningView { by: number; seat: number; kind: string; target: number; arrive: number }
 
 export interface GameStateView {
   phase: "setup" | "running" | "finished";
@@ -157,7 +164,8 @@ export type Intent =
   | { a: "claim_cards"; token: number }
   | { a: "shelter_settler"; settler: number; inside: boolean }
   | { a: "train_soldier"; settler: number; soldier: boolean }
-  | { a: "soldier_target"; soldiers: number[]; kind: "road" | "route" | "plunder" | "none"; target?: number | null }
+  | { a: "soldier_target"; soldiers: number[]; kind: "road" | "route" | "plunder" | "siege" | "none"; target?: number | null }
+  | { a: "build_wall"; vertex: number }
   | { a: "resume" }
   | { a: "bank_trade"; give: ResMap; get: ResMap }
   | { a: "buy_dev_card"; tier?: number }

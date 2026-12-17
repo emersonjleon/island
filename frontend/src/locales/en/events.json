@@ -117,5 +117,11 @@
   "plundered": "{{who}} plundered {{victim}}: {{res}}",
   "plundered_you": "{{who}} plundered you: {{res}}",
   "plundered_by_you": "You plundered {{victim}}: {{res}}",
-  "cards_count": "{{count}} cards"
+  "cards_count": "{{count}} cards",
+  "attack_warning_you": "{{who}}'s soldiers are coming to your {{kind}}: {{seconds}} s",
+  "war_siege": "building (siege)",
+  "wall_built": "{{who}} built a Wall",
+  "wall_built_you": "You built a Wall",
+  "wall_fell": "{{who}}'s Wall fell",
+  "wall_fell_you": "Your Wall fell"
 }

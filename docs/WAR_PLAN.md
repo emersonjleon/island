@@ -62,9 +62,22 @@ code follows. Every number is a `GameSettings` field with the default given here
   Client: soldier token, life and training bars, key K and right-click orders. Cut roads
   that leave others stranded keep those (the network invariant is skipped with war).
   `conflict.mode = war` stays locked until WP49.
-- **WP49 Siege and War**: the Wall, sieges, truces, warnings to the defender, megacity
-  arrows, the soldier's defence from inside, a Combat preset (all map shapes) with an
-  earlier Golden Age.
+- **WP49 Siege and War** (done): `conflict.mode = war` is open. `soldier_target` kind
+  `siege` (War only) strikes a building's life (`conflict.settlement_life` 100,
+  `city_life` 200, `megacity_life` 300, key `bld:<vertex>`); at 0 it loses a level through
+  `removal.downgrade_building` (reason `siege`), comes back at full life and gets a truce
+  (`conflict.truce_ms`, `conflict.truce`). A siege never destroys one of the owner's last
+  `conflict.protected_buildings` (2) buildings (`conflict.protected`; a city may still
+  fall to a settlement). `build_wall` {vertex} (War, Golden Age, `economy.costs.wall`
+  2 brick 1 ore, built at once): `wall_life` 150 more life and `wall_armour` 2 less per
+  blow; the Wall falls with the level (`wall_built` built false). Megacities shoot
+  `arrow_damage` (4) a tick at the nearest enemy soldier within `arrow_reach` (1), in Raid
+  too; soldiers sheltered in a building strike out together (`shelter_defence`). Every
+  order to attack sends `attack_warning` {by, seat, kind, target, arrive_ms}, seen by the
+  defender even under fog; the client shows a countdown on the piece. Repair per roll also
+  heals buildings. Preset `combat`: settlers, ages, War, Golden Age after 25 s and 1 city
+  (any map in Custom). Client: siege and Wall in the right-click menu, building life bars,
+  a ring of stones for the Wall, the countdown pill.
 - **WP50 Bots at war and balance**: bots defend (every level) and attack (medium and hard;
   easy almost never). Simulation batches: war must not make games more than 20 % longer,
   and the leader must not win more often than in peace.

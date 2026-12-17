@@ -282,12 +282,16 @@ def _place_filter(state: GameState, ev: Event, d: dict[str, Any], viewer: int | 
     if k == "combat":
         units = {u: hp for u, hp in d["units"].items()
                  if (st := state.settlers.get(int(u))) is None or st.seat == viewer or sight.vertex_seen(gb, seen, st.vertex)}
-        pieces = {p: hp for p, hp in d["pieces"].items() if sight.edge_seen(gb, seen, int(p.split(":")[1]))}
-        return {**d, "units": units, "pieces": pieces} if units or pieces else None
-    if k == "attack_started" and d["seat"] != viewer and d["by"] != viewer:
-        ok = (sight.vertex_seen(gb, seen, d["target"]) if d["kind"] == "plunder"
+        pieces = {p: hp for p, hp in d["pieces"].items()
+                  if (sight.vertex_seen if p.startswith("bld:") else sight.edge_seen)(gb, seen, int(p.split(":")[1]))}
+        arrows = {u: v for u, v in d.get("arrows", {}).items() if u in units}
+        return {**d, "units": units, "pieces": pieces, "arrows": arrows} if units or pieces else None
+    if k in ("attack_started", "attack_warning") and d["by"] != viewer:
+        ok = (sight.vertex_seen(gb, seen, d["target"]) if d["kind"] in ("plunder", "siege")
               else sight.edge_seen(gb, seen, d["target"]))
         return d if ok else None
+    if k == "wall_built":
+        return d if sight.vertex_seen(gb, seen, d["vertex"]) else None
     if k == "guard":
         return {**d, "hexes": [h for h in d["hexes"] if h in seen]}
     if k in ("piece_removed",):

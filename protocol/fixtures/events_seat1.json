@@ -46,6 +46,15 @@
       "target": 10
     },
     {
+      "arrive_ms": 10000,
+      "at": 10000,
+      "by": 0,
+      "k": "attack_warning",
+      "kind": "road",
+      "seat": 1,
+      "target": 10
+    },
+    {
       "at": 7000,
       "boat": 1,
       "k": "boat_arrived",
@@ -172,6 +181,7 @@
       "next_roll_at": 31000
     },
     {
+      "arrows": {},
       "at": 11000,
       "k": "combat",
       "pieces": {
@@ -1071,6 +1081,13 @@
       "seat": 1,
       "settler": 5,
       "soldier": false
+    },
+    {
+      "at": 0,
+      "built": true,
+      "k": "wall_built",
+      "seat": 1,
+      "vertex": 16
     }
   ],
   "now": 1380000,

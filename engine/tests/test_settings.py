@@ -279,7 +279,7 @@ class StageTest(unittest.TestCase):
 
 class PresetTest(unittest.TestCase):
     def test_available(self) -> None:
-        self.assertEqual(available_presets(), ["ages", "ages_big", "ages_blitz", "ages_epic", "ages_explorer", "ages_settlers", "blitz", "classic", "custom",
+        self.assertEqual(available_presets(), ["ages", "ages_big", "ages_blitz", "ages_epic", "ages_explorer", "ages_settlers", "blitz", "classic", "combat", "custom",
                           "expanded", "explorer", "friendly", "huge", "islands", "party", "party_settlers", "settlers"])
 
     def test_custom_starts_from_defaults(self) -> None:
