@@ -60,7 +60,9 @@ class SailingBotsTest(unittest.TestCase):
     def test_settlers_found_far_coasts(self) -> None:
         over = {"settlers": {"leave_after_setup": False, "gather": True},
                 "navigation": {"settler_founds_coast": True}}
-        r = play(over, 1, ("medium", "hard", "hard"), preset="islands")
+        # seed 20: settlers may no longer stop on rivals' buildings (war design, WP47), which
+        # changed these games; the bots still ferry settlers in many of them
+        r = play(over, 20, ("hard", "hard", "hard"), preset="islands")
         a = actions(r)
         self.assertGreater(a["board_boat"], 0)
         self.assertGreater(a["leave_boat"], 0)

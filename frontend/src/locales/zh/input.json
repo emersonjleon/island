@@ -6,7 +6,9 @@
     "city": "建造城市",
     "megacity": "建造大都市",
     "route": "修建海上航线",
-    "boat": "建造渔船"
+    "boat": "建造渔船",
+    "shelter": "进入庇护",
+    "unshelter": "离开庇护"
   },
   "mode": {
     "robber": "移动掠夺者",

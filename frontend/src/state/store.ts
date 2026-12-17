@@ -359,6 +359,31 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       for (const s of state.settlers) if (s.boat === b.id) s.vertex = b.vertex;
       break;
     }
+    case "settler_sheltered": {
+      const s = settler(state, num(ev.settler));
+      if (s) s.sheltered = ev.inside === true;
+      break;
+    }
+    case "guard":
+      state.guard = { hexes: ev.hexes as number[] };
+      break;
+    case "piece_removed": {
+      const kind = ev.kind as BuildKind;
+      const target = num(ev.target);
+      const seat = num(ev.seat);
+      if (kind === "road") state.roads = state.roads.filter((r) => r.edge !== target);
+      else if (kind === "route") state.routes = (state.routes ?? []).filter((r) => r.edge !== target);
+      else {
+        const now = ev.now_kind as BuildKind | null | undefined;
+        state.buildings = state.buildings.filter((b) => b.vertex !== target);
+        if (now) state.buildings = [...state.buildings, { kind: now, seat, vertex: target }];
+      }
+      if (ev.points_after != null) {
+        setPlayer(state, seat, { points: num(ev.points_after) });
+        pushPoints(state, seat, num(ev.at ?? state.now), num(ev.points_after));
+      }
+      break;
+    }
     case "settler_left": {
       const id = num(ev.settler);
       state.settlers = state.settlers.filter((s) => s.id !== id);

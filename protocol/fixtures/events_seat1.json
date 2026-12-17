@@ -257,6 +257,13 @@
     },
     {
       "at": 0,
+      "hexes": [
+        1
+      ],
+      "k": "guard"
+    },
+    {
+      "at": 0,
       "hand_count": 12,
       "k": "hand",
       "seat": 0
@@ -373,6 +380,16 @@
       "resource": "grain",
       "seat": 0,
       "token": 1
+    },
+    {
+      "at": 0,
+      "k": "piece_removed",
+      "kind": "city",
+      "now_kind": "settlement",
+      "points_after": 1,
+      "reason": "siege",
+      "seat": 0,
+      "target": 7
     },
     {
       "at": 11000,
@@ -921,6 +938,14 @@
         50
       ],
       "settler": 1
+    },
+    {
+      "at": 0,
+      "inside": true,
+      "k": "settler_sheltered",
+      "seat": 0,
+      "settler": 1,
+      "vertex": 7
     },
     {
       "at": 0,

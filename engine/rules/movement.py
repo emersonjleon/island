@@ -21,12 +21,17 @@ Reject codes of ``move_settler`` (params in brackets):
 * ``movement.not_land`` {vertex} -- vertex touches no land hex
 * ``movement.unreachable`` {settler, from, to}
 * ``movement.aboard`` {settler} -- the settler is aboard a boat (see :mod:`engine.rules.boats`)
+* ``movement.foreign_building`` {vertex} -- the path would end on another player's building
+
+Other players' buildings (war design, WP47; Emerson, Dec 4, 2026): a settler may walk
+over them but not stop there, so a walk may not end on one. A sheltered settler
+(:mod:`engine.rules.shelter`) leaves its building when it is told to walk.
 """
 from __future__ import annotations
 
 from engine.board import walkgraph
 from engine.errors import EngineError, RuleError
-from engine.events import Event, SettlerArrived, SettlerLanded, SettlerPath, SettlerStepEvent
+from engine.events import Event, SettlerArrived, SettlerLanded, SettlerPath, SettlerSheltered, SettlerStepEvent
 from engine.game import (
     SIG_SETTLER_ARRIVED, SIG_SETTLER_DEPARTING, TIMER_SETTLER_ARRIVE, command_handler, emit, on_new_game, timer_handler,
 )
@@ -36,19 +41,25 @@ from engine.scheduler import Timer
 from engine.settings.enums import Landing
 from engine.state import GameState, Settler, SettlerStep
 
-__all__ = ["land_settlers", "move_settler", "settler_arrive", "settler_at_rest", "LANDING_ORDER"]
+__all__ = ["land_settlers", "move_settler", "settler_arrive", "settler_at_rest", "can_stop", "LANDING_ORDER"]
 
 LANDING_ORDER = 50
 
 
 # ---------------------------------------------------------------------- query
 def settler_at_rest(state: GameState, settler_id: int) -> int | None:
-    """The settler's vertex if it exists, is not walking an edge, has no queued path and
-    is not aboard a boat; otherwise None."""
+    """The settler's vertex if it exists, is not walking an edge, has no queued path, is
+    not aboard a boat and is not sheltered in a building; otherwise None."""
     s = state.settlers.get(settler_id)
-    if s is None or s.step is not None or s.path or s.boat is not None:
+    if s is None or s.step is not None or s.path or s.boat is not None or s.sheltered:
         return None
     return s.vertex
+
+
+def can_stop(state: GameState, seat: int, vertex: int) -> bool:
+    """Whether a settler of ``seat`` may stop on ``vertex``: not on another player's building."""
+    b = state.buildings.get(vertex)
+    return b is None or b.seat == seat
 
 
 # -------------------------------------------------------------------- landing
@@ -113,14 +124,19 @@ def move_settler(state: GameState, seat: int, cmd: MoveSettler, now_ms: int) -> 
         raise RuleError("movement.unknown_vertex", {"vertex": cmd.to_vertex})
     if not board.land_vertex(cmd.to_vertex):
         raise RuleError("movement.not_land", {"vertex": cmd.to_vertex})
+    if not can_stop(state, seat, cmd.to_vertex):
+        raise RuleError("movement.foreign_building", {"vertex": cmd.to_vertex})
     replace = cmd.mode == "replace"
     start = _queue_end(s, replace)
     path = walkgraph.shortest_path(state, seat, start, cmd.to_vertex)
     if path is None:
         raise RuleError("movement.unreachable", {"settler": s.id, "from": start, "to": cmd.to_vertex})
     # ---- validated; mutate from here on
-    s.path = path if replace else s.path + path
     events: list[Event] = []
+    if s.sheltered and path:
+        s.sheltered = False
+        events.append(SettlerSheltered(at=now_ms, settler=s.id, seat=s.seat, vertex=s.vertex, inside=False))
+    s.path = path if replace else s.path + path
     if s.step is None and s.path:
         events.extend(_start_step(state, s, now_ms))
     events.append(SettlerPath(at=now_ms, settler=s.id, path=list(s.path)))

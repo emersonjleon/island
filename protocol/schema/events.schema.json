@@ -915,6 +915,35 @@
       "title": "GameResumed",
       "type": "object"
     },
+    "Guard": {
+      "additionalProperties": false,
+      "description": "The hexes the robber may not enter now because a settler stands guard on one of\ntheir corners (``settlers.block_robber``); sent whenever the set changes.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "hexes": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Hexes",
+          "type": "array"
+        },
+        "k": {
+          "const": "guard",
+          "default": "guard",
+          "title": "K",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "hexes"
+      ],
+      "title": "Guard",
+      "type": "object"
+    },
     "Hand": {
       "additionalProperties": false,
       "description": "A player's full hand after a change (resulting values).",
@@ -1545,6 +1574,62 @@
       "title": "PartyTaken",
       "type": "object"
     },
+    "PieceRemoved": {
+      "additionalProperties": false,
+      "description": "A finished piece of ``seat`` lost a level (war design, WP47): a road or sea route\n(``target`` an edge) or a settlement left the board (``now_kind`` None); a city became\na settlement, a megacity a city (``now_kind``). ``reason``: what did it (a code such as\n``\"raid\"`` or ``\"siege\"``).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "piece_removed",
+          "default": "piece_removed",
+          "title": "K",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/BuildKind"
+        },
+        "now_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "points_after": {
+          "title": "Points After",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "target": {
+          "title": "Target",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "seat",
+        "kind",
+        "target",
+        "reason",
+        "points_after"
+      ],
+      "title": "PieceRemoved",
+      "type": "object"
+    },
     "Points": {
       "additionalProperties": false,
       "description": "With ``visibility.scores = hidden_until_end`` only the player gets their own score\n(everyone sees all scores in ``GameOver``).",
@@ -2073,6 +2158,47 @@
       "title": "SettlerPath",
       "type": "object"
     },
+    "SettlerSheltered": {
+      "additionalProperties": false,
+      "description": "The settler went into (``inside``) or came out of its own building at ``vertex``\n(war design, WP47). Inside it does not work or guard.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "inside": {
+          "title": "Inside",
+          "type": "boolean"
+        },
+        "k": {
+          "const": "settler_sheltered",
+          "default": "settler_sheltered",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "vertex",
+        "inside"
+      ],
+      "title": "SettlerSheltered",
+      "type": "object"
+    },
     "SettlerStepEvent": {
       "additionalProperties": false,
       "properties": {
@@ -2383,6 +2509,7 @@
       "game_over": "#/$defs/GameOver",
       "game_paused": "#/$defs/GamePaused",
       "game_resumed": "#/$defs/GameResumed",
+      "guard": "#/$defs/Guard",
       "hand": "#/$defs/Hand",
       "island_dominion": "#/$defs/IslandDominion",
       "largest_army": "#/$defs/LargestArmy",
@@ -2395,6 +2522,7 @@
       "party_cards": "#/$defs/PartyCards",
       "party_gone": "#/$defs/PartyGone",
       "party_taken": "#/$defs/PartyTaken",
+      "piece_removed": "#/$defs/PieceRemoved",
       "points": "#/$defs/Points",
       "produced": "#/$defs/Produced",
       "resigned": "#/$defs/Resigned",
@@ -2409,6 +2537,7 @@
       "settler_landed": "#/$defs/SettlerLanded",
       "settler_left": "#/$defs/SettlerLeft",
       "settler_path": "#/$defs/SettlerPath",
+      "settler_sheltered": "#/$defs/SettlerSheltered",
       "settler_step": "#/$defs/SettlerStepEvent",
       "settlers_gathered": "#/$defs/SettlersGathered",
       "setup_complete": "#/$defs/SetupComplete",
@@ -2463,6 +2592,9 @@
       "$ref": "#/$defs/SettlerAshore"
     },
     {
+      "$ref": "#/$defs/SettlerSheltered"
+    },
+    {
       "$ref": "#/$defs/SettlerLeft"
     },
     {
@@ -2485,6 +2617,12 @@
     },
     {
       "$ref": "#/$defs/Built"
+    },
+    {
+      "$ref": "#/$defs/PieceRemoved"
+    },
+    {
+      "$ref": "#/$defs/Guard"
     },
     {
       "$ref": "#/$defs/SetupComplete"

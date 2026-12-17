@@ -214,7 +214,11 @@ LABELS = {
                                            _("An award, like the Royal Road, for the player with the most settlers. Only in games where settlers stay after setup.")),
     "settlers.largest_population.min": (_("Largest Population: settlers needed"), ""),
     "settlers.block_robber": (_("Settlers guard against the raider"),
-                              _("The raider cannot move onto a hex with a settler on one of its corners.")),
+                              _("The raider cannot move onto a hex with a settler standing still on one of its corners. A settler that walks stops guarding until it stops again.")),
+    "settlers.shelter.settlement": (_("Settlers sheltered in a settlement"),
+                                    _("A settler inside its own building does not work or guard. With war it cannot be attacked there.")),
+    "settlers.shelter.city": (_("Settlers sheltered in a city"), ""),
+    "settlers.shelter.megacity": (_("Settlers sheltered in a megacity"), ""),
     # visibility
     "visibility.map": (_("Map"), _("Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. With both, what happens out of sight stays under the mist. Live fog: like Explored, but nothing at all shows out of sight.")),
     "visibility.hidden_numbers": (_("Numbers hidden until you discover them"), _("Each player sees only the numbers next to their own buildings or under their own settlers, not the ones other players find.")),

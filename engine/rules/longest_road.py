@@ -10,6 +10,8 @@
   Emits ``LongestRoad`` when a length or the holder changed, and ``Points`` for
   each seat whose score changed. A player who reaches the target this way wins
   at once (:func:`engine.rules.victory.finish`).
+* ``@connect(SIG_REMOVED)`` (:func:`on_removed`): after a road or a settlement left the
+  board (war), the same.
 
 Award rules (``settings.victory.longest_road``):
 
@@ -27,12 +29,12 @@ from __future__ import annotations
 from typing import Any
 
 from engine.events import Event, LongestRoad
-from engine.game import SIG_BUILT, connect
+from engine.game import SIG_BUILT, SIG_REMOVED, connect
 from engine.rules import victory
 from engine.settings.enums import BuildKind
 from engine.state import GameState
 
-__all__ = ["BUILT_ORDER", "EXT_KEY", "road_length", "lengths", "holder", "next_holder", "on_built"]
+__all__ = ["BUILT_ORDER", "EXT_KEY", "road_length", "lengths", "holder", "next_holder", "on_built", "on_removed", "recompute"]
 
 BUILT_ORDER = victory.BUILT_ORDER + 10   # after the building points of the same build
 EXT_KEY = "longest_road"
@@ -91,6 +93,20 @@ def on_built(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, targe
              construction: int, **_: Any) -> list[Event]:
     if BuildKind(kind) not in (BuildKind.ROAD, BuildKind.SETTLEMENT) or state.phase == "finished":
         return []
+    return recompute(state, now_ms)
+
+
+@connect(SIG_REMOVED, order=BUILT_ORDER)
+def on_removed(state: GameState, now_ms: int, *, kind: BuildKind, now_kind: BuildKind | None,
+               **_: Any) -> list[Event]:
+    """A lost road can shorten a trail; a settlement that is gone no longer splits one (war)."""
+    if state.phase == "finished" or not (BuildKind(kind) is BuildKind.ROAD or now_kind is None):
+        return []
+    return recompute(state, now_ms)
+
+
+def recompute(state: GameState, now_ms: int) -> list[Event]:
+    """Measure every seat's road again and move the award (see the module rules)."""
     ext = _ext(state)
     cfg = state.settings.victory.longest_road
     new_lengths = {p.seat: road_length(state, p.seat) for p in state.players}

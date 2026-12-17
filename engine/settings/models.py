@@ -29,7 +29,7 @@ __all__ = [
     "PlayersSettings", "BoardSettings", "FishingGroundSettings", "HarborSettings", "ClockSettings",
     "EconomySettings", "CostSettings", "ProductionSettings", "StartingResourcesSettings",
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
-    "SetupSettings", "RobberSettings", "SettlerSettings", "VisibilitySettings", "SightSettings",
+    "SetupSettings", "RobberSettings", "SettlerSettings", "ShelterSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LongestSeaRouteSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
     "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
 ]
@@ -52,6 +52,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "robber.move_on_seven=player", "robber.seven_mover", "robber.seven_move_ms", "robber.seven_steal",
     "robber.adjacency_timing=after_move", "trading.private_offers", "visibility.trade_offers=private",
     "settlers.build_reach_edges", "clock.host_pause", "clock.max_pause_ms",
+    "settlers.shelter",                                                          # war WP47
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
@@ -466,6 +467,15 @@ class LargestPopulationSettings(_Group):
     """Settlers needed to claim the award."""
 
 
+class ShelterSettings(_Group):
+    """Settlers a building of each kind can shelter (war design, WP47; Emerson, Dec 4, 2026:
+    none in a settlement unless the host gives it room, 2 in a city, 3 in a megacity).
+    A sheltered settler does not work, guard or gather, and cannot be attacked."""
+    settlement: int = setting(0, label="settings.settlers.shelter.settlement", ge=0, le=10)
+    city: int = setting(2, label="settings.settlers.shelter.city", ge=0, le=10)
+    megacity: int = setting(3, label="settings.settlers.shelter.megacity", ge=0, le=10)
+
+
 class SettlerSettings(_Group):
     start_count: int = setting(1, label="settings.settlers.start_count", stage=3, ge=1, le=10)
     max: int = setting(20, label="settings.settlers.max", stage=3, ge=1, le=20)
@@ -491,7 +501,9 @@ class SettlerSettings(_Group):
     largest_population: LargestPopulationSettings = setting(
         label="settings.settlers.largest_population", stage=3, factory=LargestPopulationSettings)
     block_robber: bool = setting(False, label="settings.settlers.block_robber", stage=3)
-    """The robber cannot move onto a hex with a settler on one of its corners."""
+    """Guard: the robber cannot move onto a hex with a settler standing still on one of its
+    corners (a settler walking, aboard a boat or sheltered does not guard)."""
+    shelter: ShelterSettings = setting(label="settings.settlers.shelter", stage=3, factory=ShelterSettings)
 
     @model_validator(mode="after")
     def _start_le_max(self) -> Self:

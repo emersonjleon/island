@@ -123,7 +123,7 @@ def fixtures() -> dict[str, Any]:
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
     ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
-                    + _boat_batches() + _party_batches())
+                    + _boat_batches() + _party_batches() + _war_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -271,6 +271,30 @@ def _party_batches() -> list[tuple[list[Any], Any]]:
     claim = game.apply(st, 0, {"a": "claim_cards", "token": first}, 0)
     rest = game.advance(st, st.settings.party.token_ms)
     return [(roll, st), (claim + rest, st)]
+
+
+def _war_batches() -> list[tuple[list[Any], Any]]:
+    """War ground work (WP47): seat 0 shelters a settler in its city, the city loses a level
+    (the settler comes out) and a road of seat 0 is taken off the board (put there by hand)."""
+    from engine.rules import removal
+    from engine.settings.enums import BuildKind
+    from engine.state import Building
+    st, _ = game.new_game(make_settings({"settlers": {"leave_after_setup": False}}, implemented_stage=3),
+                          make_seats(FIXTURE_SEATS), FIXTURE_SEED, board=standard_board())
+    b = st.board.board
+    v = b.land_vertices[0]
+    st.buildings[v] = Building(0, BuildKind.CITY)
+    st.players[0].pieces_left[BuildKind.CITY] -= 1
+    edge = b.vertex_edges[v][0]
+    st.roads[edge] = 0
+    st.players[0].pieces_left[BuildKind.ROAD] -= 1
+    st.players[0].points += st.settings.victory.building_points.city
+    settler = st.settlers[st.players[0].settler_ids[0]]
+    settler.vertex = v
+    out = [game.apply(st, 0, {"a": "shelter_settler", "settler": settler.id}, 0)]
+    out.append(removal.downgrade_building(st, v, "siege", 0))
+    out.append(removal.remove_road(st, edge, "raid", 0))
+    return [(batch, st) for batch in out]
 
 
 def age_state_of(state: Any) -> int:

@@ -97,5 +97,11 @@
   "game_resumed_time": "Terminó la pausa: la partida sigue",
   "game_resumed_left": "{{who}} se fue: la partida sigue",
   "party_taken": "{{who}} atrapó {{res}}",
-  "party_taken_you": "Atrapaste {{res}}"
+  "party_taken_you": "Atrapaste {{res}}",
+  "piece_removed": "{{who}} perdió: {{kind}}",
+  "piece_removed_you": "Perdiste: {{kind}}",
+  "piece_downgraded": "{{who}}: {{kind}} bajó a {{now}}",
+  "piece_downgraded_you": "Tu {{kind}} bajó a {{now}}",
+  "sheltered_you": "Tu colono entró a refugiarse",
+  "unsheltered_you": "Tu colono salió del refugio"
 }

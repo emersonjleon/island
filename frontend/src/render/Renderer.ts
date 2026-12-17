@@ -25,6 +25,8 @@ export interface Overlays {
   /** Robber mode (knight card): hexes it may go to, and the one about to be chosen. */
   hexes?: number[];
   focusHex?: number | null;
+  /** Robber mode: hexes a settler guards (drawn with a shield, never offered). */
+  guardedHexes?: number[];
   selectedSettlers?: number[];
   /** The own fishing boat picked to sail. */
   selectedBoat?: number | null;

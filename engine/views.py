@@ -82,6 +82,8 @@ def _settler_view(s: Settler, own: bool = True) -> dict[str, Any]:
                          "step": _step_view(s.step)}
     if s.boat is not None:
         d["boat"] = s.boat      # aboard this boat
+    if s.sheltered:
+        d["sheltered"] = True   # inside its own building (rules.shelter)
     return d
 
 
@@ -275,7 +277,14 @@ def _place_filter(state: GameState, ev: Event, d: dict[str, Any], viewer: int | 
         return None
     if k == "boat_step":
         return d if sight.edge_seen(gb, seen, d["edge"]) else None
-    if k in ("boat_launched", "boat_arrived", "settler_boarded", "settler_ashore"):
+    if k == "guard":
+        return {**d, "hexes": [h for h in d["hexes"] if h in seen]}
+    if k in ("piece_removed",):
+        kind = BuildKind(d["kind"])
+        ok = (sight.edge_seen(gb, seen, d["target"]) if kind in (BuildKind.ROAD, BuildKind.ROUTE)
+              else sight.vertex_seen(gb, seen, d["target"]))
+        return d if ok else None
+    if k in ("boat_launched", "boat_arrived", "settler_boarded", "settler_ashore", "settler_sheltered"):
         return d if sight.vertex_seen(gb, seen, d["vertex"]) else None
     if k in ("construction_started", "built"):
         kind = BuildKind(d["kind"])

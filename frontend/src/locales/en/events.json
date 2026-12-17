@@ -97,5 +97,11 @@
   "game_resumed_time": "The pause ended: the game goes on",
   "game_resumed_left": "{{who}} left: the game goes on",
   "party_taken": "{{who}} grabbed {{res}}",
-  "party_taken_you": "You grabbed {{res}}"
+  "party_taken_you": "You grabbed {{res}}",
+  "piece_removed": "{{who}} lost a {{kind}}",
+  "piece_removed_you": "You lost a {{kind}}",
+  "piece_downgraded": "{{who}}'s {{kind}} became a {{now}}",
+  "piece_downgraded_you": "Your {{kind}} became a {{now}}",
+  "sheltered_you": "Your settler went inside",
+  "unsheltered_you": "Your settler came out"
 }

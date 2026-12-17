@@ -43,7 +43,8 @@
     "not_your_settler": "那不是你的拓荒者",
     "unknown_settler": "那个拓荒者已经不存在了",
     "unknown_vertex": "那个位置不存在",
-    "unreachable": "你的拓荒者无法到达那里"
+    "unreachable": "你的拓荒者无法到达那里",
+    "foreign_building": "拓荒者可以经过其他玩家的建筑，但不能停在那里"
   },
   "offer": {
     "disabled": "这局游戏关闭了玩家之间的交易",
@@ -150,7 +151,8 @@
     "not_next_to": "拓荒者和船必须相邻，在岸边",
     "not_aboard": "这个拓荒者不在船上",
     "aboard": "这个拓荒者已经在船上",
-    "settler_busy": "这个拓荒者正忙"
+    "settler_busy": "这个拓荒者正忙",
+    "foreign_building": "拓荒者不能登陆到其他玩家的建筑上"
   },
   "party": {
     "disabled": "这局不是派对模式",
@@ -158,5 +160,13 @@
     "no_settler": "你的移民都在建造",
     "unreachable": "你的移民都到不了那里",
     "cooldown": "再抢之前请等待 {{wait_ms}} 毫秒"
+  },
+  "shelter": {
+    "not_available": "只有拓荒者留在岛上的游戏才能庇护",
+    "not_your_building": "拓荒者只能在你自己的建筑里庇护",
+    "full": "那座建筑已经没有空位了",
+    "busy": "那个拓荒者正忙：必须静止且没有在建造",
+    "inside": "那个拓荒者已经在里面了",
+    "not_inside": "那个拓荒者不在建筑里"
   }
 }

@@ -90,6 +90,7 @@ class Settler:
     step: SettlerStep | None = None
     timer_id: int | None = None          # pending "settler_arrive" timer
     boat: int | None = None              # the boat it is aboard (its vertex follows the boat)
+    sheltered: bool = False              # inside its own building at ``vertex`` (rules.shelter)
 
 
 @dataclass

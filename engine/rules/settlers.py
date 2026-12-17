@@ -15,8 +15,13 @@
   corner (fishing grounds count; the robber's hex does not). The bank pays what it
   holds, per resource in seat order. Emits ``SettlersGathered`` (when anyone
   gathered) and ``Hand`` per seat, and ``SIG_PRODUCED`` so the statistics count it.
-* :func:`blocked_hexes`: with ``settlers.block_robber``, hexes with a settler on one
-  of their corners, where the robber may not go (random moves and knights).
+* :func:`blocked_hexes`: with ``settlers.block_robber``, the guard (war design, WP47;
+  Emerson, Dec 4, 2026): hexes with a settler standing still on one of their corners
+  (at rest: not walking, not aboard a boat, not sheltered), where the robber may not go
+  (sevens, knights, a player placing it). A settler guards again as soon as it stops; it
+  does not chase away a robber already there.
+* ``@after_step`` :func:`update_guard`: sends ``Guard`` with the guarded hexes whenever
+  they change (``state.ext["guard"]``), so the client can show them.
 
 Reject codes of ``buy_settler``: ``settler.not_available``, ``settler.setup_not_done``, ``settler.max`` {max},
 ``settler.cannot_afford`` {missing}, ``settler.no_building``,
@@ -26,14 +31,18 @@ from __future__ import annotations
 
 from engine.commands import BuySettler
 from engine.errors import RuleError
-from engine.events import Event, Hand, SettlerLanded, SettlersGathered
-from engine.game import SIG_PRODUCED, command_handler, emit
+from typing import Any
+
+from engine.events import Event, Guard, Hand, SettlerLanded, SettlersGathered
+from engine.game import SIG_PRODUCED, after_step, command_handler, emit
 from engine.rules import age_state, movement
 from engine.rules.placement import missing_resources
 from engine.settings.enums import BuildKind, Resource
 from engine.state import GameState, Settler
+from engine.views import register_state_extension, viewer_live
 
-__all__ = ["buy_settler", "can_buy", "settler_limit", "gather", "gather_numbers", "blocked_hexes", "settler_at_work"]
+__all__ = ["buy_settler", "can_buy", "settler_limit", "gather", "gather_numbers", "blocked_hexes", "settler_at_work",
+           "update_guard", "guard_view"]
 
 
 # ------------------------------------------------------------------ buying
@@ -160,11 +169,39 @@ def gather(state: GameState, roll: int, now_ms: int) -> list[Event]:
 
 # ------------------------------------------------------------------ robber
 def blocked_hexes(state: GameState) -> frozenset[int]:
-    """Hexes the robber may not enter because a settler stands on one of their corners."""
+    """Hexes the robber may not enter because a settler stands guard on one of their corners."""
     if not state.settings.settlers.block_robber:
         return frozenset()
     vh = state.board.board.vertex_hexes
     guard = state.settings.ages.settler_guard_age
     return frozenset(h for s in state.settlers.values()
-                     if s.boat is None and age_state.has_age(state, s.seat, guard)
+                     if movement.settler_at_rest(state, s.id) is not None and not state.player(s.seat).resigned
+                     and age_state.has_age(state, s.seat, guard)
                      for h in vh[s.vertex])
+
+
+GUARD_ORDER = 820
+GUARD_KEY = "guard"
+
+
+@after_step(order=GUARD_ORDER)
+def update_guard(state: GameState, now_ms: int) -> list[Event]:
+    if not state.settings.settlers.block_robber:
+        return []
+    hexes = sorted(blocked_hexes(state))
+    if state.ext.get(GUARD_KEY, {}).get("hexes", []) == hexes:
+        return []
+    state.ext[GUARD_KEY] = {"hexes": hexes}
+    return [Guard(at=now_ms, hexes=hexes)]
+
+
+def guard_view(state: GameState, viewer: int | None) -> dict[str, Any]:
+    """Guarded hexes, those in sight only for a player under fog ({} without the guard)."""
+    if not state.settings.settlers.block_robber:
+        return {}
+    hexes = state.ext.get(GUARD_KEY, {}).get("hexes", [])
+    live = viewer_live(state, viewer)
+    return {"hexes": [h for h in hexes if live is None or h in live]}
+
+
+register_state_extension(GUARD_KEY, guard_view)

@@ -160,7 +160,8 @@
     "build_megacity": "建造大都市",
     "build_route": "修建海上航线",
     "build_boat": "建造渔船",
-    "fit_view": "起始岛 / 整张地图"
+    "fit_view": "起始岛 / 整张地图",
+    "shelter": "庇护 / 离开"
   },
   "spectator": "你正在观看这局游戏",
   "youObject": "你",

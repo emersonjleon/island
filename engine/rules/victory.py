@@ -7,6 +7,8 @@
   If the player now has at least ``settings.victory.target`` points the game ends
   at once (:func:`finish`), so ``game.advance`` fires no further timer, not even
   ones due in the same call; ``GameOver`` follows from the after-step hook.
+* ``@connect(SIG_REMOVED)`` (:func:`on_removed`): a building that lost a level (war) loses
+  the difference of the building points.
 * ``@after_step(order=900)`` (:func:`check_victory`): if the game is not finished
   and some player has reached the target (points changed by any other means),
   finish it; then emit ``GameOver`` exactly once (tracked in
@@ -32,7 +34,7 @@ from __future__ import annotations
 from typing import Any
 
 from engine.events import Event, GameOver, Points
-from engine.game import SIG_BUILT, TIMER_TIME_LIMIT, after_step, connect, on_new_game, timer_handler
+from engine.game import SIG_BUILT, SIG_REMOVED, TIMER_TIME_LIMIT, after_step, connect, on_new_game, timer_handler
 from engine.rules import stats
 from engine.scheduler import Timer
 from engine.settings.enums import BuildKind
@@ -48,6 +50,7 @@ __all__ = [
     "leader",
     "leader_at_target",
     "on_built",
+    "on_removed",
     "points_changed",
     "schedule_time_limit",
     "time_leader",
@@ -122,6 +125,23 @@ def on_built(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, targe
     player.points += delta
     if player.points >= state.settings.victory.target and not player.resigned:
         finish(state, seat, now_ms)
+    return [points_changed(state, seat, now_ms)]
+
+
+def _worth(state: GameState, kind: BuildKind | None) -> int:
+    bp = state.settings.victory.building_points
+    return {BuildKind.SETTLEMENT: bp.settlement, BuildKind.CITY: bp.city, BuildKind.MEGACITY: bp.megacity}.get(
+        kind, 0) if kind is not None else 0
+
+
+@connect(SIG_REMOVED, order=BUILT_ORDER)
+def on_removed(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, now_kind: BuildKind | None,
+               **_: Any) -> list[Event]:
+    """A building that lost a level takes its points with it (war, WP47)."""
+    delta = _worth(state, BuildKind(kind)) - _worth(state, None if now_kind is None else BuildKind(now_kind))
+    if delta == 0:
+        return []
+    state.player(seat).points -= delta
     return [points_changed(state, seat, now_ms)]
 
 

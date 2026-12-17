@@ -6,7 +6,9 @@
     "city": "Construir ciudad",
     "megacity": "Construir metrópolis",
     "route": "Construir ruta marítima",
-    "boat": "Construir lancha pesquera"
+    "boat": "Construir lancha pesquera",
+    "shelter": "Refugiarse",
+    "unshelter": "Salir del refugio"
   },
   "mode": {
     "robber": "Mover el saqueador",

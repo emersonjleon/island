@@ -289,3 +289,28 @@ describe("sea routes and island dominion", () => {
       .toEqual([{ source: "dominion", count: 2, points: 2 }]);
   });
 });
+
+describe("war ground work", () => {
+  it("takes pieces off the board and lowers buildings", () => {
+    const s = baseState();
+    s.buildings = [{ kind: "city", seat: 1, vertex: 4 }, { kind: "settlement", seat: 1, vertex: 8 }];
+    s.roads = [{ edge: 3, seat: 1 }];
+    applyEvent(s, { k: "piece_removed", at: 10, seat: 1, kind: "city", target: 4, now_kind: "settlement", reason: "siege", points_after: 2 });
+    applyEvent(s, { k: "piece_removed", at: 10, seat: 1, kind: "settlement", target: 8, now_kind: null, reason: "siege", points_after: 1 });
+    applyEvent(s, { k: "piece_removed", at: 10, seat: 1, kind: "road", target: 3, now_kind: null, reason: "raid", points_after: 1 });
+    expect(s.buildings).toEqual([{ kind: "settlement", seat: 1, vertex: 4 }]);
+    expect(s.roads).toEqual([]);
+    expect(s.players[1]!.points).toBe(1);
+  });
+
+  it("follows shelters and the guarded hexes", () => {
+    const s = baseState();
+    s.settlers = [{ id: 1, seat: 0, vertex: 4, path: [], step: null }];
+    applyEvent(s, { k: "settler_sheltered", settler: 1, seat: 0, vertex: 4, inside: true });
+    expect(s.settlers[0]!.sheltered).toBe(true);
+    applyEvent(s, { k: "settler_sheltered", settler: 1, seat: 0, vertex: 4, inside: false });
+    expect(s.settlers[0]!.sheltered).toBe(false);
+    applyEvent(s, { k: "guard", hexes: [2, 5] });
+    expect(s.guard).toEqual({ hexes: [2, 5] });
+  });
+});

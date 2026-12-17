@@ -2327,7 +2327,7 @@
       "properties": {
         "block_robber": {
           "default": false,
-          "description": "The robber cannot move onto a hex with a settler on one of its corners.",
+          "description": "Guard: the robber cannot move onto a hex with a settler standing still on one of its\ncorners (a settler walking, aboard a boat or sheltered does not guard).",
           "label": "settings.settlers.block_robber",
           "stage": 3,
           "title": "Block Robber",
@@ -2462,6 +2462,11 @@
           "title": "Road Speed Pct",
           "type": "integer"
         },
+        "shelter": {
+          "$ref": "#/$defs/ShelterSettings",
+          "label": "settings.settlers.shelter",
+          "stage": 3
+        },
         "spawn_at": {
           "$ref": "#/$defs/SpawnAt",
           "default": "own_building",
@@ -2552,6 +2557,41 @@
       ],
       "title": "SevenMover",
       "type": "string"
+    },
+    "ShelterSettings": {
+      "additionalProperties": false,
+      "description": "Settlers a building of each kind can shelter (war design, WP47; Emerson, Dec 4, 2026:\nnone in a settlement unless the host gives it room, 2 in a city, 3 in a megacity).\nA sheltered settler does not work, guard or gather, and cannot be attacked.",
+      "properties": {
+        "city": {
+          "default": 2,
+          "label": "settings.settlers.shelter.city",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "City",
+          "type": "integer"
+        },
+        "megacity": {
+          "default": 3,
+          "label": "settings.settlers.shelter.megacity",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Megacity",
+          "type": "integer"
+        },
+        "settlement": {
+          "default": 0,
+          "label": "settings.settlers.shelter.settlement",
+          "maximum": 10,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Settlement",
+          "type": "integer"
+        }
+      },
+      "title": "ShelterSettings",
+      "type": "object"
     },
     "ShortageRule": {
       "enum": [
@@ -3006,6 +3046,7 @@
     "settlers.max",
     "settlers.per_city",
     "settlers.per_settlement",
+    "settlers.shelter",
     "settlers.start_count",
     "trading.private_offers",
     "victory.time_limit_ms",

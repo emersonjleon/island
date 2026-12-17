@@ -22,7 +22,7 @@ build or gather until it goes ashore.
 Reject codes: ``boat.unknown`` {boat}, ``boat.not_yours`` {boat}, ``boat.not_sea``
 {vertex}, ``boat.corner_taken`` {vertex}, ``boat.unreachable`` {boat, to},
 ``boat.already_there`` {boat}, ``boat.sailing`` {boat}, ``boat.full`` {boat},
-``boat.not_next_to`` {settler, boat, vertex}, ``boat.not_aboard`` {settler},
+``boat.not_next_to`` {settler, boat, vertex}, ``boat.not_aboard`` {settler}, ``boat.foreign_building`` {settler, vertex},
 ``boat.aboard`` {settler}, ``boat.settler_busy`` {settler}, ``movement.unknown_settler``,
 ``movement.not_your_settler``.
 """
@@ -234,6 +234,9 @@ def leave_boat(state: GameState, seat: int, cmd: LeaveBoat, now_ms: int) -> list
         raise RuleError("boat.sailing", {"boat": b.id})
     if not (0 <= v < len(board.vertices)) or not board.land_vertex(v) or not _next_to(board, b.vertex, v):
         raise RuleError("boat.not_next_to", {"settler": s.id, "boat": b.id, "vertex": v})
+    b_here = state.buildings.get(v)
+    if b_here is not None and b_here.seat != seat:
+        raise RuleError("boat.foreign_building", {"settler": s.id, "vertex": v})
     s.boat = None
     s.vertex = v
     return [SettlerAshore(at=now_ms, settler=s.id, seat=s.seat, boat=b.id, vertex=v)]

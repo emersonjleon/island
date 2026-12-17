@@ -87,9 +87,13 @@
     {% endblocktranslate %}</li>
     {% endif %}
     {% if settlers.settlers.block_robber %}
-    <li>{% translate "The raider cannot move onto a hex with one of your settlers on a corner." %}</li>
+    <li>{% translate "The raider cannot move onto a hex with one of your settlers standing still on a corner. While it walks, the settler does not guard." %}</li>
     {% endif %}
     <li>{% translate "Settlers walk faster on your own roads." %}</li>
+    <li>{% translate "A settler may walk over another player's settlement or city, but not stop there." %}</li>
+    <li>{% blocktranslate trimmed with city=settlers.settlers.shelter.city mega=settlers.settlers.shelter.megacity %}
+      Shelter: a settler can go inside your own city ({{ city }}) or megacity ({{ mega }}). Inside it does not build, gather or guard.
+    {% endblocktranslate %}</li>
     <li>{% blocktranslate trimmed with points=population.points min=population.min %}
       <strong>Largest population</strong>: {{ points }} points for whoever has the most settlers (at least {{ min }}).
       It works like the royal road: a tie keeps it where it is. It is played in every game with settlers, with or without ages.

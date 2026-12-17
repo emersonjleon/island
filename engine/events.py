@@ -30,9 +30,9 @@ from engine.settings.models import VisibilitySettings
 __all__ = [
     "Event", "AnyEvent", "EVENT_TYPES", "parse_event", "event_json_schema",
     "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "RobberChoice", "RobberPlaced", "Hand", "SettlerLanded",
-    "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerLeft",
+    "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerSheltered", "SettlerLeft",
     "BoatLaunched", "BoatPath", "BoatStep", "BoatArrived", "ConstructionStarted",
-    "ConstructionCancelled", "Built", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
+    "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "LongestSeaRoute", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
     "PartyCards", "PartyTaken", "PartyGone",
@@ -217,6 +217,16 @@ class SettlerAshore(Event):
     vertex: int
 
 
+class SettlerSheltered(Event):
+    """The settler went into (``inside``) or came out of its own building at ``vertex``
+    (war design, WP47). Inside it does not work or guard."""
+    k: Literal["settler_sheltered"] = "settler_sheltered"
+    settler: int
+    seat: int
+    vertex: int
+    inside: bool
+
+
 class SettlerLeft(Event):
     """The settler is removed from the map."""
     k: Literal["settler_left"] = "settler_left"
@@ -294,6 +304,34 @@ class Built(Event):
         if vis.scores is not ScoreVisibility.SHOWN and viewer != self.seat:
             del d["points_after"]
         return d
+
+
+class PieceRemoved(Event):
+    """A finished piece of ``seat`` lost a level (war design, WP47): a road or sea route
+    (``target`` an edge) or a settlement left the board (``now_kind`` None); a city became
+    a settlement, a megacity a city (``now_kind``). ``reason``: what did it (a code such as
+    ``"raid"`` or ``"siege"``)."""
+    k: Literal["piece_removed"] = "piece_removed"
+    seat: int
+    kind: BuildKind
+    target: int
+    now_kind: BuildKind | None = None
+    reason: str
+    points_after: int
+
+    def public(self, viewer: int | None, vis: VisibilitySettings) -> dict[str, Any] | None:
+        """With hidden scores, other players get it without ``points_after``."""
+        d = self.to_dict()
+        if vis.scores is not ScoreVisibility.SHOWN and viewer != self.seat:
+            del d["points_after"]
+        return d
+
+
+class Guard(Event):
+    """The hexes the robber may not enter now because a settler stands guard on one of
+    their corners (``settlers.block_robber``); sent whenever the set changes."""
+    k: Literal["guard"] = "guard"
+    hexes: list[int]
 
 
 # ------------------------------------------------------------------ setup
@@ -629,8 +667,8 @@ class PartyGone(Event):
 
 _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
-    SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerLeft, BoatLaunched, BoatPath, BoatStep,
-    BoatArrived, ConstructionStarted, ConstructionCancelled, Built,
+    SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerSheltered, SettlerLeft, BoatLaunched, BoatPath,
+    BoatStep, BoatArrived, ConstructionStarted, ConstructionCancelled, Built, PieceRemoved, Guard,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, LongestSeaRoute, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
     LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
@@ -640,8 +678,8 @@ EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _
 AnyEvent = Annotated[
     ClockStarted | DiceRolled | Produced | RobberStole | RobberMoved | RobberChoice | RobberPlaced | Hand | SettlerLanded
     | SettlerPath
-    | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerLeft | BoatLaunched | BoatPath | BoatStep
-    | BoatArrived | ConstructionStarted | ConstructionCancelled | Built
+    | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerSheltered | SettlerLeft | BoatLaunched
+    | BoatPath | BoatStep | BoatArrived | ConstructionStarted | ConstructionCancelled | Built | PieceRemoved | Guard
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | LongestSeaRoute | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation

@@ -1998,9 +1998,8 @@ msgstr "Cartas que recoge un colono por hexágono"
 msgid "Settlers guard against the raider"
 msgstr "Los colonos protegen del saqueador"
 
-msgid "The raider cannot move onto a hex with a settler on one of its corners."
-msgstr ""
-"El saqueador no puede ir a un hexágono con un colono en una de sus esquinas."
+msgid "The raider cannot move onto a hex with a settler standing still on one of its corners. A settler that walks stops guarding until it stops again."
+msgstr "El saqueador no puede ir a un hexágono con un colono quieto en una de sus esquinas. Un colono que camina deja de vigilar hasta que vuelve a detenerse."
 
 msgid "Explorer"
 msgstr "Explorador"
@@ -2327,10 +2326,8 @@ msgstr "Compra más colonos por %(cost)s. Puedes tener %(per)s por poblado y %(c
 msgid "A settler at rest gathers from the hexes around it when its number is rolled: your first settler on the first number, the second on the next, and so on (%(rolls)s)."
 msgstr "Un colono quieto recolecta de los hexágonos que lo rodean cuando sale su número: tu primer colono con el primer número, el segundo con el siguiente, y así (%(rolls)s)."
 
-msgid ""
-"The raider cannot move onto a hex with one of your settlers on a corner."
-msgstr ""
-"El saqueador no puede ir a un hexágono con uno de tus colonos en una esquina."
+msgid "The raider cannot move onto a hex with one of your settlers standing still on a corner. While it walks, the settler does not guard."
+msgstr "El saqueador no puede ir a un hexágono con uno de tus colonos quieto en una esquina. Mientras camina, el colono no vigila."
 
 msgid "Settlers walk faster on your own roads."
 msgstr "Los colonos caminan más rápido por tus propios caminos."
@@ -3103,3 +3100,22 @@ msgstr "Caminos y rutas marítimas juntos, cruzando el mar al menos una vez."
 
 msgid "<strong>Sailing</strong>: the royal road counts roads on land only. Your longest trail of roads and sea routes together that crosses the sea wins the longest sea route, worth its own point. Computer players sail too: they build sea routes and fishing boats and carry settlers to other islands."
 msgstr "<strong>Navegación</strong>: el Camino Real cuenta solo caminos en tierra. Tu recorrido más largo de caminos y rutas marítimas juntos que cruce el mar gana la Ruta Marítima más larga, que da su propio punto. Los bots también navegan: construyen rutas marítimas y lanchas pesqueras y llevan colonos a otras islas."
+
+msgid "Settlers sheltered in a settlement"
+msgstr "Colonos refugiados en un poblado"
+
+msgid "A settler inside its own building does not work or guard. With war it cannot be attacked there."
+msgstr "Un colono dentro de su propio edificio no trabaja ni vigila. Con guerra, ahí no lo pueden atacar."
+
+msgid "Settlers sheltered in a city"
+msgstr "Colonos refugiados en una ciudad"
+
+msgid "Settlers sheltered in a megacity"
+msgstr "Colonos refugiados en una megaciudad"
+
+msgid "A settler may walk over another player's settlement or city, but not stop there."
+msgstr "Un colono puede pasar por encima del poblado o la ciudad de otro jugador, pero no detenerse ahí."
+
+#, python-format
+msgid "Shelter: a settler can go inside your own city (%(city)s) or megacity (%(mega)s). Inside it does not build, gather or guard."
+msgstr "Refugio: un colono puede entrar en tu propia ciudad (%(city)s) o megaciudad (%(mega)s). Adentro no construye, no recoge y no vigila."

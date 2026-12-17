@@ -50,7 +50,7 @@ __all__ = [
     "new_game", "apply", "advance", "next_wakeup", "temporary_registry", "set_check_rejects",
     "derive_seeds", "RULE_MODULES",
     "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE", "TIMER_PARTY",
-    "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_PRODUCED",
+    "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_REMOVED", "SIG_PRODUCED",
 ]
 
 CommandHandler = Callable[[GameState, int, Any, int], list[Event]]
@@ -78,6 +78,12 @@ kwargs: ``seat: int, kind: BuildKind, target: int, setup: bool, construction: in
 Listeners: setup (setup counters, starting resources, clock start, settler leaves),
 victory (points), longest_road (road lengths, award)."""
 
+SIG_REMOVED = "removed"
+"""Emitted by removal (war, WP47) right after a finished piece lost a level, before its
+``piece_removed`` event. kwargs: ``seat: int, kind: BuildKind`` (what it was), ``target: int``,
+``now_kind: BuildKind | None`` (what is left; None: nothing). Listeners: victory (points),
+longest_road and sea_route (lengths, awards)."""
+
 SIG_PRODUCED = "produced"
 """Emitted by production after a roll paid out. kwargs: ``gains: dict[int, dict[Resource, int]]``
 (seat -> cards received, non-zero only). Listener: stats (totals per player)."""
@@ -93,7 +99,7 @@ RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion", "pause", "boats", "party", "sea_route",
+    "largest_population", "dominion", "pause", "boats", "party", "sea_route", "shelter", "removal",
 )
 
 
