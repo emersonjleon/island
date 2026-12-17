@@ -49,7 +49,7 @@ __all__ = [
     "command_handler", "timer_handler", "on_new_game", "after_step", "connect", "emit",
     "new_game", "apply", "advance", "next_wakeup", "temporary_registry", "set_check_rejects",
     "derive_seeds", "RULE_MODULES",
-    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE", "TIMER_PARTY",
+    "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE", "TIMER_PARTY", "TIMER_TRAIN", "TIMER_CONFLICT",
     "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_REMOVED", "SIG_PRODUCED",
 ]
 
@@ -66,6 +66,8 @@ TIMER_AGE_DONE = "age_done"                     # payload {"seat"}      handler:
 TIMER_TIME_LIMIT = "time_limit"                 # payload {}            handler: rules.victory
 TIMER_ROBBER_CHOICE = "robber_choice"           # payload {}            handler: rules.seven_mover
 TIMER_PARTY = "party"                           # payload {"token"}     handler: rules.party
+TIMER_TRAIN = "soldier_train"                   # payload {"settler"}   handler: rules.conflict
+TIMER_CONFLICT = "conflict_tick"                # payload {}            handler: rules.conflict
 
 SIG_SETTLER_DEPARTING = "settler_departing"
 """Emitted by movement when a settler starts walking off a vertex.
@@ -99,7 +101,7 @@ RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion", "pause", "boats", "party", "sea_route", "shelter", "removal",
+    "largest_population", "dominion", "pause", "boats", "party", "sea_route", "shelter", "removal", "conflict",
 )
 
 

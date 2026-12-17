@@ -79,7 +79,7 @@ from engine.state import GameState
 from engine.views import register_state_extension
 
 __all__ = [
-    "EXT_KEY", "KNIGHT_KINDS", "tiers_enabled", "tier_deck", "tier_cost", "buy_error", "deck_left", "hand", "knights", "army_holder", "vp_points", "roll_index", "card_ready",
+    "EXT_KEY", "KNIGHT_KINDS", "tiers_enabled", "tier_deck", "tier_cost", "buy_error", "deck_left", "hand", "knights", "army", "update_army", "army_holder", "vp_points", "roll_index", "card_ready",
     "player_ready", "playable", "on_buy", "on_play",
 ]
 
@@ -492,10 +492,24 @@ def _play_tribute(state: GameState, seat: int, now_ms: int) -> list[Event]:
     return events + [_hand_event(state, s, now_ms) for s in [*taken, seat] if taken]
 
 
+def army(state: GameState) -> dict[int, int]:
+    """Largest Army strength per seat: knights played plus soldiers (war; Emerson, Dec 4, 2026)."""
+    counts = knights(state)
+    for st in state.settlers.values():
+        if st.soldier:
+            counts[st.seat] = counts.get(st.seat, 0) + 1
+    return counts
+
+
+def update_army(state: GameState, now_ms: int) -> list[Event]:
+    """Recompute the Largest Army (after a knight is played or a soldier made or lost)."""
+    return _update_army(state, now_ms)
+
+
 def _update_army(state: GameState, now_ms: int) -> list[Event]:
     ext = _ext(state)
     cfg = state.settings.victory.largest_army
-    counts = knights(state)
+    counts = army(state)
     old = ext["army"]
     new = longest_road.next_holder(old, counts, cfg.min)
     ext["army"] = new

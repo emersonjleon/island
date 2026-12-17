@@ -54,8 +54,14 @@ code follows. Every number is a `GameSettings` field with the default given here
   `boat.foreign_building`) and shelter (`shelter_settler`, `settlers.shelter.*`, event
   `settler_sheltered`, key H or the right-click menu). No war yet: it also serves the
   Settlers variation.
-- **WP48 Soldiers and Raid**: `conflict` settings, converting settlers, moving groups,
-  combat, cutting roads and routes, plunder, protections; the Raid variation playable.
+- **WP48 Soldiers and Raid** (done): `engine/rules/conflict.py`, settings `conflict.*`
+  and `economy.costs.soldier`; `train_soldier` (in an own city or megacity, timer
+  `soldier_train`), `soldier_target` (road, sea route, plunder, none), combat on the
+  `conflict_tick` timer (events `combat`, `attack_started`, `unit_fell`, `plundered`),
+  repair per roll, soldiers count for the Largest Army, a soldier chases the raider.
+  Client: soldier token, life and training bars, key K and right-click orders. Cut roads
+  that leave others stranded keep those (the network invariant is skipped with war).
+  `conflict.mode = war` stays locked until WP49.
 - **WP49 Siege and War**: the Wall, sieges, truces, warnings to the defender, megacity
   arrows, the soldier's defence from inside, a Combat preset (all map shapes) with an
   earlier Golden Age.

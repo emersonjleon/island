@@ -304,7 +304,7 @@ class NavalMixin:
         home = self._home(state)
         held = self._islands_held(state)
         busy = {c.builder for c in state.constructions.values() if c.builder is not None}
-        mine = [s for _, s in sorted(state.settlers.items()) if s.seat == self.seat and s.id not in busy]
+        mine = [s for _, s in sorted(state.settlers.items()) if s.seat == self.seat and s.id not in busy and not s.soldier]
         if not mine:
             return None
         spots = [v for v in board.coastal_vertices

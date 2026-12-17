@@ -123,7 +123,8 @@ def fixtures() -> dict[str, Any]:
     while not fog.state.finished and len(fog.state.dice_history) < FOG_ROLLS:
         fog.step()
     ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
-                    + _boat_batches() + _party_batches() + _war_batches())
+                    + _boat_batches() + _party_batches() + _war_batches()
+                    + _raid_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -294,6 +295,51 @@ def _war_batches() -> list[tuple[list[Any], Any]]:
     out = [game.apply(st, 0, {"a": "shelter_settler", "settler": settler.id}, 0)]
     out.append(removal.downgrade_building(st, v, "siege", 0))
     out.append(removal.remove_road(st, edge, "raid", 0))
+    return [(batch, st) for batch in out]
+
+
+def _raid_batches() -> list[tuple[list[Any], Any]]:
+    """Raid (WP48): seat 0 trains a soldier in its city, sends it to cut seat 1's road,
+    plunders seat 1's settlement and strikes down seat 1's settler (put there by hand)."""
+    from engine.settings.enums import BuildKind, Resource
+    from engine.state import Building, Settler
+    st, _ = game.new_game(make_settings({"settlers": {"leave_after_setup": False}, "conflict": {"mode": "raid"}},
+                                        implemented_stage=3), make_seats(FIXTURE_SEATS), FIXTURE_SEED,
+                          board=standard_board())
+    st.phase = "running"
+    for p in st.players:
+        p.setup_done = True
+    b = st.board.board
+    v = b.land_vertices[0]
+    n = next(w for w in b.vertex_neighbors[v] if b.land_vertex(w))
+    far = next(w for w in b.vertex_neighbors[n] if w != v and b.land_vertex(w))
+    st.buildings[v] = Building(0, BuildKind.CITY)
+    st.players[0].pieces_left[BuildKind.CITY] -= 1
+    st.buildings[far] = Building(1, BuildKind.SETTLEMENT)
+    st.players[1].pieces_left[BuildKind.SETTLEMENT] -= 1
+    st.players[1].hand[Resource.ORE] += 3
+    edge = next(e for e, w in zip(b.vertex_edges[v], b.vertex_neighbors[v]) if w == n)
+    st.roads[edge] = 1
+    st.players[1].pieces_left[BuildKind.ROAD] -= 1
+    sid = st.next_id("settler")
+    st.settlers[sid] = Settler(id=sid, seat=0, vertex=v)
+    st.players[0].settler_ids.append(sid)
+    for r, k in st.settings.economy.costs.soldier.items():
+        st.bank[r] -= k
+        st.players[0].hand[r] += k
+    cfg = st.settings.conflict
+    out = [game.apply(st, 0, {"a": "train_soldier", "settler": sid}, 0)]
+    out.append(game.advance(st, cfg.train_ms))
+    out.append(game.apply(st, 0, {"a": "soldier_target", "soldiers": [sid], "kind": "road", "target": edge},
+                          st.now_ms))
+    out.append(game.advance(st, st.now_ms + cfg.tick_ms * (cfg.road_life // cfg.soldier_attack)))
+    out.append(game.apply(st, 0, {"a": "soldier_target", "soldiers": [sid], "kind": "plunder", "target": far},
+                          st.now_ms))
+    out.append(game.advance(st, st.now_ms + cfg.plunder_ms + 10 * cfg.tick_ms))
+    victim = st.next_id("settler")
+    st.settlers[victim] = Settler(id=victim, seat=1, vertex=st.settlers[sid].vertex)
+    st.players[1].settler_ids.append(victim)
+    out.append(game.advance(st, st.now_ms + cfg.tick_ms * (cfg.settler_life // cfg.soldier_attack)))
     return [(batch, st) for batch in out]
 
 

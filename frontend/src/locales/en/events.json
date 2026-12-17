@@ -103,5 +103,19 @@
   "piece_downgraded": "{{who}}'s {{kind}} became a {{now}}",
   "piece_downgraded_you": "Your {{kind}} became a {{now}}",
   "sheltered_you": "Your settler went inside",
-  "unsheltered_you": "Your settler came out"
+  "unsheltered_you": "Your settler came out",
+  "soldier_ready_you": "Your settler is now a soldier",
+  "soldier_back_you": "Your soldier is a settler again",
+  "attack_on_you": "{{who}} is attacking your {{kind}}!",
+  "attack_by_you": "You attack {{victim}}'s {{kind}}",
+  "attack_started": "{{who}} attacks {{victim}}'s {{kind}}",
+  "war_plunder": "building (plunder)",
+  "unit_fell_soldier": "A soldier of {{who}} fell",
+  "unit_fell_soldier_you": "One of your soldiers fell",
+  "unit_fell_settler": "A settler of {{who}} fell",
+  "unit_fell_settler_you": "One of your settlers fell",
+  "plundered": "{{who}} plundered {{victim}}: {{res}}",
+  "plundered_you": "{{who}} plundered you: {{res}}",
+  "plundered_by_you": "You plundered {{victim}}: {{res}}",
+  "cards_count": "{{count}} cards"
 }

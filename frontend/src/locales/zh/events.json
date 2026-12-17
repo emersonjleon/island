@@ -103,5 +103,19 @@
   "piece_downgraded": "{{who}}的{{kind}}降为{{now}}",
   "piece_downgraded_you": "你的{{kind}}降为{{now}}",
   "sheltered_you": "你的拓荒者进入了庇护所",
-  "unsheltered_you": "你的拓荒者离开了庇护所"
+  "unsheltered_you": "你的拓荒者离开了庇护所",
+  "soldier_ready_you": "你的拓荒者成为了士兵",
+  "soldier_back_you": "你的士兵变回了拓荒者",
+  "attack_on_you": "{{who}}正在攻击你的{{kind}}！",
+  "attack_by_you": "你攻击了{{victim}}的{{kind}}",
+  "attack_started": "{{who}}攻击了{{victim}}的{{kind}}",
+  "war_plunder": "建筑（掠夺）",
+  "unit_fell_soldier": "{{who}}的一名士兵倒下了",
+  "unit_fell_soldier_you": "你的一名士兵倒下了",
+  "unit_fell_settler": "{{who}}的一名拓荒者倒下了",
+  "unit_fell_settler_you": "你的一名拓荒者倒下了",
+  "plundered": "{{who}}掠夺了{{victim}}：{{res}}",
+  "plundered_you": "{{who}}掠夺了你：{{res}}",
+  "plundered_by_you": "你掠夺了{{victim}}：{{res}}",
+  "cards_count": "{{count}}张资源"
 }

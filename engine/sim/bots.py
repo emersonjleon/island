@@ -441,7 +441,8 @@ class GreedyBot(NavalMixin, Bot):
         if not construction.builder_required(state, False):
             return intents, set()
         busy = {c.builder for c in state.constructions.values() if c.builder is not None}
-        free = [sid for sid in sorted(state.player(self.seat).settler_ids) if sid not in busy]
+        free = [sid for sid in sorted(state.player(self.seat).settler_ids)
+                if sid not in busy and not state.settlers[sid].soldier]       # soldiers never build
         out: list[Intent] = []
         used: set[int] = set()
         for it in intents:
@@ -531,7 +532,7 @@ class GreedyBot(NavalMixin, Bot):
         near = sight.hexes_around(gb, {h for v in own for h in gb.board.vertex_hexes[v]}, 1)
         land = set(gb.board.land_vertices)
         spots = sorted(v for v in sight.seen_vertices(gb, near) if v in land and movement.can_stop(state, self.seat, v))
-        mine = sorted(state.player(self.seat).settler_ids)
+        mine = sorted(sid for sid in state.player(self.seat).settler_ids if not state.settlers[sid].soldier)
         taken = {_destination(state.settlers[sid]) for sid in mine}
         comp = walk_component(gb.board)
         out: list[Intent] = []

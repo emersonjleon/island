@@ -103,5 +103,19 @@
   "piece_downgraded": "{{who}}: {{kind}} bajó a {{now}}",
   "piece_downgraded_you": "Tu {{kind}} bajó a {{now}}",
   "sheltered_you": "Tu colono entró a refugiarse",
-  "unsheltered_you": "Tu colono salió del refugio"
+  "unsheltered_you": "Tu colono salió del refugio",
+  "soldier_ready_you": "Tu colono ya es soldado",
+  "soldier_back_you": "Tu soldado volvió a ser colono",
+  "attack_on_you": "¡{{who}} ataca tu {{kind}}!",
+  "attack_by_you": "Atacas: {{kind}} de {{victim}}",
+  "attack_started": "{{who}} ataca: {{kind}} de {{victim}}",
+  "war_plunder": "edificio (saqueo)",
+  "unit_fell_soldier": "Cayó un soldado de {{who}}",
+  "unit_fell_soldier_you": "Cayó uno de tus soldados",
+  "unit_fell_settler": "Cayó un colono de {{who}}",
+  "unit_fell_settler_you": "Cayó uno de tus colonos",
+  "plundered": "{{who}} saqueó a {{victim}}: {{res}}",
+  "plundered_you": "{{who}} te saqueó: {{res}}",
+  "plundered_by_you": "Saqueaste a {{victim}}: {{res}}",
+  "cards_count": "{{count}} recursos"
 }

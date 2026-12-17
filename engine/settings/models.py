@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 from pydantic_core import PydanticCustomError, PydanticUndefined
 
 from .enums import (
-    AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictRule, Cooldown, DevCardKind,
+    AdjacencyTiming, BoardLayout, BoardShape, BuilderRequired, BuildKind, ConflictMode, ConflictRule, Cooldown, DevCardKind,
     DiceMode, InfoVisibility, IslandLayout, Landing, MapVisibility, MoveOnSeven, PartyLoot, ProductionLog, Resource,
     Rounding,
     RobberStart, ScoreVisibility, SeatOrder, SevenMover, SetupMode, ShortageRule, SpawnAt, StartTrigger, Terrain,
@@ -31,7 +31,7 @@ __all__ = [
     "BankSettings", "TradeRatioSettings", "PieceSettings", "BuildSettings", "BuildTimeSettings",
     "SetupSettings", "RobberSettings", "SettlerSettings", "ShelterSettings", "VisibilitySettings", "SightSettings",
     "VictorySettings", "LongestRoadSettings", "LongestSeaRouteSettings", "LargestArmySettings", "TradingSettings", "DevCardSettings",
-    "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings",
+    "AgesSettings", "IslandSettings", "NavigationSettings", "PartySettings", "AgeStep", "Age2Step", "Age3Step", "LargestPopulationSettings", "ConflictSettings",
 ]
 
 IMPLEMENTED_STAGE = 2
@@ -53,6 +53,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "robber.adjacency_timing=after_move", "trading.private_offers", "visibility.trade_offers=private",
     "settlers.build_reach_edges", "clock.host_pause", "clock.max_pause_ms",
     "settlers.shelter",                                                          # war WP47
+    "conflict", "conflict.mode=raid", "economy.costs.soldier",                  # war WP48 (raid)
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
@@ -325,6 +326,9 @@ class CostSettings(_Group):
     boat: ResourceMap = setting({Resource.LUMBER: 1, Resource.WOOL: 1, Resource.FISH: 1},
                                 label="settings.economy.costs.boat", stage=3)
     """A fishing boat (``navigation.enabled``)."""
+    soldier: ResourceMap = setting({Resource.ORE: 1, Resource.WOOL: 1, Resource.FISH: 1},
+                                   label="settings.economy.costs.soldier", stage=3)
+    """Turning a settler into a soldier (war; Emerson, Dec 4, 2026: ore, wool, fish)."""
 
 
 class ProductionSettings(_Group):
@@ -687,6 +691,38 @@ class NavigationSettings(_Group):
     settlement there without a road reaching it (Emerson, Dec 14, 2026: optional, off by default)."""
 
 
+# ------------------------------------------------------------------------- war
+class ConflictSettings(_Group):
+    """War (docs/WAR_PLAN.md). Peace: nothing new. Raid: soldiers cut roads and sea routes
+    and plunder buildings. War (later): sieges too. Needs settlers that stay after setup."""
+    mode: ConflictMode = setting(ConflictMode.PEACE, label="settings.conflict.mode")
+    attack_age: int = setting(3, label="settings.conflict.attack_age", ge=1, le=3)
+    """With ages on, making soldiers and attacking need this age (the Golden Age)."""
+    min_target_age: int = setting(2, label="settings.conflict.min_target_age", ge=1, le=3)
+    """With ages on, players below this age cannot be attacked."""
+    attack_up_only: bool = setting(False, label="settings.conflict.attack_up_only")
+    """A player may only attack players with at least as many points."""
+    army_max: int = setting(8, label="settings.conflict.army_max", ge=1, le=20)
+    """Most soldiers per player (they count against the settler cap too)."""
+    train_ms: int = setting(10000, label="settings.conflict.train_ms", ge=0, le=_MAX_MS)
+    """Time a settler needs in an own city or megacity to become a soldier, and back."""
+    tick_ms: int = setting(1000, label="settings.conflict.tick_ms", ge=100, le=60000)
+    """Combat time step: every tick each soldier strikes once."""
+    reach: int = setting(1, label="settings.conflict.reach", ge=0, le=3)
+    """Edges a soldier reaches: enemies on its corner or this many edges away."""
+    soldier_life: int = setting(50, label="settings.conflict.soldier_life", ge=1, le=1000)
+    soldier_attack: int = setting(5, label="settings.conflict.soldier_attack", ge=0, le=1000)
+    settler_life: int = setting(20, label="settings.conflict.settler_life", ge=1, le=1000)
+    road_life: int = setting(50, label="settings.conflict.road_life", ge=1, le=1000)
+    route_life: int = setting(50, label="settings.conflict.route_life", ge=1, le=1000)
+    repair_per_roll: int = setting(20, label="settings.conflict.repair_per_roll", ge=0, le=1000)
+    """Life a damaged piece gets back each roll in which nobody struck it."""
+    plunder_ms: int = setting(10000, label="settings.conflict.plunder_ms", ge=0, le=_MAX_MS)
+    """Time soldiers stay beside an enemy building to plunder it."""
+    plunder_max: int = setting(3, label="settings.conflict.plunder_max", ge=0, le=20)
+    """Cards one plunder takes at most (one per soldier there)."""
+
+
 # ------------------------------------------------------------------------ party
 class PartySettings(_Group):
     """Party mode (Emerson, Dec 14, 2026): each roll puts cards on the producing hexes and the
@@ -795,6 +831,7 @@ class GameSettings(_Group):
     ages: AgesSettings = setting(label="settings.ages", stage=3, factory=AgesSettings)
     navigation: NavigationSettings = setting(label="settings.navigation", stage=3, factory=NavigationSettings)
     party: PartySettings = setting(label="settings.party", stage=3, factory=PartySettings)
+    conflict: ConflictSettings = setting(label="settings.conflict", stage=3, factory=ConflictSettings)
 
     @model_validator(mode="after")
     def _check_stage(self, info: ValidationInfo) -> Self:
@@ -817,7 +854,14 @@ class GameSettings(_Group):
         self._check_pieces_cover_setup()
         self._check_bank_covers_starting_materials()
         self._check_island_fits_players()
+        self._check_war_has_settlers()
         return self
+
+    def _check_war_has_settlers(self) -> None:
+        if self.conflict.mode is not ConflictMode.PEACE and self.settlers.leave_after_setup:
+            raise _error("settings.conflict.needs_settlers",
+                         "conflict.mode {mode} needs settlers that stay (settlers.leave_after_setup = false)",
+                         mode=self.conflict.mode.value)
 
     def _check_island_fits_players(self) -> None:
         players = self.players

@@ -82,7 +82,8 @@ def _board(state: GameState) -> list[str]:
     for e in state.roads.keys() & state.routes.keys():
         out.append(f"road_and_route: {e}")
     # every road or route belongs to a component of own roads and routes that touches an own building
-    for seat in range(len(state.players)):
+    # (not with war: a cut road or a lost building can leave the rest of a road on its own)
+    for seat in range(len(state.players) if state.settings.conflict.mode.value == "peace" else 0):
         own = {e for e, s in [*state.roads.items(), *state.routes.items()] if s == seat}
         anchored: set[int] = set()
         frontier = [v for v, b in state.buildings.items() if b.seat == seat]

@@ -8,7 +8,11 @@
     "route": "Build sea route",
     "boat": "Build fishing boat",
     "shelter": "Go inside",
-    "unshelter": "Come out"
+    "unshelter": "Come out",
+    "soldier": "Train as a soldier",
+    "unsoldier": "Back to settler",
+    "cut": "Cut it",
+    "plunder": "Plunder"
   },
   "mode": {
     "robber": "Move the raider",

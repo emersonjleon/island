@@ -29,7 +29,9 @@ vertex or an end of the target edge, and not already building. With
 need a builder. With no
 ``settler`` in the command, the lowest-id matching settler is used.
 
-Reject codes (besides placement's): ``build.need_settler``,
+A soldier (war) never builds (``build.soldier``).
+
+Reject codes (besides placement's): ``build.need_settler``, ``build.soldier``,
 ``build.not_your_settler``, ``build.settler_busy``, ``build.unknown_construction``,
 ``build.not_your_construction``.
 
@@ -104,13 +106,15 @@ def choose_builder(state: GameState, seat: int, kind: BuildKind, target: int, se
         s = state.settlers.get(settler)
         if s is None or s.seat != seat:
             raise RuleError("build.not_your_settler", {**params, "settler": settler})
+        if s.soldier:
+            raise RuleError("build.soldier", {**params, "settler": settler})
         if movement.settler_at_rest(state, settler) not in spots:
             raise RuleError("build.need_settler", {**params, "settler": settler})
         if settler in busy:
             raise RuleError("build.settler_busy", {**params, "settler": settler})
         return settler
     at_spot = [sid for sid in sorted(state.player(seat).settler_ids)
-               if movement.settler_at_rest(state, sid) in spots]
+               if movement.settler_at_rest(state, sid) in spots and not state.settlers[sid].soldier]
     free = [sid for sid in at_spot if sid not in busy]
     if free:
         return free[0]

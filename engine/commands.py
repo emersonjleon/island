@@ -15,7 +15,7 @@ from engine.errors import RuleError
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 
 __all__ = [
-    "MoveSettler", "MoveBoat", "BoardBoat", "LeaveBoat", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "ClaimCards", "ShelterSettler", "Command", "COMMAND_TYPES",
+    "MoveSettler", "MoveBoat", "BoardBoat", "LeaveBoat", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "ClaimCards", "ShelterSettler", "TrainSoldier", "SoldierTarget", "Command", "COMMAND_TYPES",
     "parse_command", "command_json_schema", "ENVELOPE_KEYS",
 ]
 
@@ -215,6 +215,29 @@ class ShelterSettler(_Cmd):
     inside: bool = True
 
 
+class TrainSoldier(_Cmd):
+    """War: ``settler``, standing in an own city or megacity, becomes a soldier (``soldier``
+    true, paid with ``economy.costs.soldier``) or a soldier becomes a settler again (false, free)."""
+    a: Literal["train_soldier"] = "train_soldier"
+    settler: Id
+    soldier: bool = True
+
+
+class SoldierTarget(_Cmd):
+    """War: the ``soldiers`` walk to ``target`` and strike it: a ``road`` or sea ``route``
+    (an edge) or a building to ``plunder`` (a vertex). ``none`` (no target) calls them off."""
+    a: Literal["soldier_target"] = "soldier_target"
+    soldiers: list[Id] = Field(min_length=1, max_length=20)
+    kind: Literal["road", "route", "plunder", "none"]
+    target: Id | None = None
+
+    @model_validator(mode="after")
+    def _target(self) -> Self:
+        if (self.kind == "none") != (self.target is None):
+            raise ValueError("target is needed unless kind is none")
+        return self
+
+
 class ClaimCards(_Cmd):
     """Party mode: take the cards of pile ``token`` (a click on them). With settlers staying
     on the island, the player's fastest free settler walks there and takes them on arrival."""
@@ -224,7 +247,7 @@ class ClaimCards(_Cmd):
 
 Command = Annotated[MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard | PostOffer | CancelOffer
                     | AcceptOffer | BuySettler | AdvanceAge | CancelAge | MoveRobber | Pause | Resume | Resign | ClaimCards
-                    | ShelterSettler,
+                    | ShelterSettler | TrainSoldier | SoldierTarget,
                     Field(discriminator="a")]
 COMMAND_TYPES: dict[str, type[_Cmd]] = {
     "move_settler": MoveSettler, "move_boat": MoveBoat, "board_boat": BoardBoat, "leave_boat": LeaveBoat,
@@ -233,13 +256,14 @@ COMMAND_TYPES: dict[str, type[_Cmd]] = {
     "accept_offer": AcceptOffer, "buy_settler": BuySettler, "advance_age": AdvanceAge, "cancel_age": CancelAge,
     "move_robber": MoveRobber, "pause": Pause, "resume": Resume, "resign": Resign,
     "claim_cards": ClaimCards, "shelter_settler": ShelterSettler,
+    "train_soldier": TrainSoldier, "soldier_target": SoldierTarget,
 }
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(Command)
 
 
 def parse_command(raw: Any) -> (MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard
                                 | PostOffer | CancelOffer | AcceptOffer | BuySettler | MoveRobber | Pause | Resume
-                                | Resign | ClaimCards | ShelterSettler):
+                                | Resign | ClaimCards | ShelterSettler | TrainSoldier | SoldierTarget):
     """Validate a raw intent dict. Raises ``RuleError("command.invalid", {...})``.
 
     params: ``{"action": <a or None>, "errors": [{"loc": "dotted.path", "type": "..."}]}``.

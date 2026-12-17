@@ -38,6 +38,14 @@
       "seat": 0
     },
     {
+      "at": 11000,
+      "by": 0,
+      "k": "attack_started",
+      "kind": "road",
+      "seat": 1,
+      "target": 10
+    },
+    {
       "at": 7000,
       "boat": 1,
       "k": "boat_arrived",
@@ -162,6 +170,14 @@
       "at": 11000,
       "k": "clock_started",
       "next_roll_at": 31000
+    },
+    {
+      "at": 11000,
+      "k": "combat",
+      "pieces": {
+        "road:10": 45
+      },
+      "units": {}
     },
     {
       "at": 27000,
@@ -390,6 +406,16 @@
       "reason": "siege",
       "seat": 0,
       "target": 7
+    },
+    {
+      "at": 32000,
+      "by": 0,
+      "k": "plundered",
+      "lost": {
+        "grain": 1
+      },
+      "seat": 1,
+      "vertex": 17
     },
     {
       "at": 11000,
@@ -988,6 +1014,32 @@
       "seat": 1
     },
     {
+      "at": 10000,
+      "k": "soldier_orders",
+      "kind": "road",
+      "seat": 0,
+      "soldiers": [
+        4
+      ],
+      "target": 10
+    },
+    {
+      "at": 10000,
+      "cancelled": false,
+      "k": "soldier_ready",
+      "seat": 0,
+      "settler": 4,
+      "soldier": true
+    },
+    {
+      "at": 0,
+      "done_ms": 10000,
+      "k": "soldier_training",
+      "seat": 0,
+      "settler": 4,
+      "soldier": true
+    },
+    {
       "at": 0,
       "k": "starting_materials",
       "materials_count": 12,
@@ -1011,6 +1063,14 @@
       "ratio": 4,
       "seat": 2,
       "via": "bank"
+    },
+    {
+      "at": 44000,
+      "by": 0,
+      "k": "unit_fell",
+      "seat": 1,
+      "settler": 5,
+      "soldier": false
     }
   ],
   "now": 1380000,

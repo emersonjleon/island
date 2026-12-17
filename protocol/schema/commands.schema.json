@@ -670,6 +670,84 @@
       ],
       "title": "ShelterSettler",
       "type": "object"
+    },
+    "SoldierTarget": {
+      "additionalProperties": false,
+      "description": "War: the ``soldiers`` walk to ``target`` and strike it: a ``road`` or sea ``route``\n(an edge) or a building to ``plunder`` (a vertex). ``none`` (no target) calls them off.",
+      "properties": {
+        "a": {
+          "const": "soldier_target",
+          "default": "soldier_target",
+          "title": "A",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "road",
+            "route",
+            "plunder",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "soldiers": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Soldiers",
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "soldiers",
+        "kind"
+      ],
+      "title": "SoldierTarget",
+      "type": "object"
+    },
+    "TrainSoldier": {
+      "additionalProperties": false,
+      "description": "War: ``settler``, standing in an own city or megacity, becomes a soldier (``soldier``\ntrue, paid with ``economy.costs.soldier``) or a soldier becomes a settler again (false, free).",
+      "properties": {
+        "a": {
+          "const": "train_soldier",
+          "default": "train_soldier",
+          "title": "A",
+          "type": "string"
+        },
+        "settler": {
+          "minimum": 0,
+          "title": "Settler",
+          "type": "integer"
+        },
+        "soldier": {
+          "default": true,
+          "title": "Soldier",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "settler"
+      ],
+      "title": "TrainSoldier",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -694,7 +772,9 @@
       "post_offer": "#/$defs/PostOffer",
       "resign": "#/$defs/Resign",
       "resume": "#/$defs/Resume",
-      "shelter_settler": "#/$defs/ShelterSettler"
+      "shelter_settler": "#/$defs/ShelterSettler",
+      "soldier_target": "#/$defs/SoldierTarget",
+      "train_soldier": "#/$defs/TrainSoldier"
     },
     "propertyName": "a"
   },
@@ -761,6 +841,12 @@
     },
     {
       "$ref": "#/$defs/ShelterSettler"
+    },
+    {
+      "$ref": "#/$defs/TrainSoldier"
+    },
+    {
+      "$ref": "#/$defs/SoldierTarget"
     }
   ]
 }

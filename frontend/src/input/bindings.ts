@@ -7,7 +7,7 @@ export const ACTIONS = [
   "build_road", "build_settlement", "build_city", "build_megacity", "build_route", "build_boat", "confirm", "cancel",
   "camera_up", "camera_down", "camera_left", "camera_right",
   "zoom_in", "zoom_out", "center_selected", "fit_view",
-  "buy_dev_card", "open_trade", "buy_settler", "shelter",
+  "buy_dev_card", "open_trade", "buy_settler", "shelter", "soldier",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 export type Bindings = Record<Action, string[]>;
@@ -42,6 +42,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   open_trade: ["KeyT"],
   buy_settler: ["KeyB"],
   shelter: ["KeyH"],
+  soldier: ["KeyK"],
 };
 
 const MODIFIERS = ["Ctrl", "Alt", "Shift", "Meta"] as const;

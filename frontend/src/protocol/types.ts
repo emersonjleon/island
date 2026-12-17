@@ -35,7 +35,9 @@ export interface SettlerView { id: number; seat: number; vertex: number; path: n
   /** Aboard this fishing boat (its vertex is the boat's). */
   boat?: number | null;
   /** Inside its own building (war ground work): it does not work or guard. */
-  sheltered?: boolean }
+  sheltered?: boolean;
+  /** A soldier (war): it fights and never builds or gathers. */
+  soldier?: boolean }
 /** A fishing boat out at sea: sails from sea corner to sea corner like a settler walks. */
 export interface BoatView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null }
 export interface ConstructionView {
@@ -53,6 +55,13 @@ export interface PlayerView {
 export interface BuildableSets { roads: number[]; settlements: number[]; cities: number[]; megacities?: number[]; routes?: number[]; boats?: number[];
   /** Sea routes the viewer may still start at no cost (``navigation.segments_per_purchase``). */
   free_routes?: number }
+
+export interface ConflictView {
+  hp?: Record<string, number>;
+  targets?: Record<string, { kind: string; target: number }>;
+  training?: Record<string, { done: number; soldier: boolean }>;
+  plunder?: Record<string, number>;
+}
 
 export interface GameStateView {
   phase: "setup" | "running" | "finished";
@@ -106,6 +115,9 @@ export interface GameStateView {
   party?: { piles?: Record<string, PartyPile> };
   /** Hexes the raider may not enter: a settler stands guard on a corner (``settlers.block_robber``). */
   guard?: { hexes?: number[] };
+  /** War: life of what is damaged ("u<settler>", "road:<edge>", "route:<edge>"), soldiers' targets,
+   * training under way (settler id -> when it is ready) and plunders (vertex -> since). */
+  conflict?: ConflictView;
 }
 
 /** Party mode: ``cards`` of ``resource`` on ``hex``; ``stake``: seat (as a string) -> cards its buildings put there. */
@@ -144,6 +156,8 @@ export type Intent =
   | { a: "pause" }
   | { a: "claim_cards"; token: number }
   | { a: "shelter_settler"; settler: number; inside: boolean }
+  | { a: "train_soldier"; settler: number; soldier: boolean }
+  | { a: "soldier_target"; soldiers: number[]; kind: "road" | "route" | "plunder" | "none"; target?: number | null }
   | { a: "resume" }
   | { a: "bank_trade"; give: ResMap; get: ResMap }
   | { a: "buy_dev_card"; tier?: number }

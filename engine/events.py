@@ -32,7 +32,7 @@ __all__ = [
     "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "RobberChoice", "RobberPlaced", "Hand", "SettlerLanded",
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerSheltered", "SettlerLeft",
     "BoatLaunched", "BoatPath", "BoatStep", "BoatArrived", "ConstructionStarted",
-    "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
+    "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SoldierTraining", "SoldierReady", "SoldierOrders", "AttackStarted", "Combat", "UnitFell", "Plundered", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "LongestSeaRoute", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
     "PartyCards", "PartyTaken", "PartyGone",
@@ -325,6 +325,79 @@ class PieceRemoved(Event):
         if vis.scores is not ScoreVisibility.SHOWN and viewer != self.seat:
             del d["points_after"]
         return d
+
+
+class SoldierTraining(Event):
+    """War: ``settler`` started turning into a soldier (``soldier`` true) or back into a
+    settler; it is ready at ``done_ms`` unless it walks away (``soldier_ready`` never comes)."""
+    k: Literal["soldier_training"] = "soldier_training"
+    settler: int
+    seat: int
+    soldier: bool
+    done_ms: int
+
+
+class SoldierReady(Event):
+    """War: ``settler`` is now a soldier (``soldier`` true) or a settler again; ``cancelled``:
+    it walked away first and stays as it was (a soldier's price is given back)."""
+    k: Literal["soldier_ready"] = "soldier_ready"
+    settler: int
+    seat: int
+    soldier: bool
+    cancelled: bool = False
+
+
+class SoldierOrders(Event):
+    """War: the soldiers' target (``kind`` road / route / plunder with ``target``; none)."""
+    k: Literal["soldier_orders"] = "soldier_orders"
+    seat: int
+    soldiers: list[int]
+    kind: str
+    target: int | None = None
+
+
+class AttackStarted(Event):
+    """War: ``by`` started striking ``seat``'s piece (``kind`` road / route / plunder, the
+    edge or vertex ``target``), so the defender can answer."""
+    k: Literal["attack_started"] = "attack_started"
+    by: int
+    seat: int
+    kind: str
+    target: int
+
+
+class Combat(Event):
+    """War, every tick with blows: the life now of the settlers and soldiers struck
+    (``units``: settler id -> life) and of the pieces struck or repaired (``pieces``:
+    ``"road:<edge>"`` / ``"route:<edge>"`` -> life; full life when repaired)."""
+    k: Literal["combat"] = "combat"
+    units: dict[int, int] = Field(default_factory=dict)
+    pieces: dict[str, int] = Field(default_factory=dict)
+
+
+class UnitFell(Event):
+    """War: a settler or soldier of ``seat`` fell (``by`` struck the last blow); ``settler_left`` follows."""
+    k: Literal["unit_fell"] = "unit_fell"
+    settler: int
+    seat: int
+    by: int
+    soldier: bool
+
+
+class Plundered(Event):
+    """War: ``by``'s soldiers plundered ``seat``'s building on ``vertex`` and took ``lost``.
+    Private to the two players; others get the count (``visibility.hands``)."""
+    k: Literal["plundered"] = "plundered"
+    audience: ClassVar[Literal["public", "private"]] = "public"
+    seat: int
+    by: int
+    vertex: int
+    lost: ResMap
+
+    def public(self, viewer: int | None, vis: VisibilitySettings) -> dict[str, Any] | None:
+        if viewer is not None and viewer in (self.seat, self.by):
+            return self.to_dict()
+        return self._by_hands(vis, "lost")
 
 
 class Guard(Event):
@@ -669,6 +742,7 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerSheltered, SettlerLeft, BoatLaunched, BoatPath,
     BoatStep, BoatArrived, ConstructionStarted, ConstructionCancelled, Built, PieceRemoved, Guard,
+    SoldierTraining, SoldierReady, SoldierOrders, AttackStarted, Combat, UnitFell, Plundered,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, LongestSeaRoute, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
     LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
@@ -680,6 +754,7 @@ AnyEvent = Annotated[
     | SettlerPath
     | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerSheltered | SettlerLeft | BoatLaunched
     | BoatPath | BoatStep | BoatArrived | ConstructionStarted | ConstructionCancelled | Built | PieceRemoved | Guard
+    | SoldierTraining | SoldierReady | SoldierOrders | AttackStarted | Combat | UnitFell | Plundered
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | LongestSeaRoute | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation

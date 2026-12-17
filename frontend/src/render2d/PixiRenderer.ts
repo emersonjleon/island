@@ -7,6 +7,7 @@ import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt 
 import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
+import { conflictLife } from "../state/conflict";
 import { ownGatherNumbers } from "../state/settlers";
 import { agePlayer } from "../state/ages";
 import { known, type GameStore } from "../state/store";
@@ -800,6 +801,14 @@ export class PixiRenderer implements Renderer {
       prog.roundRect(x - 1.5, y - 1.5, w + 3, 9, 4.5).fill({ color: P.OUTLINE, alpha: 0.85 })
         .roundRect(x, y, Math.max(6, w * constructionProgress(c, now)), 6, 3).fill(P.playerColour(store.colourOf(c.seat)));
     }
+    const war = conflictLife(store.settings);
+    for (const [key, hp] of Object.entries(s.conflict?.hp ?? {})) {
+      if (key.startsWith("u")) continue;
+      const [kind, id] = key.split(":");
+      const full = kind === "route" ? war.route : war.road;
+      const p = geo.edgeMid[Number(id)];
+      if (p && hp < full) lifeBar(prog, p.x * UNIT, p.y * UNIT - UNIT * 0.12, UNIT * 0.4, hp / full);
+    }
     const g = this.settlerLayer.clear();
     this.drawBoats(g, store, now);
     const numbers = ownGatherNumbers(store.settings, s, store.seat);
@@ -835,9 +844,25 @@ export class PixiRenderer implements Renderer {
       g.ellipse(x + 2, y + UNIT * 0.14, UNIT * 0.15, UNIT * 0.05).fill({ color: P.SHADOW, alpha: 0.4 });
       g.circle(x, y, UNIT * 0.16).fill(colour).stroke({ width: selected ? 4 : 2, color: selected ? P.HIGHLIGHT : P.OUTLINE });
       g.circle(x - UNIT * 0.05, y - UNIT * 0.06, UNIT * 0.05).fill({ color: 0xffffff, alpha: 0.35 });
-      // A tiny figure on the token: head and shoulders.
-      g.circle(x, y - UNIT * 0.05, UNIT * 0.045).fill(P.OUTLINE);
-      g.ellipse(x, y + UNIT * 0.05, UNIT * 0.075, UNIT * 0.045).fill(P.OUTLINE);
+      if (settler.soldier) {
+        // A soldier: a helmet and a spear across the token.
+        g.moveTo(x - UNIT * 0.1, y + UNIT * 0.11).lineTo(x + UNIT * 0.12, y - UNIT * 0.13).stroke({ width: 3, color: P.OUTLINE });
+        g.poly([x + UNIT * 0.12, y - UNIT * 0.19, x + UNIT * 0.15, y - UNIT * 0.1, x + UNIT * 0.07, y - UNIT * 0.12]).fill(P.OUTLINE);
+        g.arc(x - UNIT * 0.02, y, UNIT * 0.08, Math.PI, 0).fill(P.OUTLINE);
+        g.rect(x - UNIT * 0.11, y - UNIT * 0.005, UNIT * 0.18, UNIT * 0.03).fill(P.OUTLINE);
+      } else {
+        // A tiny figure on the token: head and shoulders.
+        g.circle(x, y - UNIT * 0.05, UNIT * 0.045).fill(P.OUTLINE);
+        g.ellipse(x, y + UNIT * 0.05, UNIT * 0.075, UNIT * 0.045).fill(P.OUTLINE);
+      }
+      const hp = s.conflict?.hp?.[`u${settler.id}`];
+      const full = settler.soldier ? war.soldier : war.settler;
+      if (hp !== undefined && hp < full) lifeBar(g, x, y - UNIT * 0.26, UNIT * 0.34, hp / full);
+      const training = s.conflict?.training?.[String(settler.id)];
+      if (training && war.trainMs > 0) {
+        const share = Math.min(1, Math.max(0, 1 - (training.done - now) / war.trainMs));
+        lifeBar(g, x, y + UNIT * 0.24, UNIT * 0.34, share, P.HIGHLIGHT);
+      }
       if (settler.path.length) {
         let prev = settler.step ? geo.vertex[settler.step.to_v] ?? p : p;
         for (const v of settler.path) {
@@ -1085,4 +1110,11 @@ function drawShield(g: Graphics, x: number, y: number, r: number): void {
   const pts = [x - r, y - r * 0.9, x + r, y - r * 0.9, x + r, y, x, y + r * 1.1, x - r, y];
   g.poly(pts).fill({ color: 0xffffff, alpha: 0.92 }).stroke({ width: 3, color: P.OUTLINE, join: "round" });
   g.moveTo(x, y - r * 0.6).lineTo(x, y + r * 0.6).stroke({ width: 2.5, color: P.OUTLINE });
+}
+
+/** A small bar of life (or progress) centred on ``x``. */
+function lifeBar(g: Graphics, x: number, y: number, w: number, share: number, colour?: number): void {
+  const fill = colour ?? (share > 0.5 ? 0x5cc75c : share > 0.25 ? 0xf0c94f : 0xe0503c);
+  g.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, 8, 4).fill({ color: P.OUTLINE, alpha: 0.85 })
+    .roundRect(x - w / 2, y, Math.max(3, w * share), 5, 2.5).fill(fill);
 }

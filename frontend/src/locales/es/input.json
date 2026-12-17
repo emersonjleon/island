@@ -8,7 +8,11 @@
     "route": "Construir ruta marítima",
     "boat": "Construir lancha pesquera",
     "shelter": "Refugiarse",
-    "unshelter": "Salir del refugio"
+    "unshelter": "Salir del refugio",
+    "soldier": "Entrenar como soldado",
+    "unsoldier": "Volver a colono",
+    "cut": "Cortarlo",
+    "plunder": "Saquear"
   },
   "mode": {
     "robber": "Mover el saqueador",

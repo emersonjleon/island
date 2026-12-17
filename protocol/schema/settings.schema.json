@@ -824,12 +824,179 @@
       "title": "ClockSettings",
       "type": "object"
     },
+    "ConflictMode": {
+      "description": "War variations (war design, WP48/WP49).",
+      "enum": [
+        "peace",
+        "raid",
+        "war"
+      ],
+      "title": "ConflictMode",
+      "type": "string"
+    },
     "ConflictRule": {
       "enum": [
         "first_to_finish"
       ],
       "title": "ConflictRule",
       "type": "string"
+    },
+    "ConflictSettings": {
+      "additionalProperties": false,
+      "description": "War (docs/WAR_PLAN.md). Peace: nothing new. Raid: soldiers cut roads and sea routes\nand plunder buildings. War (later): sieges too. Needs settlers that stay after setup.",
+      "properties": {
+        "army_max": {
+          "default": 8,
+          "description": "Most soldiers per player (they count against the settler cap too).",
+          "label": "settings.conflict.army_max",
+          "maximum": 20,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Army Max",
+          "type": "integer"
+        },
+        "attack_age": {
+          "default": 3,
+          "description": "With ages on, making soldiers and attacking need this age (the Golden Age).",
+          "label": "settings.conflict.attack_age",
+          "maximum": 3,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Attack Age",
+          "type": "integer"
+        },
+        "attack_up_only": {
+          "default": false,
+          "description": "A player may only attack players with at least as many points.",
+          "label": "settings.conflict.attack_up_only",
+          "stage": 1,
+          "title": "Attack Up Only",
+          "type": "boolean"
+        },
+        "min_target_age": {
+          "default": 2,
+          "description": "With ages on, players below this age cannot be attacked.",
+          "label": "settings.conflict.min_target_age",
+          "maximum": 3,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Min Target Age",
+          "type": "integer"
+        },
+        "mode": {
+          "$ref": "#/$defs/ConflictMode",
+          "default": "peace",
+          "label": "settings.conflict.mode",
+          "stage": 1
+        },
+        "plunder_max": {
+          "default": 3,
+          "description": "Cards one plunder takes at most (one per soldier there).",
+          "label": "settings.conflict.plunder_max",
+          "maximum": 20,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Plunder Max",
+          "type": "integer"
+        },
+        "plunder_ms": {
+          "default": 10000,
+          "description": "Time soldiers stay beside an enemy building to plunder it.",
+          "label": "settings.conflict.plunder_ms",
+          "maximum": 3600000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Plunder Ms",
+          "type": "integer"
+        },
+        "reach": {
+          "default": 1,
+          "description": "Edges a soldier reaches: enemies on its corner or this many edges away.",
+          "label": "settings.conflict.reach",
+          "maximum": 3,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Reach",
+          "type": "integer"
+        },
+        "repair_per_roll": {
+          "default": 20,
+          "description": "Life a damaged piece gets back each roll in which nobody struck it.",
+          "label": "settings.conflict.repair_per_roll",
+          "maximum": 1000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Repair Per Roll",
+          "type": "integer"
+        },
+        "road_life": {
+          "default": 50,
+          "label": "settings.conflict.road_life",
+          "maximum": 1000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Road Life",
+          "type": "integer"
+        },
+        "route_life": {
+          "default": 50,
+          "label": "settings.conflict.route_life",
+          "maximum": 1000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Route Life",
+          "type": "integer"
+        },
+        "settler_life": {
+          "default": 20,
+          "label": "settings.conflict.settler_life",
+          "maximum": 1000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Settler Life",
+          "type": "integer"
+        },
+        "soldier_attack": {
+          "default": 5,
+          "label": "settings.conflict.soldier_attack",
+          "maximum": 1000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Soldier Attack",
+          "type": "integer"
+        },
+        "soldier_life": {
+          "default": 50,
+          "label": "settings.conflict.soldier_life",
+          "maximum": 1000,
+          "minimum": 1,
+          "stage": 1,
+          "title": "Soldier Life",
+          "type": "integer"
+        },
+        "tick_ms": {
+          "default": 1000,
+          "description": "Combat time step: every tick each soldier strikes once.",
+          "label": "settings.conflict.tick_ms",
+          "maximum": 60000,
+          "minimum": 100,
+          "stage": 1,
+          "title": "Tick Ms",
+          "type": "integer"
+        },
+        "train_ms": {
+          "default": 10000,
+          "description": "Time a settler needs in an own city or megacity to become a soldier, and back.",
+          "label": "settings.conflict.train_ms",
+          "maximum": 3600000,
+          "minimum": 0,
+          "stage": 1,
+          "title": "Train Ms",
+          "type": "integer"
+        }
+      },
+      "title": "ConflictSettings",
+      "type": "object"
     },
     "Cooldown": {
       "enum": [
@@ -1036,6 +1203,26 @@
           },
           "stage": 3,
           "title": "Settler",
+          "type": "object"
+        },
+        "soldier": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "default": {
+            "fish": 1,
+            "ore": 1,
+            "wool": 1
+          },
+          "description": "Turning a settler into a soldier (war; Emerson, Dec 4, 2026: ore, wool, fish).",
+          "label": "settings.economy.costs.soldier",
+          "propertyNames": {
+            "$ref": "#/$defs/Resource"
+          },
+          "stage": 3,
+          "title": "Soldier",
           "type": "object"
         }
       },
@@ -2928,6 +3115,11 @@
       "label": "settings.clock",
       "stage": 1
     },
+    "conflict": {
+      "$ref": "#/$defs/ConflictSettings",
+      "label": "settings.conflict",
+      "stage": 3
+    },
     "dev_cards": {
       "$ref": "#/$defs/DevCardSettings",
       "label": "settings.dev_cards",
@@ -3018,9 +3210,12 @@
     "clock.host_pause",
     "clock.max_pause_ms",
     "clock.pause_after_seven_ms",
+    "conflict",
+    "conflict.mode=raid",
     "economy.costs.boat",
     "economy.costs.route",
     "economy.costs.settler",
+    "economy.costs.soldier",
     "navigation",
     "party",
     "pieces.boats",
@@ -3072,6 +3267,10 @@
     },
     "BuilderRequired": {
       "always": 3
+    },
+    "ConflictMode": {
+      "raid": 3,
+      "war": 4
     },
     "DiceMode": {
       "deck": 3

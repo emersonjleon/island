@@ -9,6 +9,7 @@ import type { GameStore } from "../state/store";
 import { type Action, type Bindings, comboOf, keymap } from "./bindings";
 import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
+import { warOn } from "../state/conflict";
 import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
 import { builderSpots } from "../state/settlers";
 
@@ -25,7 +26,10 @@ export interface ModeInfo {
   free?: number;
 }
 
-export interface MenuItem { label: BuildChoice | "walk" | "shelter" | "unshelter"; run: () => void }
+export interface MenuItem {
+  label: BuildChoice | "walk" | "shelter" | "unshelter" | "soldier" | "unsoldier" | "cut" | "plunder";
+  run: () => void;
+}
 
 export interface InputOptions {
   store: GameStore;
@@ -302,6 +306,12 @@ export class InputController {
       case "center_selected": this.centerSelected(); break;
       case "fit_view": this.toggleFit(); break;
       case "shelter": this.toggleShelter(this.selectedSettlers()); break;
+      case "soldier": {
+        const sel = this.selectedSettlers().filter((x) => x.boat == null && this.atRest(x));
+        const toSoldier = sel.some((x) => !x.soldier);
+        this.train(sel.filter((x) => !x.soldier === toSoldier), toSoldier);
+        break;
+      }
       default: this.opts.onAction?.(a);
     }
   }
@@ -323,6 +333,29 @@ export class InputController {
     const room = this.shelterRoom(v) - inside;
     return settlers.filter((s) => !s.sheltered && s.boat == null && s.vertex === v && this.atRest(s) && !this.busy(s.id))
       .slice(0, Math.max(0, room));
+  }
+
+  /** War orders offered on a corner: train or untrain the selected settlers standing in an own
+   * city or megacity, or send the selected soldiers to plunder a rival's building. */
+  private warItemsAtVertex(v: number, sel: SettlerView[], items: MenuItem[]): void {
+    const b = this.state?.buildings.find((x) => x.vertex === v);
+    if (!b) return;
+    const me = this.opts.store.seat;
+    const training = this.state?.conflict?.training ?? {};
+    if (b.seat === me && (b.kind === "city" || b.kind === "megacity")) {
+      const here = sel.filter((s) => s.vertex === v && s.boat == null && this.atRest(s) && !training[String(s.id)]);
+      const settlers = here.filter((s) => !s.soldier);
+      const soldiers = here.filter((s) => s.soldier);
+      if (settlers.length) items.push({ label: "soldier", run: () => this.train(settlers, true) });
+      if (soldiers.length) items.push({ label: "unsoldier", run: () => this.train(soldiers, false) });
+    } else if (b.seat !== me) {
+      const soldiers = sel.filter((s) => s.soldier).map((s) => s.id);
+      if (soldiers.length) items.push({ label: "plunder", run: () => this.send({ a: "soldier_target", soldiers, kind: "plunder", target: v }) });
+    }
+  }
+
+  private train(settlers: SettlerView[], soldier: boolean): void {
+    for (const s of settlers) this.send({ a: "train_soldier", settler: s.id, soldier });
   }
 
   /** Shelter key: the selected settlers inside go out; the others go into the building they stand on. */
@@ -898,11 +931,22 @@ export class InputController {
       if (goIn.length) items.push({ label: "shelter", run: () => this.toggleShelter(goIn) });
       const out = sel.filter((s) => s.sheltered && s.vertex === hit.id);
       if (out.length) items.push({ label: "unshelter", run: () => this.toggleShelter(out) });
+      if (warOn(this.opts.store.settings)) this.warItemsAtVertex(hit.id, sel, items);
     } else if (hit?.kind === "edge") {
       const [a, b] = this.opts.store.board!.edges[hit.id]!.v;
       walkTo = dist2(geo.vertex[a]!, world) <= dist2(geo.vertex[b]!, world) ? a : b;
       for (const kind of ["road", "route"] as const) {
         if (this.candidates(kind).includes(hit.id)) items.push({ label: kind, run: () => this.build(kind, hit.id) });
+      }
+      const soldiers = this.selectedSettlers().filter((x) => x.soldier).map((x) => x.id);
+      const me = this.opts.store.seat;
+      if (soldiers.length && warOn(this.opts.store.settings)) {
+        const road = this.state?.roads.find((r) => r.edge === hit.id);
+        const route = this.state?.routes?.find((r) => r.edge === hit.id);
+        const piece = road ? "road" : route ? "route" : null;
+        if (piece && (road ?? route)!.seat !== me) {
+          items.push({ label: "cut", run: () => this.send({ a: "soldier_target", soldiers, kind: piece, target: hit.id }) });
+        }
       }
     } else {
       walkTo = geo.nearestVertex(world, 1);

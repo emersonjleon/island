@@ -2879,3 +2879,98 @@ msgstr "拓荒者可以经过其他玩家的村庄或城市，但不能停在那
 #, python-format
 msgid "Shelter: a settler can go inside your own city (%(city)s) or megacity (%(mega)s). Inside it does not build, gather or guard."
 msgstr "庇护：拓荒者可以进入你自己的城市（%(city)s）或大都市（%(mega)s）。在里面不建造、不采集、不守卫。"
+
+msgid "War"
+msgstr "战争"
+
+msgid "Paid to train a settler as a soldier (war)."
+msgstr "把拓荒者训练成士兵时支付（战争）。"
+
+msgid "Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. Needs settlers that stay on the island."
+msgstr "和平：照常。掠夺：士兵切断道路和海上航线并掠夺建筑，但不摧毁建筑。需要拓荒者留在岛上。"
+
+msgid "Age needed to make soldiers and attack"
+msgstr "训练士兵和攻击所需的时代"
+
+msgid "Only with ages."
+msgstr "仅在有时代时。"
+
+msgid "Players below this age cannot be attacked"
+msgstr "低于此时代的玩家不能被攻击"
+
+msgid "Attack only players with at least your points"
+msgstr "只能攻击分数不低于你的玩家"
+
+msgid "Most soldiers per player"
+msgstr "每位玩家的士兵上限"
+
+msgid "Seconds to train a soldier"
+msgstr "训练士兵的秒数"
+
+msgid "Also to turn a soldier back into a settler."
+msgstr "士兵变回拓荒者也需要这么久。"
+
+msgid "Seconds between blows"
+msgstr "每次攻击间隔秒数"
+
+msgid "Soldier reach (roads)"
+msgstr "士兵攻击范围（道路数）"
+
+msgid "Soldier life"
+msgstr "士兵生命"
+
+msgid "Soldier blow"
+msgstr "士兵攻击力"
+
+msgid "Settler life"
+msgstr "拓荒者生命"
+
+msgid "Road life"
+msgstr "道路生命"
+
+msgid "Sea route life"
+msgstr "海上航线生命"
+
+msgid "Life a damaged road gets back per roll"
+msgstr "受损道路每次掷骰恢复的生命"
+
+msgid "Seconds to plunder a building"
+msgstr "掠夺建筑所需秒数"
+
+msgid "Most resources one plunder takes"
+msgstr "一次掠夺最多拿走的资源"
+
+msgid "One per soldier beside the building."
+msgstr "建筑旁每名士兵拿一张。"
+
+msgid "Peace"
+msgstr "和平"
+
+msgid "Raid"
+msgstr "掠夺"
+
+msgid "War: Raid"
+msgstr "战争：掠夺"
+
+msgid "An option for games where settlers stay on the island (all settings, War). Nobody's buildings are destroyed in a raid."
+msgstr "适用于拓荒者留在岛上的游戏（全部设置，战争）。掠夺时不会摧毁任何建筑。"
+
+#, python-format
+msgid "A settler standing in your own city or megacity trains as a soldier for %(cost)s in %(seconds)s seconds (key K, or right-click the city). It can go back to being a settler the same way, for free."
+msgstr "站在你自己城市或大都市里的拓荒者可以花%(cost)s，用%(seconds)s秒训练成士兵（按K键，或右键点击城市）。也可以用同样方式免费变回拓荒者。"
+
+msgid "Soldiers do not build or gather, but they count for the Largest Population and, together with the knights played, for the Largest Army."
+msgstr "士兵不建造也不采集，但计入最多人口，并与打出的骑士一起计入最大军队。"
+
+#, python-format
+msgid "Every second each soldier strikes the nearest enemy soldier or settler next to it. A soldier has %(life)s life and strikes %(blow)s."
+msgstr "每秒每名士兵攻击身边最近的敌方士兵或拓荒者。士兵有%(life)s点生命，每次攻击%(blow)s。"
+
+msgid "Select your soldiers and right-click a rival's road or sea route to cut it, or a rival's building to plunder it: after a few seconds beside it they take one resource each."
+msgstr "选中你的士兵，右键点击对手的道路或海上航线将其切断，或右键点击对手的建筑进行掠夺：在旁边待几秒后，每名士兵拿走一张资源。"
+
+msgid "A soldier that stops beside the raider chases it to a neighbouring hex nobody guards."
+msgstr "停在掠夺者旁边的士兵会把它赶到一个无人守卫的相邻六边形。"
+
+msgid "With ages, soldiers and attacks need the Golden Age, and players still in the first age cannot be attacked."
+msgstr "有时代时，士兵和攻击需要黄金时代，仍处于第一时代的玩家不能被攻击。"

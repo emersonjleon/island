@@ -132,6 +132,29 @@ export function logLine(
     case "piece_removed": return ev.now_kind
       ? { text: tw("piece_downgraded", { who, kind: kindName(ev.kind), now: kindName(ev.now_kind) }), seat }
       : { text: tw("piece_removed", { who, kind: kindName(ev.kind) }), seat };
+    case "soldier_ready":
+      if (ev.cancelled || seat !== viewer || seat === null) return null;
+      return { text: t(ev.soldier ? "events:soldier_ready_you" : "events:soldier_back_you"), seat };
+    case "attack_started": {
+      const by = ev.by as number;
+      const what = ev.kind === "plunder" ? t("events:war_plunder") : kindName(ev.kind);
+      const victim = seat === null ? "" : name(seat);
+      if (seat === viewer) return { text: t("events:attack_on_you", { who: name(by), kind: what }), seat: by };
+      if (by === viewer) return { text: t("events:attack_by_you", { victim, kind: what }), seat: by };
+      return { text: t("events:attack_started", { who: name(by), victim, kind: what }), seat: by };
+    }
+    case "unit_fell": {
+      const key = ev.soldier ? "unit_fell_soldier" : "unit_fell_settler";
+      return { text: tw(key, { who }), seat };
+    }
+    case "plundered": {
+      const by = ev.by as number;
+      const lost = ev.lost as ResMap | undefined;
+      const res = lost ? formatRes(t, lost) : t("events:cards_count", { count: ev.lost_count ?? 0 });
+      if (seat === viewer) return { text: t("events:plundered_you", { who: name(by), res }), seat: by };
+      if (by === viewer) return { text: t("events:plundered_by_you", { victim: name(seat!), res }), seat: by };
+      return { text: t("events:plundered", { who: name(by), victim: name(seat!), res }), seat: by };
+    }
     case "settler_sheltered":
       return seat !== null && seat === viewer ? { text: t(ev.inside ? "events:sheltered_you" : "events:unsheltered_you"), seat } : null;
     case "construction_cancelled": {
