@@ -11,6 +11,7 @@
       <button type="submit">{% translate "Save changes" %}</button>
       <a href="{% url 'lobby:detail' game.code %}">{% translate "Back to the game" %}</a>
     </div>
+    {% include "lobby/_settings_details.html" %}
   </form>
   {{ presets_data|json_script:"presets-data" }}
   {{ editor_data|json_script:"editor-data" }}

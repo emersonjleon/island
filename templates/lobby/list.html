@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n vite %}
-{% block title %}{% translate "Lobby" %} · {{ block.super }}{% endblock %}
+{% block title %}{% translate "New game" %} · {{ block.super }}{% endblock %}
 {% block content %}
-<h1>{% translate "Lobby" %}</h1>
+<h1>{% translate "New game" %}</h1>
 <p class="muted">{% url 'how_to_play' as help_url %}{% blocktranslate trimmed %}
   New to the island? Read <a href="{{ help_url }}">how to play</a>, then start a game against bots.
 {% endblocktranslate %}</p>
@@ -54,17 +54,16 @@
       </span>
     </div>
     <p class="helptext play-bots-help">{% translate "Play now fills every other seat with bots and starts the game straight away." %}</p>
-    <div class="save-settings">
-      <label for="id_save_name">{% translate "Save these settings as" %}</label>
-      <span class="save-row">
-        <input type="text" id="id_save_name" name="save_name" maxlength="40" placeholder="{% translate 'Name for these settings' %}" value="{{ save_name }}">
-        <button type="submit" name="save_as" value="1" class="secondary">{% translate "Save to My settings" %}</button>
-      </span>
+    <div class="save-as">
+      <label for="id_save_name" class="visually-hidden">{% translate "Save these settings as" %}</label>
+      <input type="text" id="id_save_name" name="save_name" maxlength="40" placeholder="{% translate 'Name for these settings' %}" value="{{ save_name }}">
+      <button type="submit" name="save_as" value="1" class="secondary">{% translate "Save to My settings" %}</button>
     </div>
+
+    {% include "lobby/_settings_details.html" %}
   </form>
   {{ presets_data|json_script:"presets-data" }}
   {{ editor_data|json_script:"editor-data" }}
 </section>
-{% include "chat/_social_chat.html" %}
 {% endblock %}
-{% block scripts %}{% vite_entry "create" %}{% vite_entry "social" %}{% endblock %}
+{% block scripts %}{% vite_entry "create" %}{% endblock %}

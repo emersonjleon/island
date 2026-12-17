@@ -85,7 +85,8 @@ class EditorFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Game.objects.exists())
         self.assertIn("dev_cards.road_building_roads", response.context["form"].editor_errors)
-        self.assertTrue(response.context["editor_open"])
+        opened = [g["key"] for g in response.context["rule_sections"] if g["open"]]
+        self.assertEqual(opened, ["dev_cards"])
 
     def test_settings_that_do_not_fit_together(self):
         response = self.post({"s:setup.settlements": "6"})  # more than the 5 settlement pieces

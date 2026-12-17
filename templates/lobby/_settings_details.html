@@ -1,0 +1,50 @@
+{% load i18n %}    <details class="preset-stats" id="stats-box">
+      <summary>{% translate "This game" %}</summary>
+      <p class="helptext custom-only">{% translate "In Custom you can change the values right here; the full list of rules is below." %}</p>
+      <dl class="stats-list" id="preset-stats" data-yes="{% translate 'Yes' %}" data-no="{% translate 'No' %}">
+        {% for label, value, knobs in chosen_stats %}
+        <dt>{{ label }}</dt><dd data-stat="{{ knobs }}"><span class="stat-text" data-knobs="{{ knobs }}">{{ value }}</span></dd>
+        {% endfor %}
+      </dl>
+    </details>
+
+    <div class="custom-settings" id="custom-settings">
+      <h3>{% translate "Custom rules" %}</h3>
+      <section class="start-from">
+        <h4>{% translate "Start from" %}</h4>
+        <div class="start-chips" role="group" aria-label="{% translate 'Start from' %}">
+          {% for p in base_choices %}
+          <button type="button" class="start-chip{% if p.selected %} selected{% endif %}{% if p.new %} new{% endif %}" data-base-choice="{{ p.name }}" aria-pressed="{% if p.selected %}true{% else %}false{% endif %}" title="{{ p.description }}">
+            {{ p.label }}
+          </button>
+          {% endfor %}
+        </div>
+        {% if max_saved %}
+        <h4>{% translate "My settings" %} <span class="muted">{{ saved_settings|length }}/{{ max_saved }}</span></h4>
+        {% if saved_settings %}
+        <ul class="saved-chips" id="my-settings">
+          {% for row in saved_settings %}
+          <li class="saved-chip{% if row.active %} active{% endif %}">
+            <a href="{{ row.use_url }}"{% if row.active %} aria-current="true"{% endif %} title="{% translate 'Use these settings' %}">
+              <span class="saved-name">{{ row.saved.name }}</span>
+              <span class="saved-type">{{ row.saved.preset_label }}</span>
+            </a>
+            <button type="submit" formaction="{% url 'lobby:delete_saved' row.saved.pk %}" formnovalidate class="chip-delete" aria-label="{% blocktranslate with name=row.saved.name %}Delete {{ name }}{% endblocktranslate %}" title="{% translate 'Delete' %}">×</button>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="helptext">{% translate "Save the rules you like with the box above to use them again with one click." %}</p>
+        {% endif %}
+        {% endif %}
+        <p class="helptext">{% blocktranslate trimmed %}
+          Starting from <b data-base-label>{{ base_label }}</b>. Blank fields keep its value, shown in grey.
+        {% endblocktranslate %}</p>
+      </section>
+      {% for group in rule_sections %}
+      <details class="rule-section" data-section="{{ group.key }}"{% if group.open %} open{% endif %}>
+        <summary>{{ group.label }}</summary>
+        {% if group.sections %}{% include "lobby/_editor_group.html" %}{% endif %}
+      </details>
+      {% endfor %}
+    </div>

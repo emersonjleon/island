@@ -10,7 +10,7 @@
     {% endblocktranslate %}</p>
     <p class="cta">
     {% if user.is_authenticated %}
-      <a class="button gold" href="{% url 'lobby:list' %}">{% translate "Go to the lobby" %}</a>
+      <a class="button gold" href="{% url 'lobby:list' %}">{% translate "Start a new game" %}</a>
     {% else %}
       <a class="button gold" href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a>
       <a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a>

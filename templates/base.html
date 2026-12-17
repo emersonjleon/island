@@ -1,4 +1,4 @@
-{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+{% load i18n static vite %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}"{% if user.gender %} data-gender="{{ user.gender }}"{% endif %}>
 <head>
   <meta charset="utf-8">
@@ -18,7 +18,7 @@
   <header class="site-header">
     <a class="brand" href="{% url 'home' %}"><img class="brand-mark" src="{% static 'img/logo.svg' %}" alt="" width="38" height="38"><span class="brand-name">{% translate "Ages of the Island" %}</span></a>
     <nav class="site-nav">
-      <a href="{% url 'lobby:list' %}">{% translate "Lobby" %}</a>
+      <a href="{% url 'lobby:list' %}">{% translate "New game" %}</a>
       <a href="{% url 'how_to_play' %}">{% translate "How to play" %}</a>
       {% if user.is_authenticated %}
         {% if user.is_developer %}<a href="{% url 'accounts:dev_overview' %}">{% translate "Developer" %}</a>{% endif %}
@@ -50,5 +50,7 @@
   <main class="{% block main_class %}page{% endblock %}">{% block content %}{% endblock %}</main>
   <script src="{% static 'js/password-toggle.js' %}" data-show="{% translate 'Show password' %}" data-hide="{% translate 'Hide password' %}" defer></script>
   {% block scripts %}{% endblock %}
+  {# The site-wide chat button, on every page for logged-in players; the game page has its own chat. #}
+  {% block social_chat %}{% if user.is_authenticated %}{% include "chat/_social_chat.html" %}{% vite_entry "social" %}{% endif %}{% endblock %}
 </body>
 </html>

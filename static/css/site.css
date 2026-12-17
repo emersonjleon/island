@@ -177,9 +177,10 @@ table.seats td .button, table.seats td button { padding: 4px 12px; font-size: 0.
 .lobby-actions > p { flex-basis: 100%; margin: 0; }
 .game-code { display: inline-block; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 0.12em;
   padding: 0 12px; border-radius: 10px; background: var(--panel); border: 2px dashed var(--gold); }
-.settings-summary { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; }
-.settings-summary dt { color: var(--muted); }
-.settings-summary dd { margin: 0; font-weight: 600; }
+/* Game summary: the label wraps, the value stays on one line at the right. */
+.settings-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: baseline; }
+.settings-summary dt { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.settings-summary dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Create-game form: game type cards, a live summary, and the custom rules. */
 .create-form fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
 .create-form legend { font-weight: 600; font-size: 0.95rem; padding: 0; margin-bottom: 6px; }
@@ -249,7 +250,6 @@ table.seats td .button, table.seats td button { padding: 4px 12px; font-size: 0.
 #lobby-seats > p.error { color: var(--error); font-weight: 600; margin: 0 0 8px; }
 .settings-summary .settings-note { grid-column: 1 / -1; font-weight: normal; font-size: 0.85rem; }
 @media (max-width: 480px) {
-  .settings-summary { grid-template-columns: 1fr auto; }
   .preset-picker { grid-template-columns: 1fr 1fr; gap: 8px; }
   .preset-card { padding: 10px; }
   .preset-desc { font-size: 0.8rem; }
@@ -315,7 +315,13 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 @media (max-width: 520px) { .rules-table th, .rules-table td { padding: 5px 4px; font-size: 0.9rem; } }
 
 /* All settings (custom games) */
-.feature-settings .editor-group > legend { display: none; }
+.rule-section .editor-group > legend { display: none; }
+.rule-section > .editor-group { margin-top: 10px; }
+.custom-settings > h3 { margin-top: 18px; }
+.editor-rows .knob { min-width: 0; gap: 3px; }
+.editor-rows .knob label { font-size: 0.88rem; }
+.stacked .editor-rows .knob input:not([type="checkbox"]) { padding: 7px 9px; }
+.editor-rows .knob-check { align-self: center; }
 .editor-group { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
 .editor-group > legend { font-family: var(--font-display); font-weight: 700; color: var(--accent-strong); margin-bottom: 4px; }
 .editor-group h4 { margin: 10px 0 4px; font-size: 0.9rem; color: var(--muted); }
@@ -330,10 +336,14 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 .editor-row.has-error input, .editor-row.has-error select { border-color: var(--error); }
 
 /* Saved settings */
-.game-settings-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 14px 0; }
-.save-settings { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 18rem; }
-.save-settings input { flex: 1 1 10rem; min-width: 0; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--bg); color: var(--fg); font: inherit; }
+/* "Save to My settings": one compact row, a name box and its button. */
+.game-settings-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between; margin: 12px 0; }
+.page > section.game-settings-actions { padding: 10px 14px; }
+.save-as { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; flex: 1 1 20rem; max-width: 30rem; }
+.stacked > .save-as { flex-direction: row; margin-top: 10px; }
+.save-as input { flex: 1 1 10rem; width: auto; min-width: 0; height: auto; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--fg); font: inherit; font-size: 0.9rem; }
+.save-as button { flex: none; padding: 7px 12px; font-size: 0.9rem; white-space: nowrap; }
 .saved-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .saved-chip { display: inline-flex; align-items: stretch; border: 1px solid var(--border); border-radius: 999px;
   background: var(--bg); overflow: hidden; max-width: 100%; }
@@ -346,10 +356,6 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 .saved-chip .chip-delete { background: none; border: 0; box-shadow: none; color: var(--muted); padding: 0 12px 0 8px;
   border-radius: 0; font-size: 1.1rem; line-height: 1; }
 .saved-chip .chip-delete:hover { color: var(--error); filter: none; }
-.save-settings { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
-.save-settings label { font-weight: 600; font-size: 0.95rem; }
-.save-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.save-row input { flex: 1 1 12rem; min-width: 0; }
 
 /* Custom rules: "Start from" at the top, then one collapsible section per topic. */
 .start-from { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }

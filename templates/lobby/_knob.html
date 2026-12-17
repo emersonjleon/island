@@ -1,0 +1,10 @@
+<div class="knob{% if field.field.knob.boolean %} knob-check{% endif %}">
+  {% if field.field.knob.boolean %}
+    <label>{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+  {{ field.errors }}
+</div>
