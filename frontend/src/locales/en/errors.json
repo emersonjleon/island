@@ -21,7 +21,8 @@
     "settler_busy": "That settler is busy building",
     "setup_limit": "You have already placed all your setup pieces of that kind",
     "setup_unfinished": "Finish your setup buildings first",
-    "unknown_construction": "That construction no longer exists"
+    "unknown_construction": "That construction no longer exists",
+    "soldier": "Soldiers don't build: use a settler"
   },
   "command": {
     "invalid": "The server didn't understand that order",
@@ -168,5 +169,19 @@
     "busy": "That settler is busy: it must stand still and not be building",
     "inside": "That settler is already inside",
     "not_inside": "That settler is not inside a building"
+  },
+  "conflict": {
+    "peace": "This game is played in peace: there are no soldiers",
+    "too_early": "Soldiers and attacks need age {{age}}",
+    "not_in_city": "A settler trains in one of your own cities or megacities",
+    "busy": "That settler is busy: it must stand still and not be building",
+    "training": "That settler is already training",
+    "army_max": "You already have the most soldiers allowed ({{max}})",
+    "cannot_afford": "You can't afford a soldier",
+    "already": "That settler is already a soldier",
+    "not_soldier": "Only soldiers can do that",
+    "no_target": "There is nothing there to attack",
+    "not_attackable": "That player can't be attacked now",
+    "unreachable": "Your soldiers can't get there"
   }
 }

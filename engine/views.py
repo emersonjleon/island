@@ -84,6 +84,8 @@ def _settler_view(s: Settler, own: bool = True) -> dict[str, Any]:
         d["boat"] = s.boat      # aboard this boat
     if s.sheltered:
         d["sheltered"] = True   # inside its own building (rules.shelter)
+    if s.soldier:
+        d["soldier"] = True     # a soldier (rules.conflict)
     return d
 
 
@@ -277,6 +279,15 @@ def _place_filter(state: GameState, ev: Event, d: dict[str, Any], viewer: int | 
         return None
     if k == "boat_step":
         return d if sight.edge_seen(gb, seen, d["edge"]) else None
+    if k == "combat":
+        units = {u: hp for u, hp in d["units"].items()
+                 if (st := state.settlers.get(int(u))) is None or st.seat == viewer or sight.vertex_seen(gb, seen, st.vertex)}
+        pieces = {p: hp for p, hp in d["pieces"].items() if sight.edge_seen(gb, seen, int(p.split(":")[1]))}
+        return {**d, "units": units, "pieces": pieces} if units or pieces else None
+    if k == "attack_started" and d["seat"] != viewer and d["by"] != viewer:
+        ok = (sight.vertex_seen(gb, seen, d["target"]) if d["kind"] == "plunder"
+              else sight.edge_seen(gb, seen, d["target"]))
+        return d if ok else None
     if k == "guard":
         return {**d, "hexes": [h for h in d["hexes"] if h in seen]}
     if k in ("piece_removed",):
@@ -284,6 +295,11 @@ def _place_filter(state: GameState, ev: Event, d: dict[str, Any], viewer: int | 
         ok = (sight.edge_seen(gb, seen, d["target"]) if kind in (BuildKind.ROAD, BuildKind.ROUTE)
               else sight.vertex_seen(gb, seen, d["target"]))
         return d if ok else None
+    if k in ("soldier_training", "soldier_ready"):
+        st = state.settlers.get(d["settler"])
+        return d if st is not None and sight.vertex_seen(gb, seen, st.vertex) else None
+    if k == "soldier_orders":
+        return None
     if k in ("boat_launched", "boat_arrived", "settler_boarded", "settler_ashore", "settler_sheltered"):
         return d if sight.vertex_seen(gb, seen, d["vertex"]) else None
     if k in ("construction_started", "built"):

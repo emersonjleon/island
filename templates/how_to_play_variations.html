@@ -6,7 +6,7 @@
 {% include "how_to_play_tabs.html" with active="variations" %}
 <nav class="toc" aria-label="{% translate 'Contents' %}">
   <a href="#ages">{% translate "Ages" %}</a> · <a href="#settlers">{% translate "Settlers" %}</a> ·
-  <a href="#fog">{% translate "Hidden island" %}</a> · <a href="#party">{% translate "Party" %}</a> · <a href="#more">{% translate "More rules" %}</a>
+  <a href="#fog">{% translate "Hidden island" %}</a> · <a href="#party">{% translate "Party" %}</a> · <a href="#war">{% translate "War" %}</a> · <a href="#more">{% translate "More rules" %}</a>
 </nav>
 <p class="muted">{% blocktranslate trimmed %}
   Pick them under Custom when you create a game. Everything from the classic game still applies; these rules are added on top.
@@ -134,6 +134,23 @@
     <li>{% translate "<strong>Extra</strong> (the default): your buildings also produce for you as usual, and the cards on the hexes come on top." %}</li>
     <li>{% translate "<strong>Shared</strong>: your buildings add their cards to the pile on the hex. There you take it all in one click; the others take only one card per click, so if you are slow they can still take everything. A city pays you one card straight away and puts the other on the pile." %}</li>
     <li>{% translate "<strong>Party with settlers</strong>: settlers stay on the island. Clicking the cards sends your fastest free settler there; it takes them when it reaches a corner of the hex." %}</li>
+  </ul>
+</section>
+
+<section id="war">
+  <h2>{% translate "War: Raid" %}</h2>
+  <p>{% translate "An option for games where settlers stay on the island (all settings, War). Nobody's buildings are destroyed in a raid." %}</p>
+  <ul>
+    <li>{% blocktranslate trimmed with cost=soldier_cost seconds=war.train_seconds %}
+      A settler standing in your own city or megacity trains as a soldier for {{ cost }} in {{ seconds }} seconds (key K, or right-click the city). It can go back to being a settler the same way, for free.
+    {% endblocktranslate %}</li>
+    <li>{% translate "Soldiers do not build or gather, but they count for the Largest Population and, together with the knights played, for the Largest Army." %}</li>
+    <li>{% blocktranslate trimmed with life=war.soldier_life blow=war.soldier_attack %}
+      Every second each soldier strikes the nearest enemy soldier or settler next to it. A soldier has {{ life }} life and strikes {{ blow }}.
+    {% endblocktranslate %}</li>
+    <li>{% translate "Select your soldiers and right-click a rival's road or sea route to cut it, or a rival's building to plunder it: after a few seconds beside it they take one resource each." %}</li>
+    <li>{% translate "A soldier that stops beside the raider chases it to a neighbouring hex nobody guards." %}</li>
+    <li>{% translate "With ages, soldiers and attacks need the Golden Age, and players still in the first age cannot be attacked." %}</li>
   </ul>
 </section>
 

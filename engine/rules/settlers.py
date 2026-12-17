@@ -112,9 +112,9 @@ def gather_numbers(state: GameState, settler_id: int) -> list[int]:
 
 
 def settler_at_work(state: GameState, settler_id: int) -> int | None:
-    """The settler's corner when it can gather: at rest and not building; else None."""
+    """The settler's corner when it can gather: at rest, not building and not a soldier; else None."""
     v = movement.settler_at_rest(state, settler_id)
-    if v is None or any(c.builder == settler_id for c in state.constructions.values()):
+    if v is None or state.settlers[settler_id].soldier or any(c.builder == settler_id for c in state.constructions.values()):
         return None
     return v
 

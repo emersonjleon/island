@@ -21,7 +21,8 @@
     "settler_busy": "Ese colono está ocupado construyendo",
     "setup_limit": "Ya colocaste todas tus piezas de preparación de ese tipo",
     "setup_unfinished": "Primero termina tus edificios de preparación",
-    "unknown_construction": "Esa construcción ya no existe"
+    "unknown_construction": "Esa construcción ya no existe",
+    "soldier": "Los soldados no construyen: usa un colono"
   },
   "command": {
     "invalid": "El servidor no entendió esa orden",
@@ -168,5 +169,19 @@
     "busy": "Ese colono está ocupado: debe estar quieto y sin construir",
     "inside": "Ese colono ya está adentro",
     "not_inside": "Ese colono no está dentro de un edificio"
+  },
+  "conflict": {
+    "peace": "Esta partida se juega en paz: no hay soldados",
+    "too_early": "Los soldados y los ataques piden la edad {{age}}",
+    "not_in_city": "Un colono se entrena en una de tus ciudades o megaciudades",
+    "busy": "Ese colono está ocupado: debe estar quieto y sin construir",
+    "training": "Ese colono ya se está entrenando",
+    "army_max": "Ya tienes el máximo de soldados ({{max}})",
+    "cannot_afford": "No te alcanza para un soldado",
+    "already": "Ese colono ya es soldado",
+    "not_soldier": "Solo los soldados pueden hacer eso",
+    "no_target": "Ahí no hay nada que atacar",
+    "not_attackable": "A ese jugador no se le puede atacar ahora",
+    "unreachable": "Tus soldados no pueden llegar ahí"
   }
 }

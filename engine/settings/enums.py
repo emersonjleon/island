@@ -11,7 +11,7 @@ from enum import Enum, StrEnum
 __all__ = [
     "Resource", "Terrain", "TERRAIN_RESOURCE", "PRODUCING_TERRAINS", "BuildKind", "DevCardKind",
     "SeatOrder", "BoardShape", "BoardLayout", "RobberStart", "DiceMode", "StartTrigger",
-    "ShortageRule", "ConflictRule", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding",
+    "ShortageRule", "ConflictRule", "ConflictMode", "SetupMode", "MoveOnSeven", "SevenMover", "AdjacencyTiming", "Rounding",
     "Landing", "BuilderRequired", "SpawnAt", "MapVisibility", "InfoVisibility",
     "ScoreVisibility", "ProductionLog", "TradeOffers", "Cooldown",
     "STAGE_LATER", "LATER_STAGE_VALUES", "value_stage", "IslandLayout", "PartyLoot",
@@ -136,6 +136,13 @@ class ConflictRule(StrEnum):
     FIRST_TO_FINISH = "first_to_finish"
 
 
+class ConflictMode(StrEnum):
+    """War variations (war design, WP48/WP49)."""
+    PEACE = "peace"
+    RAID = "raid"
+    WAR = "war"
+
+
 class SetupMode(StrEnum):
     SETTLERS = "settlers"
     SNAKE_CLICK = "snake_click"
@@ -226,6 +233,7 @@ LATER_STAGE_VALUES: dict[type[Enum], dict[str, int]] = {
                     MapVisibility.LIVE_FOG.value: 3},
     ScoreVisibility: {ScoreVisibility.HIDDEN_UNTIL_END.value: 3},
     TradeOffers: {TradeOffers.PRIVATE.value: 3},
+    ConflictMode: {ConflictMode.RAID.value: 3, ConflictMode.WAR.value: 4},
 }
 """Enum type -> {value: stage} for values arriving later than the field holding them.
 

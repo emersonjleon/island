@@ -21,7 +21,8 @@
     "settler_busy": "那个拓荒者正在忙着建造",
     "setup_limit": "你已经放完了这种准备阶段的棋子",
     "setup_unfinished": "请先完成准备阶段的建筑",
-    "unknown_construction": "那个建筑工地已经不存在了"
+    "unknown_construction": "那个建筑工地已经不存在了",
+    "soldier": "士兵不建造：请用拓荒者"
   },
   "command": {
     "invalid": "服务器无法理解该指令",
@@ -168,5 +169,19 @@
     "busy": "那个拓荒者正忙：必须静止且没有在建造",
     "inside": "那个拓荒者已经在里面了",
     "not_inside": "那个拓荒者不在建筑里"
+  },
+  "conflict": {
+    "peace": "这局是和平模式：没有士兵",
+    "too_early": "士兵和攻击需要第{{age}}时代",
+    "not_in_city": "拓荒者要在你自己的城市或大都市里训练",
+    "busy": "那个拓荒者正忙：必须静止且没有在建造",
+    "training": "那个拓荒者已经在训练了",
+    "army_max": "你的士兵已达上限（{{max}}）",
+    "cannot_afford": "你买不起士兵",
+    "already": "那个拓荒者已经是士兵了",
+    "not_soldier": "只有士兵能这样做",
+    "no_target": "那里没有可攻击的东西",
+    "not_attackable": "现在不能攻击那个玩家",
+    "unreachable": "你的士兵到不了那里"
   }
 }

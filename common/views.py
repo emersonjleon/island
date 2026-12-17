@@ -67,6 +67,7 @@ def _variant_rules() -> dict:
     ss = settlers.settlers
     both = load_preset("ages_settlers")
     explorer = load_preset("explorer")
+    war = load_preset("settlers", {"conflict": {"mode": "raid"}})
     return {
         "ages": ages,
         "age_steps": steps,
@@ -80,4 +81,7 @@ def _variant_rules() -> dict:
         "both": both,
         "explorer": explorer,
         "friendly": load_preset("friendly"),
+        "soldier_cost": _cost(war.economy.costs.soldier),
+        "war": {"train_seconds": war.conflict.train_ms // MS_PER_SECOND, "soldier_life": war.conflict.soldier_life,
+                "soldier_attack": war.conflict.soldier_attack},
     }

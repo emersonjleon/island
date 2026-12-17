@@ -129,6 +129,47 @@
       "title": "AgeReached",
       "type": "object"
     },
+    "AttackStarted": {
+      "additionalProperties": false,
+      "description": "War: ``by`` started striking ``seat``'s piece (``kind`` road / route / plunder, the\nedge or vertex ``target``), so the defender can answer.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "by": {
+          "title": "By",
+          "type": "integer"
+        },
+        "k": {
+          "const": "attack_started",
+          "default": "attack_started",
+          "title": "K",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "target": {
+          "title": "Target",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "by",
+        "seat",
+        "kind",
+        "target"
+      ],
+      "title": "AttackStarted",
+      "type": "object"
+    },
     "BoatArrived": {
       "additionalProperties": false,
       "properties": {
@@ -444,6 +485,41 @@
         "next_roll_at"
       ],
       "title": "ClockStarted",
+      "type": "object"
+    },
+    "Combat": {
+      "additionalProperties": false,
+      "description": "War, every tick with blows: the life now of the settlers and soldiers struck\n(``units``: settler id -> life) and of the pieces struck or repaired (``pieces``:\n``\"road:<edge>\"`` / ``\"route:<edge>\"`` -> life; full life when repaired).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "combat",
+          "default": "combat",
+          "title": "K",
+          "type": "string"
+        },
+        "pieces": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Pieces",
+          "type": "object"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Units",
+          "type": "object"
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "title": "Combat",
       "type": "object"
     },
     "ConstructionCancelled": {
@@ -1630,6 +1706,53 @@
       "title": "PieceRemoved",
       "type": "object"
     },
+    "Plundered": {
+      "additionalProperties": false,
+      "description": "War: ``by``'s soldiers plundered ``seat``'s building on ``vertex`` and took ``lost``.\nPrivate to the two players; others get the count (``visibility.hands``).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "by": {
+          "title": "By",
+          "type": "integer"
+        },
+        "k": {
+          "const": "plundered",
+          "default": "plundered",
+          "title": "K",
+          "type": "string"
+        },
+        "lost": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Resource"
+          },
+          "title": "Lost",
+          "type": "object"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "seat",
+        "by",
+        "vertex",
+        "lost"
+      ],
+      "title": "Plundered",
+      "type": "object"
+    },
     "Points": {
       "additionalProperties": false,
       "description": "With ``visibility.scores = hidden_until_end`` only the player gets their own score\n(everyone sees all scores in ``GameOver``).",
@@ -2355,6 +2478,139 @@
       "title": "Sight",
       "type": "object"
     },
+    "SoldierOrders": {
+      "additionalProperties": false,
+      "description": "War: the soldiers' target (``kind`` road / route / plunder with ``target``; none).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "soldier_orders",
+          "default": "soldier_orders",
+          "title": "K",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "soldiers": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Soldiers",
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "at",
+        "seat",
+        "soldiers",
+        "kind"
+      ],
+      "title": "SoldierOrders",
+      "type": "object"
+    },
+    "SoldierReady": {
+      "additionalProperties": false,
+      "description": "War: ``settler`` is now a soldier (``soldier`` true) or a settler again; ``cancelled``:\nit walked away first and stays as it was (a soldier's price is given back).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "cancelled": {
+          "default": false,
+          "title": "Cancelled",
+          "type": "boolean"
+        },
+        "k": {
+          "const": "soldier_ready",
+          "default": "soldier_ready",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "soldier": {
+          "title": "Soldier",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "soldier"
+      ],
+      "title": "SoldierReady",
+      "type": "object"
+    },
+    "SoldierTraining": {
+      "additionalProperties": false,
+      "description": "War: ``settler`` started turning into a soldier (``soldier`` true) or back into a\nsettler; it is ready at ``done_ms`` unless it walks away (``soldier_ready`` never comes).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "done_ms": {
+          "title": "Done Ms",
+          "type": "integer"
+        },
+        "k": {
+          "const": "soldier_training",
+          "default": "soldier_training",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "soldier": {
+          "title": "Soldier",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "soldier",
+        "done_ms"
+      ],
+      "title": "SoldierTraining",
+      "type": "object"
+    },
     "StartingMaterials": {
       "additionalProperties": false,
       "properties": {
@@ -2487,6 +2743,47 @@
       ],
       "title": "Traded",
       "type": "object"
+    },
+    "UnitFell": {
+      "additionalProperties": false,
+      "description": "War: a settler or soldier of ``seat`` fell (``by`` struck the last blow); ``settler_left`` follows.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "by": {
+          "title": "By",
+          "type": "integer"
+        },
+        "k": {
+          "const": "unit_fell",
+          "default": "unit_fell",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "settler": {
+          "title": "Settler",
+          "type": "integer"
+        },
+        "soldier": {
+          "title": "Soldier",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "settler",
+        "seat",
+        "by",
+        "soldier"
+      ],
+      "title": "UnitFell",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -2494,6 +2791,7 @@
       "age_advance_cancelled": "#/$defs/AgeAdvanceCancelled",
       "age_advance_started": "#/$defs/AgeAdvanceStarted",
       "age_reached": "#/$defs/AgeReached",
+      "attack_started": "#/$defs/AttackStarted",
       "boat_arrived": "#/$defs/BoatArrived",
       "boat_launched": "#/$defs/BoatLaunched",
       "boat_path": "#/$defs/BoatPath",
@@ -2501,6 +2799,7 @@
       "buildable": "#/$defs/Buildable",
       "built": "#/$defs/Built",
       "clock_started": "#/$defs/ClockStarted",
+      "combat": "#/$defs/Combat",
       "construction_cancelled": "#/$defs/ConstructionCancelled",
       "construction_started": "#/$defs/ConstructionStarted",
       "dev_card_bought": "#/$defs/DevCardBought",
@@ -2523,6 +2822,7 @@
       "party_gone": "#/$defs/PartyGone",
       "party_taken": "#/$defs/PartyTaken",
       "piece_removed": "#/$defs/PieceRemoved",
+      "plundered": "#/$defs/Plundered",
       "points": "#/$defs/Points",
       "produced": "#/$defs/Produced",
       "resigned": "#/$defs/Resigned",
@@ -2542,9 +2842,13 @@
       "settlers_gathered": "#/$defs/SettlersGathered",
       "setup_complete": "#/$defs/SetupComplete",
       "sight": "#/$defs/Sight",
+      "soldier_orders": "#/$defs/SoldierOrders",
+      "soldier_ready": "#/$defs/SoldierReady",
+      "soldier_training": "#/$defs/SoldierTraining",
       "starting_materials": "#/$defs/StartingMaterials",
       "starting_resources": "#/$defs/StartingResources",
-      "traded": "#/$defs/Traded"
+      "traded": "#/$defs/Traded",
+      "unit_fell": "#/$defs/UnitFell"
     },
     "propertyName": "k"
   },
@@ -2623,6 +2927,27 @@
     },
     {
       "$ref": "#/$defs/Guard"
+    },
+    {
+      "$ref": "#/$defs/SoldierTraining"
+    },
+    {
+      "$ref": "#/$defs/SoldierReady"
+    },
+    {
+      "$ref": "#/$defs/SoldierOrders"
+    },
+    {
+      "$ref": "#/$defs/AttackStarted"
+    },
+    {
+      "$ref": "#/$defs/Combat"
+    },
+    {
+      "$ref": "#/$defs/UnitFell"
+    },
+    {
+      "$ref": "#/$defs/Plundered"
     },
     {
       "$ref": "#/$defs/SetupComplete"

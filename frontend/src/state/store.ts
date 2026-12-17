@@ -3,7 +3,7 @@
 // imports, so a later 3D renderer reuses it unchanged.
 import type {
   BoardMsg, BoardParts, BuildKind, ConstructionView, DevCardKind, DevCardsPlayer, DevCardsView, GameEvent, GameStateView, PlayerView,
-  BoatView, ResMap, Resource, ServerMsg, SettlerView, StatsView,
+  BoatView, ConflictView, ResMap, Resource, ServerMsg, SettlerView, StatsView,
 } from "../protocol/types";
 import { EDGE_KINDS } from "../protocol/types";
 import { applyAgeEvent } from "./ages";
@@ -364,6 +364,36 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       if (s) s.sheltered = ev.inside === true;
       break;
     }
+    case "soldier_training": {
+      const c = conflictOf(state);
+      c.training![String(ev.settler)] = { done: num(ev.done_ms), soldier: ev.soldier === true };
+      break;
+    }
+    case "soldier_ready": {
+      const c = conflictOf(state);
+      delete c.training![String(ev.settler)];
+      const s = settler(state, num(ev.settler));
+      if (s && !ev.cancelled) {
+        s.soldier = ev.soldier === true;
+        delete c.hp![`u${s.id}`];
+        delete c.targets![String(s.id)];
+      }
+      break;
+    }
+    case "soldier_orders": {
+      const c = conflictOf(state);
+      for (const id of ev.soldiers as number[]) {
+        if (ev.kind === "none") delete c.targets![String(id)];
+        else c.targets![String(id)] = { kind: String(ev.kind), target: num(ev.target) };
+      }
+      break;
+    }
+    case "combat": {
+      const c = conflictOf(state);
+      for (const [id, hp] of Object.entries((ev.units ?? {}) as Record<string, number>)) c.hp![`u${id}`] = hp;
+      for (const [key, hp] of Object.entries((ev.pieces ?? {}) as Record<string, number>)) c.hp![key] = hp;
+      break;
+    }
     case "guard":
       state.guard = { hexes: ev.hexes as number[] };
       break;
@@ -371,6 +401,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       const kind = ev.kind as BuildKind;
       const target = num(ev.target);
       const seat = num(ev.seat);
+      if (state.conflict?.hp) delete state.conflict.hp[`${kind}:${target}`];
       if (kind === "road") state.roads = state.roads.filter((r) => r.edge !== target);
       else if (kind === "route") state.routes = (state.routes ?? []).filter((r) => r.edge !== target);
       else {
@@ -386,6 +417,11 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
     }
     case "settler_left": {
       const id = num(ev.settler);
+      if (state.conflict) {
+        delete state.conflict.hp?.[`u${id}`];
+        delete state.conflict.targets?.[String(id)];
+        delete state.conflict.training?.[String(id)];
+      }
       state.settlers = state.settlers.filter((s) => s.id !== id);
       const p = state.players.find((x) => x.seat === num(ev.seat));
       if (p) p.settlers = p.settlers.filter((x) => x !== id);
@@ -479,6 +515,14 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       break;
   }
   if (state.phase === "setup" && state.clock_started) state.phase = "running";
+}
+
+function conflictOf(state: GameStateView): ConflictView {
+  state.conflict ??= {};
+  state.conflict.hp ??= {};
+  state.conflict.targets ??= {};
+  state.conflict.training ??= {};
+  return state.conflict;
 }
 
 function statsOf(state: GameStateView): StatsView {

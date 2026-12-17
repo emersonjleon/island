@@ -13,6 +13,8 @@ board, then keeps everything that depends on it right:
 * settlers sheltered in a building that lost its room come out
   (:func:`engine.rules.shelter.eject_over_capacity`).
 
+Roads and sea routes cut off from the rest of the network stay where they are.
+
 Island dominion, the Largest Population, sight and the buildable sets are recomputed by
 their own after-step hooks.
 

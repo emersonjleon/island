@@ -245,7 +245,8 @@ def _walking(state: GameState) -> bool:
 
 def _free_settlers(state: GameState, seat: int) -> list[int]:
     busy = {c.builder for c in state.constructions.values()}
-    return [sid for sid in sorted(state.player(seat).settler_ids) if sid in state.settlers and sid not in busy]
+    return [sid for sid in sorted(state.player(seat).settler_ids)
+            if sid in state.settlers and sid not in busy and not state.settlers[sid].soldier]
 
 
 def _corners(state: GameState, hex_id: int) -> list[int]:

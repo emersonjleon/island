@@ -24,6 +24,7 @@ GROUP_LABELS = {
     "ages": _("Ages"),
     "navigation": _("Sailing"),
     "party": _("Party"),
+    "conflict": _("War"),
 }
 
 # Sub-groups that get their own heading inside a group.
@@ -96,6 +97,7 @@ LABELS = {
     "economy.costs.megacity": (_("Megacity"), ""),
     "economy.costs.route": (_("Sea route"), ""),
     "economy.costs.boat": (_("Fishing boat"), ""),
+    "economy.costs.soldier": (_("Soldier"), _("Paid to train a settler as a soldier (war).")),
     "economy.costs.dev_card": (_("Development"), ""),
     "economy.costs.dev_card_tier2": (_("Development of the Sea (tier II)"), ""),
     "economy.costs.dev_card_tier3": (_("Golden development (tier III)"), ""),
@@ -219,6 +221,23 @@ LABELS = {
                                     _("A settler inside its own building does not work or guard. With war it cannot be attacked there.")),
     "settlers.shelter.city": (_("Settlers sheltered in a city"), ""),
     "settlers.shelter.megacity": (_("Settlers sheltered in a megacity"), ""),
+    # war
+    "conflict.mode": (_("War"), _("Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. Needs settlers that stay on the island.")),
+    "conflict.attack_age": (_("Age needed to make soldiers and attack"), _("Only with ages.")),
+    "conflict.min_target_age": (_("Players below this age cannot be attacked"), _("Only with ages.")),
+    "conflict.attack_up_only": (_("Attack only players with at least your points"), ""),
+    "conflict.army_max": (_("Most soldiers per player"), ""),
+    "conflict.train_ms": (_("Seconds to train a soldier"), _("Also to turn a soldier back into a settler.")),
+    "conflict.tick_ms": (_("Seconds between blows"), ""),
+    "conflict.reach": (_("Soldier reach (roads)"), ""),
+    "conflict.soldier_life": (_("Soldier life"), ""),
+    "conflict.soldier_attack": (_("Soldier blow"), ""),
+    "conflict.settler_life": (_("Settler life"), ""),
+    "conflict.road_life": (_("Road life"), ""),
+    "conflict.route_life": (_("Sea route life"), ""),
+    "conflict.repair_per_roll": (_("Life a damaged road gets back per roll"), ""),
+    "conflict.plunder_ms": (_("Seconds to plunder a building"), ""),
+    "conflict.plunder_max": (_("Most resources one plunder takes"), _("One per soldier beside the building.")),
     # visibility
     "visibility.map": (_("Map"), _("Growing sight: each player sees only the land around their own pieces, and settlers where they stop. Explored: settlers also see as they walk. With both, what happens out of sight stays under the mist. Live fog: like Explored, but nothing at all shows out of sight.")),
     "visibility.hidden_numbers": (_("Numbers hidden until you discover them"), _("Each player sees only the numbers next to their own buildings or under their own settlers, not the ones other players find.")),
@@ -306,6 +325,9 @@ LABELS = {
 
 # (enum class name, value) -> label
 CHOICES = {
+    ("ConflictMode", "peace"): _("Peace"),
+    ("ConflictMode", "raid"): _("Raid"),
+    ("ConflictMode", "war"): _("War"),
     ("SeatOrder", "random"): _("Random"),
     ("SeatOrder", "host"): _("Order of joining"),
     ("BoardLayout", "random"): _("Random"),

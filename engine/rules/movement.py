@@ -133,6 +133,7 @@ def move_settler(state: GameState, seat: int, cmd: MoveSettler, now_ms: int) -> 
         raise RuleError("movement.unreachable", {"settler": s.id, "from": start, "to": cmd.to_vertex})
     # ---- validated; mutate from here on
     events: list[Event] = []
+    state.ext.get("conflict", {}).get("targets", {}).pop(str(s.id), None)   # a new order (war)
     if s.sheltered and path:
         s.sheltered = False
         events.append(SettlerSheltered(at=now_ms, settler=s.id, seat=s.seat, vertex=s.vertex, inside=False))

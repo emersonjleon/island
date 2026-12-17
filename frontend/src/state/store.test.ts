@@ -314,3 +314,21 @@ describe("war ground work", () => {
     expect(s.guard).toEqual({ hexes: [2, 5] });
   });
 });
+
+describe("raid", () => {
+  it("follows training, orders, blows and falls", () => {
+    const s = baseState();
+    s.settlers = [{ id: 1, seat: 0, vertex: 4, path: [], step: null }, { id: 2, seat: 1, vertex: 5, path: [], step: null }];
+    applyEvent(s, { k: "soldier_training", settler: 1, seat: 0, soldier: true, done_ms: 10000 });
+    expect(s.conflict!.training!["1"]).toEqual({ done: 10000, soldier: true });
+    applyEvent(s, { k: "soldier_ready", settler: 1, seat: 0, soldier: true, cancelled: false });
+    expect(s.settlers[0]!.soldier).toBe(true);
+    expect(s.conflict!.training).toEqual({});
+    applyEvent(s, { k: "soldier_orders", seat: 0, soldiers: [1], kind: "road", target: 7 });
+    expect(s.conflict!.targets!["1"]).toEqual({ kind: "road", target: 7 });
+    applyEvent(s, { k: "combat", units: { "2": 15 }, pieces: { "road:7": 40 } });
+    expect(s.conflict!.hp).toEqual({ u2: 15, "road:7": 40 });
+    applyEvent(s, { k: "settler_left", settler: 2, seat: 1 });
+    expect(s.conflict!.hp).toEqual({ "road:7": 40 });
+  });
+});

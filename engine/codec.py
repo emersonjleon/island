@@ -111,6 +111,8 @@ def _dump_settler(s: Settler) -> dict[str, Any]:
         d["boat"] = s.boat
     if s.sheltered:
         d["sheltered"] = True
+    if s.soldier:
+        d["soldier"] = True
     return d
 
 
@@ -118,7 +120,7 @@ def _load_settler(d: dict[str, Any]) -> Settler:
     st = d["step"]
     return Settler(id=d["id"], seat=d["seat"], vertex=d["vertex"], path=list(d["path"]),
                    step=None if st is None else SettlerStep(**st), timer_id=d["timer_id"], boat=d.get("boat"),
-                   sheltered=bool(d.get("sheltered", False)))
+                   sheltered=bool(d.get("sheltered", False)), soldier=bool(d.get("soldier", False)))
 
 
 def _dump_boat(b: Boat) -> dict[str, Any]:
