@@ -15,7 +15,7 @@ from engine.errors import RuleError
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 
 __all__ = [
-    "MoveSettler", "MoveBoat", "BoardBoat", "LeaveBoat", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "ClaimCards", "Command", "COMMAND_TYPES",
+    "MoveSettler", "MoveBoat", "BoardBoat", "LeaveBoat", "Build", "CancelBuild", "BankTrade", "BuyDevCard", "PlayDevCard", "PostOffer", "CancelOffer", "AcceptOffer", "BuySettler", "AdvanceAge", "CancelAge", "MoveRobber", "Pause", "Resume", "Resign", "ClaimCards", "ShelterSettler", "Command", "COMMAND_TYPES",
     "parse_command", "command_json_schema", "ENVELOPE_KEYS",
 ]
 
@@ -207,6 +207,14 @@ class Resign(_Cmd):
     a: Literal["resign"] = "resign"
 
 
+class ShelterSettler(_Cmd):
+    """``settler`` goes into its own building where it stands (``inside``) or comes out of it
+    (war design, WP47: a sheltered settler does not work or guard)."""
+    a: Literal["shelter_settler"] = "shelter_settler"
+    settler: Id
+    inside: bool = True
+
+
 class ClaimCards(_Cmd):
     """Party mode: take the cards of pile ``token`` (a click on them). With settlers staying
     on the island, the player's fastest free settler walks there and takes them on arrival."""
@@ -215,7 +223,8 @@ class ClaimCards(_Cmd):
 
 
 Command = Annotated[MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard | PostOffer | CancelOffer
-                    | AcceptOffer | BuySettler | AdvanceAge | CancelAge | MoveRobber | Pause | Resume | Resign | ClaimCards,
+                    | AcceptOffer | BuySettler | AdvanceAge | CancelAge | MoveRobber | Pause | Resume | Resign | ClaimCards
+                    | ShelterSettler,
                     Field(discriminator="a")]
 COMMAND_TYPES: dict[str, type[_Cmd]] = {
     "move_settler": MoveSettler, "move_boat": MoveBoat, "board_boat": BoardBoat, "leave_boat": LeaveBoat,
@@ -223,14 +232,14 @@ COMMAND_TYPES: dict[str, type[_Cmd]] = {
     "buy_dev_card": BuyDevCard, "play_dev_card": PlayDevCard, "post_offer": PostOffer, "cancel_offer": CancelOffer,
     "accept_offer": AcceptOffer, "buy_settler": BuySettler, "advance_age": AdvanceAge, "cancel_age": CancelAge,
     "move_robber": MoveRobber, "pause": Pause, "resume": Resume, "resign": Resign,
-    "claim_cards": ClaimCards,
+    "claim_cards": ClaimCards, "shelter_settler": ShelterSettler,
 }
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(Command)
 
 
 def parse_command(raw: Any) -> (MoveSettler | MoveBoat | BoardBoat | LeaveBoat | Build | CancelBuild | BankTrade | BuyDevCard | PlayDevCard
                                 | PostOffer | CancelOffer | AcceptOffer | BuySettler | MoveRobber | Pause | Resume
-                                | Resign | ClaimCards):
+                                | Resign | ClaimCards | ShelterSettler):
     """Validate a raw intent dict. Raises ``RuleError("command.invalid", {...})``.
 
     params: ``{"action": <a or None>, "errors": [{"loc": "dotted.path", "type": "..."}]}``.

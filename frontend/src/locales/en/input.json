@@ -6,7 +6,9 @@
     "city": "Build city",
     "megacity": "Build megacity",
     "route": "Build sea route",
-    "boat": "Build fishing boat"
+    "boat": "Build fishing boat",
+    "shelter": "Go inside",
+    "unshelter": "Come out"
   },
   "mode": {
     "robber": "Move the raider",

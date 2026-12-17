@@ -97,5 +97,11 @@
   "game_resumed_time": "暂停结束：游戏继续",
   "game_resumed_left": "{{who}} 离开了：游戏继续",
   "party_taken": "{{who}} 抢到了 {{res}}",
-  "party_taken_you": "你抢到了 {{res}}"
+  "party_taken_you": "你抢到了 {{res}}",
+  "piece_removed": "{{who}}失去了{{kind}}",
+  "piece_removed_you": "你失去了{{kind}}",
+  "piece_downgraded": "{{who}}的{{kind}}降为{{now}}",
+  "piece_downgraded_you": "你的{{kind}}降为{{now}}",
+  "sheltered_you": "你的拓荒者进入了庇护所",
+  "unsheltered_you": "你的拓荒者离开了庇护所"
 }

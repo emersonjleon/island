@@ -43,7 +43,8 @@
     "not_your_settler": "That isn't your settler",
     "unknown_settler": "That settler no longer exists",
     "unknown_vertex": "That spot doesn't exist",
-    "unreachable": "Your settler can't get there"
+    "unreachable": "Your settler can't get there",
+    "foreign_building": "A settler can walk over another player's building but not stop there"
   },
   "offer": {
     "disabled": "Trading between players is off in this game",
@@ -150,7 +151,8 @@
     "not_next_to": "The settler and the boat must be next to each other, on the shore",
     "not_aboard": "That settler isn't aboard a boat",
     "aboard": "That settler is already aboard",
-    "settler_busy": "That settler is busy"
+    "settler_busy": "That settler is busy",
+    "foreign_building": "A settler can't go ashore onto another player's building"
   },
   "party": {
     "disabled": "This game is not a party",
@@ -158,5 +160,13 @@
     "no_settler": "All your settlers are busy building",
     "unreachable": "None of your settlers can get there",
     "cooldown": "Wait {{wait_ms}} ms before grabbing again"
+  },
+  "shelter": {
+    "not_available": "Settlers can shelter only in games where they stay on the island",
+    "not_your_building": "A settler can shelter only in one of your own buildings",
+    "full": "That building has no room left for settlers",
+    "busy": "That settler is busy: it must stand still and not be building",
+    "inside": "That settler is already inside",
+    "not_inside": "That settler is not inside a building"
   }
 }

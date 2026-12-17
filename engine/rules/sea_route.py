@@ -22,12 +22,12 @@ from __future__ import annotations
 from typing import Any
 
 from engine.events import Event, LongestSeaRoute
-from engine.game import SIG_BUILT, connect
+from engine.game import SIG_BUILT, SIG_REMOVED, connect
 from engine.rules import longest_road, victory
 from engine.settings.enums import BuildKind
 from engine.state import GameState
 
-__all__ = ["BUILT_ORDER", "EXT_KEY", "sea_route_length", "lengths", "holder", "on_built"]
+__all__ = ["BUILT_ORDER", "EXT_KEY", "sea_route_length", "lengths", "holder", "on_built", "on_removed", "recompute"]
 
 BUILT_ORDER = longest_road.BUILT_ORDER + 1
 EXT_KEY = "longest_sea_route"
@@ -82,6 +82,20 @@ def on_built(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, targe
              construction: int, **_: Any) -> list[Event]:
     if BuildKind(kind) not in (BuildKind.ROAD, BuildKind.ROUTE, BuildKind.SETTLEMENT) or state.phase == "finished":
         return []
+    return recompute(state, now_ms)
+
+
+@connect(SIG_REMOVED, order=BUILT_ORDER)
+def on_removed(state: GameState, now_ms: int, *, kind: BuildKind, now_kind: BuildKind | None,
+               **_: Any) -> list[Event]:
+    """A lost road or sea route, or a settlement that is gone (war): measure again."""
+    if state.phase == "finished" or not (BuildKind(kind) in (BuildKind.ROAD, BuildKind.ROUTE) or now_kind is None):
+        return []
+    return recompute(state, now_ms)
+
+
+def recompute(state: GameState, now_ms: int) -> list[Event]:
+    """Measure every seat's trail again and move the award."""
     if not state.routes and EXT_KEY not in state.ext:
         return []   # nobody has sailed yet: nothing to hold
     ext = _ext(state)

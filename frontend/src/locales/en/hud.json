@@ -160,7 +160,8 @@
     "build_megacity": "Build megacity",
     "build_route": "Build sea route",
     "build_boat": "Build fishing boat",
-    "fit_view": "Starting island / whole map"
+    "fit_view": "Starting island / whole map",
+    "shelter": "Shelter / come out"
   },
   "spectator": "You are watching this game",
   "youObject": "you",

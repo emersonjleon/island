@@ -43,7 +43,8 @@
     "not_your_settler": "Ese colono no es tuyo",
     "unknown_settler": "Ese colono ya no existe",
     "unknown_vertex": "Ese lugar no existe",
-    "unreachable": "Tu colono no puede llegar ahí"
+    "unreachable": "Tu colono no puede llegar ahí",
+    "foreign_building": "Un colono puede pasar por encima del edificio de otro jugador, pero no detenerse ahí"
   },
   "offer": {
     "disabled": "El comercio entre jugadores está desactivado en esta partida",
@@ -150,7 +151,8 @@
     "not_next_to": "El colono y la lancha deben estar uno junto al otro, en la orilla",
     "not_aboard": "Ese colono no va en ninguna lancha",
     "aboard": "Ese colono ya va en una lancha",
-    "settler_busy": "Ese colono está ocupado"
+    "settler_busy": "Ese colono está ocupado",
+    "foreign_building": "Un colono no puede desembarcar sobre el edificio de otro jugador"
   },
   "party": {
     "disabled": "Esta partida no es una fiesta",
@@ -158,5 +160,13 @@
     "no_settler": "Todos tus colonos están construyendo",
     "unreachable": "Ninguno de tus colonos puede llegar ahí",
     "cooldown": "Espera {{wait_ms}} ms antes de volver a atrapar"
+  },
+  "shelter": {
+    "not_available": "Los colonos solo se refugian en partidas en las que se quedan en la isla",
+    "not_your_building": "Un colono solo se refugia en uno de tus propios edificios",
+    "full": "Ese edificio ya no tiene lugar para colonos",
+    "busy": "Ese colono está ocupado: debe estar quieto y sin construir",
+    "inside": "Ese colono ya está adentro",
+    "not_inside": "Ese colono no está dentro de un edificio"
   }
 }

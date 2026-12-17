@@ -89,6 +89,7 @@
     "dominion": {},
     "end_reason": null,
     "finished_at": null,
+    "guard": {},
     "largest_population": {},
     "last_roll": [
       6,

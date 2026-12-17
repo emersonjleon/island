@@ -25,7 +25,7 @@ export interface ModeInfo {
   free?: number;
 }
 
-export interface MenuItem { label: BuildChoice | "walk"; run: () => void }
+export interface MenuItem { label: BuildChoice | "walk" | "shelter" | "unshelter"; run: () => void }
 
 export interface InputOptions {
   store: GameStore;
@@ -301,7 +301,40 @@ export class InputController {
       }
       case "center_selected": this.centerSelected(); break;
       case "fit_view": this.toggleFit(); break;
+      case "shelter": this.toggleShelter(this.selectedSettlers()); break;
       default: this.opts.onAction?.(a);
+    }
+  }
+
+  /** Room for settlers in the own building on ``v`` (``settlers.shelter``), 0 when not the viewer's. */
+  private shelterRoom(v: number): number {
+    const b = this.state?.buildings.find((x) => x.vertex === v);
+    if (!b || b.seat !== this.opts.store.seat) return 0;
+    const ss = (this.opts.store.settings["settlers"] as { leave_after_setup?: boolean;
+      shelter?: Partial<Record<string, number>> } | undefined) ?? {};
+    if (ss.leave_after_setup !== false) return 0;
+    const room: Record<string, number> = { settlement: 0, city: 2, megacity: 3, ...ss.shelter };
+    return room[b.kind] ?? 0;
+  }
+
+  /** The settlers that may go inside the building on ``v`` now (standing there, idle). */
+  private canShelter(v: number, settlers: SettlerView[]): SettlerView[] {
+    const inside = this.state?.settlers.filter((x) => x.sheltered && x.vertex === v).length ?? 0;
+    const room = this.shelterRoom(v) - inside;
+    return settlers.filter((s) => !s.sheltered && s.boat == null && s.vertex === v && this.atRest(s) && !this.busy(s.id))
+      .slice(0, Math.max(0, room));
+  }
+
+  /** Shelter key: the selected settlers inside go out; the others go into the building they stand on. */
+  private toggleShelter(settlers: SettlerView[]): void {
+    const inside = settlers.filter((s) => s.sheltered);
+    if (inside.length) {
+      for (const s of inside) this.send({ a: "shelter_settler", settler: s.id, inside: false });
+      return;
+    }
+    const byVertex = new Set(settlers.map((s) => s.vertex));
+    for (const v of byVertex) {
+      for (const s of this.canShelter(v, settlers)) this.send({ a: "shelter_settler", settler: s.id, inside: true });
     }
   }
 
@@ -860,6 +893,11 @@ export class InputController {
       for (const kind of ["settlement", "city", "megacity", "boat"] as const) {
         if (this.candidates(kind).includes(hit.id)) items.push({ label: kind, run: () => this.build(kind, hit.id) });
       }
+      const sel = this.selectedSettlers();
+      const goIn = this.canShelter(hit.id, sel);
+      if (goIn.length) items.push({ label: "shelter", run: () => this.toggleShelter(goIn) });
+      const out = sel.filter((s) => s.sheltered && s.vertex === hit.id);
+      if (out.length) items.push({ label: "unshelter", run: () => this.toggleShelter(out) });
     } else if (hit?.kind === "edge") {
       const [a, b] = this.opts.store.board!.edges[hit.id]!.v;
       walkTo = dist2(geo.vertex[a]!, world) <= dist2(geo.vertex[b]!, world) ? a : b;
@@ -969,7 +1007,11 @@ export class InputController {
       const cands = this.candidates(this.mode.kind);
       const seat = this.opts.store.seat;
       if (seat !== null) o.colour = this.opts.store.colourOf(seat);
-      if (this.mode.kind === "robber") { o.hexes = cands; o.focusHex = this.mode.focus; }
+      if (this.mode.kind === "robber") {
+        o.hexes = cands; o.focusHex = this.mode.focus;
+        const guarded = this.state?.guard?.hexes ?? [];
+        if (guarded.length) o.guardedHexes = guarded;
+      }
       else if (onEdge(this.mode.kind)) { o.edges = cands; o.focusEdge = this.mode.focus; }
       else { o.vertices = cands; o.focusVertex = this.mode.focus; o.focusKind = this.mode.kind as Overlays["focusKind"]; }
     }

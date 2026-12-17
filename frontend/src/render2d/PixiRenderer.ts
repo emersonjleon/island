@@ -718,6 +718,10 @@ export class PixiRenderer implements Renderer {
       dashedRing(g, p.x * UNIT, p.y * UNIT, UNIT * 0.13, RING_DASHES);
       g.stroke({ width: CAND_W, color: colour, cap: "round" });
     }
+    for (const h of this.overlays.guardedHexes ?? []) {
+      const p = geo.hex[h];
+      if (p) drawShield(g, p.x * UNIT, p.y * UNIT - UNIT * 0.3, UNIT * 0.14);
+    }
     for (const h of this.overlays.hexes ?? []) {
       if (h === this.overlays.focusHex) continue;
       const p = geo.hex[h];
@@ -807,6 +811,15 @@ export class PixiRenderer implements Renderer {
 
       const colour = P.playerColour(store.colourOf(settler.seat));
       const selected = this.overlays.selectedSettlers?.includes(settler.id) ?? false;
+      if (settler.sheltered) {
+        // Inside its building: a small token at the roof's corner (no numbers: it does not work there).
+        const i = s.settlers.filter((o) => o.sheltered && o.vertex === settler.vertex && o.id < settler.id).length;
+        const sx = p.x * UNIT + UNIT * (0.2 + 0.13 * i);
+        const sy = p.y * UNIT - UNIT * 0.24;
+        g.circle(sx, sy, UNIT * 0.075).fill(colour).stroke({ width: selected ? 3 : 1.5, color: selected ? P.HIGHLIGHT : P.OUTLINE });
+        g.circle(sx, sy - UNIT * 0.02, UNIT * 0.022).fill(P.OUTLINE);
+        continue;
+      }
       const x = p.x * UNIT;
       const y = p.y * UNIT;
       if (selected) {
@@ -1065,4 +1078,11 @@ export class PixiRenderer implements Renderer {
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.app.destroy(true, { children: true });
   }
+}
+
+/** A small shield: a hex the raider may not enter, a settler stands guard there. */
+function drawShield(g: Graphics, x: number, y: number, r: number): void {
+  const pts = [x - r, y - r * 0.9, x + r, y - r * 0.9, x + r, y, x, y + r * 1.1, x - r, y];
+  g.poly(pts).fill({ color: 0xffffff, alpha: 0.92 }).stroke({ width: 3, color: P.OUTLINE, join: "round" });
+  g.moveTo(x, y - r * 0.6).lineTo(x, y + r * 0.6).stroke({ width: 2.5, color: P.OUTLINE });
 }

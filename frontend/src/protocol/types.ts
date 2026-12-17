@@ -33,7 +33,9 @@ export type BoardParts = Pick<BoardMsg, "hexes" | "vertices" | "edges" | "fishin
 export interface SettlerStep { edge: number; from_v: number; to_v: number; t0: number; t1: number }
 export interface SettlerView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null;
   /** Aboard this fishing boat (its vertex is the boat's). */
-  boat?: number | null }
+  boat?: number | null;
+  /** Inside its own building (war ground work): it does not work or guard. */
+  sheltered?: boolean }
 /** A fishing boat out at sea: sails from sea corner to sea corner like a settler walks. */
 export interface BoatView { id: number; seat: number; vertex: number; path: number[]; step: SettlerStep | null }
 export interface ConstructionView {
@@ -102,6 +104,8 @@ export interface GameStateView {
   pause?: PauseView;
   /** Party mode: the cards lying on the hexes, by pile id (empty object when the game is not a party). */
   party?: { piles?: Record<string, PartyPile> };
+  /** Hexes the raider may not enter: a settler stands guard on a corner (``settlers.block_robber``). */
+  guard?: { hexes?: number[] };
 }
 
 /** Party mode: ``cards`` of ``resource`` on ``hex``; ``stake``: seat (as a string) -> cards its buildings put there. */
@@ -139,6 +143,7 @@ export type Intent =
   | { a: "cancel_build"; construction: number }
   | { a: "pause" }
   | { a: "claim_cards"; token: number }
+  | { a: "shelter_settler"; settler: number; inside: boolean }
   | { a: "resume" }
   | { a: "bank_trade"; give: ResMap; get: ResMap }
   | { a: "buy_dev_card"; tier?: number }

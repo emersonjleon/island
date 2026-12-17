@@ -132,7 +132,9 @@ export function knightHexes(board: BoardMsg, state: GameStateView, settings: Rec
   if (!start) return [];
   const max = knightReach(settings, kind);
   const fishing = new Set(rs.may_enter_fishing ? board.fishing.map((f) => f.hex) : []);
-  return board.hexes.filter((h) => h && (h.land || fishing.has(h.id)) && h.id !== start.id && hexDistance(h, start) <= max
+  const guarded = new Set(state.guard?.hexes ?? []);    // a settler stands guard there
+  return board.hexes.filter((h) => h && (h.land || fishing.has(h.id)) && h.id !== start.id && !guarded.has(h.id)
+    && hexDistance(h, start) <= max
     && (h.terrain !== "desert" || rs.may_enter_desert !== false)).map((h) => h.id);
 }
 

@@ -351,7 +351,7 @@ class NavalMixin:
         hn = board.hexes[board.vertex_hexes[near][0]]
         out = []
         for v in board.coastal_vertices:
-            if comp[v] != component:
+            if comp[v] != component or not movement.can_stop(state, self.seat, v):
                 continue
             hv = board.hexes[board.vertex_hexes[v][0]]
             for c in self._landing_corners(state, v):
@@ -369,7 +369,8 @@ class NavalMixin:
             used.add(b.id)
             if not boats.boat_at_rest(b):
                 return []
-            shore = [v for v in board.vertex_neighbors[b.vertex] if board.land_vertex(v) and comp[v] == comp[dest]]
+            shore = [v for v in board.vertex_neighbors[b.vertex] if board.land_vertex(v) and comp[v] == comp[dest]
+                     and movement.can_stop(state, self.seat, v)]
             if shore:
                 return [{"a": "leave_boat", "settler": sid, "vertex": min(shore)}]
             corner = self._corner_near(state, b, comp[dest], dest)

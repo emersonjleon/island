@@ -262,6 +262,8 @@ def _fastest(state: GameState, seat: int, hex_id: int) -> tuple[int, int, list[i
         if s.step is not None:
             start, lead = s.step.to_v, max(0, s.step.t1 - state.now_ms)
         for v in _corners(state, hex_id):
+            if not movement.can_stop(state, seat, v):
+                continue
             path = walkgraph.shortest_path(state, seat, start, v)
             if path is None:
                 continue

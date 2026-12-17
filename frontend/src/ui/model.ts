@@ -129,6 +129,11 @@ export function logLine(
       return { text: tw("robber_stole", { who, res: lost ? formatRes(t, lost) : "" }), seat };
     }
     case "built": return { text: tw("built", { who, kind: kindName(ev.kind) }), seat };
+    case "piece_removed": return ev.now_kind
+      ? { text: tw("piece_downgraded", { who, kind: kindName(ev.kind), now: kindName(ev.now_kind) }), seat }
+      : { text: tw("piece_removed", { who, kind: kindName(ev.kind) }), seat };
+    case "settler_sheltered":
+      return seat !== null && seat === viewer ? { text: t(ev.inside ? "events:sheltered_you" : "events:unsheltered_you"), seat } : null;
     case "construction_cancelled": {
       // The refund goes back to the hand: say so, or a robbery right after reads as if it was lost.
       const refund = ev.refund as ResMap | undefined;

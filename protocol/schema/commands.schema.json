@@ -643,6 +643,33 @@
       },
       "title": "Resume",
       "type": "object"
+    },
+    "ShelterSettler": {
+      "additionalProperties": false,
+      "description": "``settler`` goes into its own building where it stands (``inside``) or comes out of it\n(war design, WP47: a sheltered settler does not work or guard).",
+      "properties": {
+        "a": {
+          "const": "shelter_settler",
+          "default": "shelter_settler",
+          "title": "A",
+          "type": "string"
+        },
+        "inside": {
+          "default": true,
+          "title": "Inside",
+          "type": "boolean"
+        },
+        "settler": {
+          "minimum": 0,
+          "title": "Settler",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "settler"
+      ],
+      "title": "ShelterSettler",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -666,7 +693,8 @@
       "play_dev_card": "#/$defs/PlayDevCard",
       "post_offer": "#/$defs/PostOffer",
       "resign": "#/$defs/Resign",
-      "resume": "#/$defs/Resume"
+      "resume": "#/$defs/Resume",
+      "shelter_settler": "#/$defs/ShelterSettler"
     },
     "propertyName": "a"
   },
@@ -730,6 +758,9 @@
     },
     {
       "$ref": "#/$defs/ClaimCards"
+    },
+    {
+      "$ref": "#/$defs/ShelterSettler"
     }
   ]
 }

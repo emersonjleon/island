@@ -147,7 +147,10 @@ class Bot:
             if at:
                 return [_build(ROAD, self.pick_road(state, at), s.id)]
             e = self.pick_road(state, roads)
-            return [{"a": "move_settler", "settler": s.id, "to_vertex": state.board.board.edge_vertices[e][0]}]
+            ends = [v for v in state.board.board.edge_vertices[e] if movement.can_stop(state, self.seat, v)]
+            if not ends:
+                return []
+            return [{"a": "move_settler", "settler": s.id, "to_vertex": ends[0]}]
         if roads_done < p.setup_settlements_built and not roads:
             t = self._trade_for(state, ROAD)
             return [] if t is None else [t]
@@ -457,6 +460,7 @@ class GreedyBot(NavalMixin, Bot):
             if on_way:
                 used.add(on_way[0])
                 continue
+            spots = tuple(v for v in spots if movement.can_stop(state, self.seat, v)) or spots
             comp = walk_component(state.board.board)
             walkers = [sid for sid in idle if state.settlers[sid].boat is None
                        and comp[state.settlers[sid].vertex] == comp[spots[0]]]
@@ -526,7 +530,7 @@ class GreedyBot(NavalMixin, Bot):
             return []
         near = sight.hexes_around(gb, {h for v in own for h in gb.board.vertex_hexes[v]}, 1)
         land = set(gb.board.land_vertices)
-        spots = sorted(v for v in sight.seen_vertices(gb, near) if v in land)
+        spots = sorted(v for v in sight.seen_vertices(gb, near) if v in land and movement.can_stop(state, self.seat, v))
         mine = sorted(state.player(self.seat).settler_ids)
         taken = {_destination(state.settlers[sid]) for sid in mine}
         comp = walk_component(gb.board)

@@ -1874,8 +1874,8 @@ msgstr "拓荒者每个六边形采集的卡牌数"
 msgid "Settlers guard against the raider"
 msgstr "拓荒者抵御掠夺者"
 
-msgid "The raider cannot move onto a hex with a settler on one of its corners."
-msgstr "掠夺者不能移动到某个路口上有拓荒者的六边形。"
+msgid "The raider cannot move onto a hex with a settler standing still on one of its corners. A settler that walks stops guarding until it stops again."
+msgstr "掠夺者不能移动到某个路口上有静止拓荒者的六边形。拓荒者行走时不再守卫，停下后重新守卫。"
 
 
 msgid "Ages"
@@ -2139,9 +2139,8 @@ msgstr "花 %(cost)s 购买更多开拓者。每个村庄可拥有 %(per)s 名�
 msgid "A settler at rest gathers from the hexes around it when its number is rolled: your first settler on the first number, the second on the next, and so on (%(rolls)s)."
 msgstr "静止的开拓者在掷出其数字时从周围六边形采集：第一名开拓者对应第一个数字，第二名对应下一个，依此类推（%(rolls)s）。"
 
-msgid ""
-"The raider cannot move onto a hex with one of your settlers on a corner."
-msgstr "掠夺者不能移动到角上站着你的开拓者的六边形。"
+msgid "The raider cannot move onto a hex with one of your settlers standing still on a corner. While it walks, the settler does not guard."
+msgstr "掠夺者不能移动到角上静止站着你的开拓者的六边形。开拓者行走时不守卫。"
 
 msgid "Settlers walk faster on your own roads."
 msgstr "开拓者在你自己的道路上走得更快。"
@@ -2861,3 +2860,22 @@ msgstr "道路与海上航线连在一起，并至少跨越一次海面。"
 
 msgid "<strong>Sailing</strong>: the royal road counts roads on land only. Your longest trail of roads and sea routes together that crosses the sea wins the longest sea route, worth its own point. Computer players sail too: they build sea routes and fishing boats and carry settlers to other islands."
 msgstr "<strong>航海</strong>：皇家大道只计算陆地上的道路。道路与海上航线连成并跨越海面的最长路线赢得最长海上航线，另得一分。电脑玩家也会航海：它们修建海上航线和渔船，并把定居者运到其他岛屿。"
+
+msgid "Settlers sheltered in a settlement"
+msgstr "村庄可庇护的拓荒者"
+
+msgid "A settler inside its own building does not work or guard. With war it cannot be attacked there."
+msgstr "在自己建筑里的拓荒者不工作也不守卫。开启战争时，在里面不会受到攻击。"
+
+msgid "Settlers sheltered in a city"
+msgstr "城市可庇护的拓荒者"
+
+msgid "Settlers sheltered in a megacity"
+msgstr "大都市可庇护的拓荒者"
+
+msgid "A settler may walk over another player's settlement or city, but not stop there."
+msgstr "拓荒者可以经过其他玩家的村庄或城市，但不能停在那里。"
+
+#, python-format
+msgid "Shelter: a settler can go inside your own city (%(city)s) or megacity (%(mega)s). Inside it does not build, gather or guard."
+msgstr "庇护：拓荒者可以进入你自己的城市（%(city)s）或大都市（%(mega)s）。在里面不建造、不采集、不守卫。"
