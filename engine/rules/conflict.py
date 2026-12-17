@@ -1,6 +1,7 @@
-"""War: soldiers, combat, cutting roads and sea routes, plunder (docs/WAR_PLAN.md, WP48).
+"""War: soldiers, combat, cutting roads and sea routes, plunder, sieges (docs/WAR_PLAN.md,
+WP48 and WP49).
 
-Played with ``conflict.mode`` = ``raid`` (``war`` adds sieges, WP49), only with settlers
+Played with ``conflict.mode`` = ``raid`` or ``war`` (``war`` adds sieges), only with settlers
 that stay after setup. Soldiers are settlers with another trade (``Settler.soldier``): they
 walk, sail, guard and shelter like settlers and count for the Largest Population, but never
 build or gather. They count for the Largest Army with the knights played.
@@ -12,19 +13,30 @@ build or gather. They count for the Largest Army with the knights played.
   given back). With ages on, it needs ``conflict.attack_age`` (the Golden Age). At most
   ``conflict.army_max`` soldiers per player.
 * ``soldier_target`` {soldiers, kind, target}: the soldiers walk to a road or sea route
-  (to one of its land ends) or beside a building to plunder (a corner next to it), and
-  strike it there. ``none`` calls them off; a ``move_settler`` order does too.
+  (to one of its land ends) or beside a building to plunder or besiege (a corner next to
+  it), and strike it there. ``none`` calls them off; a ``move_settler`` order does too.
+  The defender is warned (``attack_warning``, with the time the first soldier arrives).
+* ``build_wall`` {vertex} (War, from ``conflict.attack_age``): a Wall around an own
+  building, for ``economy.costs.wall``: ``conflict.wall_life`` more life, and every blow
+  on it does ``conflict.wall_armour`` less. The Wall falls when the building loses a level.
 * Combat, every ``conflict.tick_ms`` while there are soldiers (timer ``conflict_tick``):
   each soldier on land (not aboard, not sheltered) strikes once, ``soldier_attack``:
 
   1. the nearest enemy settler or soldier within ``conflict.reach`` edges (soldiers
      first, then the weakest, then the lowest id). Two soldiers always fight each other;
      a settler is struck only when its player may be attacked (:func:`attackable`);
+     soldiers sheltered in a building (``shelter_defence``) strike from there, together,
+     and every megacity shoots arrows (``arrow_damage`` within ``arrow_reach``) at the
+     nearest enemy soldier;
   2. with nobody to fight and standing still at its target: the road or sea route loses
      life (``road_life`` / ``route_life``; at 0 it goes back to its owner,
      :mod:`engine.rules.removal`), or the plunder clock runs. After ``plunder_ms`` with
      soldiers beside the building the attacker takes one random card per soldier there,
-     at most ``plunder_max`` (``plundered``), and those soldiers' target ends.
+     at most ``plunder_max`` (``plundered``), and those soldiers' target ends. A siege
+     takes the building's life (``settlement_life`` / ``city_life`` / ``megacity_life``,
+     plus the Wall); at 0 it loses a level (a settlement is destroyed), comes back at full
+     life and has a truce of ``truce_ms``. A siege never destroys one of the owner's last
+     ``protected_buildings`` buildings.
 
   Blows land together. A unit at 0 life falls (``unit_fell``, ``settler_left``). The first
   blow on a piece is announced (``attack_started``). A piece nobody struck during a whole
@@ -36,8 +48,9 @@ build or gather. They count for the Largest Army with the knights played.
 * A soldier that stops on a corner of the raider's hex sends it to a random neighbouring
   hex that nobody guards (it stays when there is none): ``robber_moved``.
 
-State, in ``state.ext["conflict"]``: ``hp`` (``"u<id>"`` / ``"road:<e>"`` / ``"route:<e>"``
--> life, only while damaged), ``struck`` (pieces struck since the last roll), ``rolls``
+State, in ``state.ext["conflict"]``: ``hp`` (``"u<id>"`` / ``"road:<e>"`` / ``"route:<e>"`` /
+``"bld:<v>"`` -> life, only while damaged), ``walls`` (vertices with a Wall), ``truce``
+(vertex -> until), ``struck`` (pieces struck since the last roll), ``rolls``
 (rolls seen), ``targets`` (soldier id -> {kind, target}), ``training`` (settler id -> {done,
 soldier, paid, timer}), ``plunder`` (vertex -> since), ``tick`` (timer id).
 
@@ -46,6 +59,9 @@ Reject codes: ``conflict.peace``, ``conflict.too_early`` {age}, ``conflict.not_i
 {max}, ``conflict.cannot_afford`` {missing}, ``conflict.already`` {settler},
 ``conflict.not_soldier`` {settler}, ``conflict.no_target`` {kind, target},
 ``conflict.not_attackable`` {seat}, ``conflict.unreachable`` {kind, target},
+``conflict.no_siege`` (Raid), ``conflict.protected`` {count}, ``conflict.truce`` {until},
+``conflict.no_wall`` (Raid), ``conflict.not_your_building`` {vertex}, ``conflict.has_wall``
+{vertex}, ``conflict.wall_cannot_afford`` {missing},
 ``movement.unknown_settler`` {settler}, ``movement.not_your_settler`` {settler}.
 """
 from __future__ import annotations
@@ -53,14 +69,14 @@ from __future__ import annotations
 from typing import Any
 
 from engine.board import walkgraph
-from engine.commands import SoldierTarget, TrainSoldier
+from engine.commands import BuildWall, SoldierTarget, TrainSoldier
 from engine.errors import RuleError
 from engine.events import (
-    AttackStarted, Combat, Event, Hand, Plundered, RobberMoved, SettlerLeft, SoldierOrders, SoldierReady,
-    SoldierTraining, UnitFell,
+    AttackStarted, AttackWarning, Combat, Event, Hand, Plundered, RobberMoved, SettlerLeft, SoldierOrders,
+    SoldierReady, SoldierTraining, UnitFell, WallBuilt,
 )
 from engine.game import (
-    SIG_SETTLER_ARRIVED, SIG_SETTLER_DEPARTING, TIMER_CONFLICT, TIMER_TRAIN, after_step, command_handler, connect,
+    SIG_REMOVED, SIG_SETTLER_ARRIVED, SIG_SETTLER_DEPARTING, TIMER_CONFLICT, TIMER_TRAIN, after_step, command_handler, connect,
     timer_handler,
 )
 from engine.rules import age_state, construction, devcards, movement, removal, robber
@@ -71,13 +87,14 @@ from engine.state import GameState, Settler
 from engine.views import register_state_extension
 
 __all__ = [
-    "EXT_KEY", "active", "attackable", "can_attack", "soldiers_of", "life", "train_soldier", "soldier_target",
-    "tick", "state_view",
+    "EXT_KEY", "active", "at_war", "attackable", "can_attack", "soldiers_of", "life", "train_soldier",
+    "soldier_target", "build_wall", "has_wall", "in_truce", "protected", "tick", "state_view",
 ]
 
 EXT_KEY = "conflict"
 TICK_ORDER = 830          # after the guard (820), before victory (900)
 PIECE_KINDS = ("road", "route")
+BUILDING_KINDS = ("plunder", "siege")
 
 
 # --------------------------------------------------------------------- state
@@ -85,11 +102,17 @@ def active(state: GameState) -> bool:
     return state.settings.conflict.mode is not ConflictMode.PEACE
 
 
+def at_war(state: GameState) -> bool:
+    """Sieges and Walls are on (``conflict.mode`` war)."""
+    return state.settings.conflict.mode is ConflictMode.WAR
+
+
 def _ext(state: GameState) -> dict[str, Any]:
     ext = state.ext.setdefault(EXT_KEY, {})
-    for key in ("hp", "targets", "training", "plunder"):
+    for key in ("hp", "targets", "training", "plunder", "truce"):
         ext.setdefault(key, {})
     ext.setdefault("struck", [])
+    ext.setdefault("walls", [])
     ext.setdefault("rolls", len(state.dice_history))
     ext.setdefault("tick", None)
     return ext
@@ -99,8 +122,18 @@ def soldiers_of(state: GameState, seat: int) -> list[Settler]:
     return [s for _, s in sorted(state.settlers.items()) if s.seat == seat and s.soldier]
 
 
+def has_wall(state: GameState, vertex: int) -> bool:
+    return vertex in state.ext.get(EXT_KEY, {}).get("walls", [])
+
+
 def _full(state: GameState, key: str) -> int:
     cfg = state.settings.conflict
+    if key.startswith("bld:"):
+        v = int(key[4:])
+        b = state.buildings.get(v)
+        base = {BuildKind.SETTLEMENT: cfg.settlement_life, BuildKind.CITY: cfg.city_life,
+                BuildKind.MEGACITY: cfg.megacity_life}.get(b.kind, 0) if b is not None else 0
+        return base + (cfg.wall_life if has_wall(state, v) else 0)
     if key.startswith("u"):
         s = state.settlers.get(int(key[1:]))
         return cfg.soldier_life if s is not None and s.soldier else cfg.settler_life
@@ -108,7 +141,7 @@ def _full(state: GameState, key: str) -> int:
 
 
 def life(state: GameState, key: str) -> int:
-    """Life now of ``"u<settler>"``, ``"road:<edge>"`` or ``"route:<edge>"``."""
+    """Life now of ``"u<settler>"``, ``"road:<edge>"``, ``"route:<edge>"`` or ``"bld:<vertex>"``."""
     return int(state.ext.get(EXT_KEY, {}).get("hp", {}).get(key, _full(state, key)))
 
 
@@ -132,6 +165,33 @@ def attackable(state: GameState, attacker: int, defender: int) -> bool:
     if not _age_ok(state, defender, state.settings.conflict.min_target_age):
         return False
     return not state.settings.conflict.attack_up_only or d.points >= state.player(attacker).points
+
+
+def _hostile(state: GameState, a: int, b: int) -> bool:
+    """Soldiers of ``a`` and ``b`` fight when either may attack the other."""
+    return attackable(state, a, b) or attackable(state, b, a)
+
+
+def protected(state: GameState, vertex: int) -> bool:
+    """Whether a siege may not take the building on ``vertex`` down a level now: it would
+    destroy one of its owner's last ``conflict.protected_buildings`` buildings."""
+    b = state.buildings.get(vertex)
+    if b is None:
+        return True
+    p = state.player(b.seat)
+    lower = removal.SMALLER[b.kind]
+    while lower is not None and p.pieces_left.get(lower, 0) <= 0:
+        lower = removal.SMALLER[lower]
+    if lower is not None:
+        return False
+    owned = sum(1 for o in state.buildings.values() if o.seat == b.seat)
+    return owned <= state.settings.conflict.protected_buildings
+
+
+def in_truce(state: GameState, vertex: int, now_ms: int) -> int | None:
+    """When the truce on ``vertex`` ends (None: no truce now)."""
+    until = state.ext.get(EXT_KEY, {}).get("truce", {}).get(str(vertex))
+    return until if until is not None and until > now_ms else None
 
 
 # ------------------------------------------------------------------ training
@@ -252,6 +312,8 @@ def _target_owner(state: GameState, kind: str, target: int) -> int | None:
         return state.roads.get(target)
     if kind == "route":
         return state.routes.get(target)
+    if kind not in BUILDING_KINDS:
+        return None
     b = state.buildings.get(target)
     return None if b is None else b.seat
 
@@ -266,12 +328,13 @@ def _spots(state: GameState, seat: int, kind: str, target: int) -> list[int]:
     return sorted(v for v in ends if board.land_vertex(v) and movement.can_stop(state, seat, v))
 
 
-def _go(state: GameState, s: Settler, spots: list[int], now_ms: int) -> list[Event] | None:
-    """Walk ``s`` to the nearest of ``spots`` (None when it cannot reach any)."""
+def _go(state: GameState, s: Settler, spots: list[int], now_ms: int) -> tuple[list[Event], int] | None:
+    """Walk ``s`` to the nearest of ``spots``: the events and the walking time (None when it
+    cannot reach any)."""
     from engine.commands import MoveSettler
     here = movement.settler_at_rest(state, s.id)
     if here in spots or (s.sheltered and s.vertex in spots):
-        return []
+        return [], 0
     start = s.step.to_v if s.step is not None else s.vertex
     best: tuple[int, int] | None = None
     for v in spots:
@@ -283,7 +346,7 @@ def _go(state: GameState, s: Settler, spots: list[int], now_ms: int) -> list[Eve
             best = (cost, v)
     if best is None:
         return None
-    return movement.move_settler(state, s.seat, MoveSettler(settler=s.id, to_vertex=best[1]), now_ms)
+    return movement.move_settler(state, s.seat, MoveSettler(settler=s.id, to_vertex=best[1]), now_ms), best[0]
 
 
 @command_handler("soldier_target")
@@ -305,22 +368,82 @@ def soldier_target(state: GameState, seat: int, cmd: SoldierTarget, now_ms: int)
         raise RuleError("conflict.no_target", {"kind": cmd.kind, "target": target})
     if not attackable(state, seat, owner):
         raise RuleError("conflict.not_attackable", {"seat": owner})
+    if cmd.kind == "siege":
+        _check_siege(state, target, now_ms)
     spots = _spots(state, seat, cmd.kind, target)
     walking = [s for s in soldiers if s.boat is None]
     events: list[Event] = []
-    moved = False
+    first: int | None = None
     for s in walking:
         went = _go(state, s, spots, now_ms)
         if went is None:
             continue
-        moved = True
-        events += went
+        events += went[0]
+        first = went[1] if first is None else min(first, went[1])
         targets[str(s.id)] = {"kind": cmd.kind, "target": target}
-    if not moved:
+    if first is None:
         raise RuleError("conflict.unreachable", {"kind": cmd.kind, "target": target})
     ids = [s.id for s in walking if str(s.id) in targets]
     events.append(SoldierOrders(at=now_ms, seat=seat, soldiers=ids, kind=cmd.kind, target=target))
+    events.append(AttackWarning(at=now_ms, by=seat, seat=owner, kind=cmd.kind, target=target,
+                                arrive_ms=now_ms + first))
     return events + _ensure_tick(state, now_ms)
+
+
+def _check_siege(state: GameState, vertex: int, now_ms: int) -> None:
+    if not at_war(state):
+        raise RuleError("conflict.no_siege", {})
+    until = in_truce(state, vertex, now_ms)
+    if until is not None:
+        raise RuleError("conflict.truce", {"until": until})
+    if protected(state, vertex):
+        raise RuleError("conflict.protected", {"count": state.settings.conflict.protected_buildings})
+
+
+# ---------------------------------------------------------------------- wall
+@command_handler("build_wall")
+def build_wall(state: GameState, seat: int, cmd: BuildWall, now_ms: int) -> list[Event]:
+    if not at_war(state):
+        raise RuleError("conflict.no_wall", {})
+    if not can_attack(state, seat):
+        raise RuleError("conflict.too_early", {"age": state.settings.conflict.attack_age})
+    b = state.buildings.get(cmd.vertex)
+    if b is None or b.seat != seat:
+        raise RuleError("conflict.not_your_building", {"vertex": cmd.vertex})
+    if has_wall(state, cmd.vertex):
+        raise RuleError("conflict.has_wall", {"vertex": cmd.vertex})
+    cost = {r: n for r, n in state.settings.economy.costs.wall.items() if n}
+    p = state.player(seat)
+    missing = missing_resources(p.hand, cost)
+    if missing:
+        raise RuleError("conflict.wall_cannot_afford", {"missing": missing})
+    for r, n in cost.items():
+        p.hand[r] -= n
+        state.bank[r] += n
+    ext = _ext(state)
+    key = f"bld:{cmd.vertex}"
+    if key in ext["hp"]:
+        ext["hp"][key] += state.settings.conflict.wall_life
+    ext["walls"].append(cmd.vertex)
+    events: list[Event] = [Hand(at=now_ms, seat=seat, hand=dict(p.hand))] if cost else []
+    return events + [WallBuilt(at=now_ms, seat=seat, vertex=cmd.vertex)]
+
+
+@connect(SIG_REMOVED)
+def on_removed(state: GameState, now_ms: int, *, seat: int, kind: BuildKind, target: int,
+               now_kind: BuildKind | None, **_: Any) -> list[Event]:
+    """A building that lost a level loses its Wall and its damage."""
+    if EXT_KEY not in state.ext or kind in (BuildKind.ROAD, BuildKind.ROUTE):
+        return []
+    ext = _ext(state)
+    ext["hp"].pop(f"bld:{target}", None)
+    ext["plunder"].pop(str(target), None)
+    if now_kind is None:
+        ext["truce"].pop(str(target), None)
+    if target not in ext["walls"]:
+        return []
+    ext["walls"].remove(target)
+    return [WallBuilt(at=now_ms, seat=seat, vertex=target, built=False)]
 
 
 # ---------------------------------------------------------------------- tick
@@ -334,7 +457,7 @@ def _ensure_tick(state: GameState, now_ms: int) -> list[Event]:
 
 @after_step(order=TICK_ORDER)
 def keep_ticking(state: GameState, now_ms: int) -> list[Event]:
-    if not active(state) or EXT_KEY not in state.ext:
+    if not active(state) or not any(s.soldier for s in state.settlers.values()):
         return []
     return _ensure_tick(state, now_ms)
 
@@ -367,7 +490,7 @@ def _foe(state: GameState, s: Settler, units: list[Settler]) -> Settler | None:
         if u.seat == s.seat or u.vertex not in near:
             continue
         if u.soldier:
-            if not (attackable(state, s.seat, u.seat) or attackable(state, u.seat, s.seat)):
+            if not _hostile(state, s.seat, u.seat):
                 continue
         elif not attackable(state, s.seat, u.seat):
             continue
@@ -383,7 +506,8 @@ def _at_target(state: GameState, s: Settler) -> dict[str, Any] | None:
     if t is None:
         return None
     owner = _target_owner(state, t["kind"], t["target"])
-    if owner is None or not attackable(state, s.seat, owner):
+    if owner is None or not attackable(state, s.seat, owner) or (t["kind"] == "siege" and (
+            not at_war(state) or protected(state, t["target"]) or in_truce(state, t["target"], state.now_ms))):
         _ext(state)["targets"].pop(str(s.id), None)
         return None
     here = movement.settler_at_rest(state, s.id)
@@ -405,6 +529,11 @@ def tick(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
     last_by: dict[int, int] = {}
     piece_hits: dict[str, tuple[int, int]] = {}       # key -> (damage, attacker)
     plunderers: dict[int, list[Settler]] = {}
+    arrows: dict[int, int] = {}
+    for v, uid, dmg, seat in _defences(state, units):
+        unit_hits[uid] = unit_hits.get(uid, 0) + dmg
+        last_by[uid] = seat
+        arrows.setdefault(uid, v)
     for s in units:
         if not s.soldier or str(s.id) in ext["training"]:
             continue
@@ -418,10 +547,15 @@ def tick(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
             continue
         if t["kind"] == "plunder":
             plunderers.setdefault(t["target"], []).append(s)
+            continue
+        if t["kind"] == "siege":
+            key = f"bld:{t['target']}"
+            blow = max(0, cfg.soldier_attack - (cfg.wall_armour if has_wall(state, t["target"]) else 0))
         else:
             key = f"{t['kind']}:{t['target']}"
-            dmg, _ = piece_hits.get(key, (0, s.seat))
-            piece_hits[key] = (dmg + cfg.soldier_attack, s.seat)
+            blow = cfg.soldier_attack
+        dmg, _ = piece_hits.get(key, (0, s.seat))
+        piece_hits[key] = (dmg + blow, s.seat)
     combat_units: dict[int, int] = {}
     combat_pieces: dict[str, int] = {}
     fallen: list[int] = []
@@ -433,33 +567,92 @@ def tick(state: GameState, timer: Timer, now_ms: int) -> list[Event]:
         elif dmg:
             ext["hp"][f"u{uid}"] = hp
     for key, (dmg, by) in sorted(piece_hits.items()):
-        kind, target = key.split(":")
-        owner = _target_owner(state, kind, int(target))
+        kind, target = _split(key)
+        owner = _target_owner(state, kind, target)
         if owner is None:
             continue
         if key not in ext["hp"]:
-            events.append(AttackStarted(at=now_ms, by=by, seat=owner, kind=kind, target=int(target)))
+            events.append(AttackStarted(at=now_ms, by=by, seat=owner, kind=kind, target=target))
         hp = life(state, key) - dmg
         if key not in ext["struck"]:
             ext["struck"].append(key)
         combat_pieces[key] = max(0, hp)
         ext["hp"][key] = max(0, hp)
     if combat_units or combat_pieces:
-        events.append(Combat(at=now_ms, units=combat_units, pieces=combat_pieces))
+        events.append(Combat(at=now_ms, units=combat_units, pieces=combat_pieces,
+                             arrows={u: v for u, v in arrows.items() if u in combat_units}))
     for uid in fallen:
         events += _fall(state, uid, last_by[uid], now_ms)
     for key in sorted(k for k, hp in combat_pieces.items() if hp <= 0):
-        kind, target = key.split(":")
+        kind, target = _split(key)
         ext["hp"].pop(key, None)
         if key in ext["struck"]:
             ext["struck"].remove(key)
-        if _target_owner(state, kind, int(target)) is not None:
+        if _target_owner(state, kind, target) is None:
+            continue
+        if kind == "siege":
+            events += _siege_falls(state, target, now_ms)
+        else:
             fn = removal.remove_road if kind == "road" else removal.remove_route
-            events += fn(state, int(target), "raid", now_ms)
+            events += fn(state, target, "raid", now_ms)
     events += _plunder(state, plunderers, now_ms)
     if any(s.soldier for s in state.settlers.values()) and state.phase == "running":
         ext["tick"] = state.timers.schedule(now_ms + cfg.tick_ms, TIMER_CONFLICT, {})
     return events
+
+
+def _split(key: str) -> tuple[str, int]:
+    """``"road:<e>"`` -> ("road", e); ``"bld:<v>"`` -> ("siege", v)."""
+    kind, target = key.split(":")
+    return ("siege" if kind == "bld" else kind), int(target)
+
+
+def _siege_falls(state: GameState, vertex: int, now_ms: int) -> list[Event]:
+    """The besieged building on ``vertex`` loses a level; what is left has a truce."""
+    events = removal.downgrade_building(state, vertex, "siege", now_ms)
+    ext = _ext(state)
+    if vertex in state.buildings and state.settings.conflict.truce_ms:
+        ext["truce"][str(vertex)] = now_ms + state.settings.conflict.truce_ms
+    for sid, t in list(ext["targets"].items()):
+        if t["kind"] == "siege" and t["target"] == vertex:
+            del ext["targets"][sid]
+    return events
+
+
+def _defences(state: GameState, units: list[Settler]) -> list[tuple[int, int, int, int]]:
+    """Blows from buildings this tick: (vertex, enemy soldier, damage, owner). A megacity
+    shoots arrows; soldiers sheltered inside (``shelter_defence``) strike together."""
+    cfg = state.settings.conflict
+    inside: dict[int, int] = {}
+    if cfg.shelter_defence:
+        for s in state.settlers.values():
+            if s.sheltered and s.soldier and str(s.id) not in _ext(state)["training"]:
+                inside[s.vertex] = inside.get(s.vertex, 0) + 1
+    out: list[tuple[int, int, int, int]] = []
+    for v, b in sorted(state.buildings.items()):
+        arrow = cfg.arrow_damage if b.kind is BuildKind.MEGACITY else 0
+        guards = inside.get(v, 0) * cfg.soldier_attack
+        shots = [(arrow, cfg.arrow_reach), (guards, cfg.reach)]
+        for dmg, reach in shots:
+            if not dmg:
+                continue
+            target = _nearest_soldier(state, v, b.seat, reach, units)
+            if target is not None:
+                out.append((v, target.id, dmg, b.seat))
+    return out
+
+
+def _nearest_soldier(state: GameState, v: int, seat: int, reach: int, units: list[Settler]) -> Settler | None:
+    near = _within(state, v, reach)
+    best: tuple[int, int, int] | None = None
+    pick: Settler | None = None
+    for u in units:
+        if not u.soldier or u.seat == seat or u.vertex not in near or not _hostile(state, u.seat, seat):
+            continue
+        key = (near[u.vertex], life(state, f"u{u.id}"), u.id)
+        if best is None or key < best:
+            best, pick = key, u
+    return pick
 
 
 def _repair(state: GameState) -> list[Event]:
@@ -561,7 +754,8 @@ def state_view(state: GameState, viewer: int | None) -> dict[str, Any]:
     ext = state.ext.get(EXT_KEY, {})
     return {"hp": dict(ext.get("hp", {})), "targets": {k: dict(v) for k, v in ext.get("targets", {}).items()},
             "training": {k: {"done": v["done"], "soldier": v["soldier"]} for k, v in ext.get("training", {}).items()},
-            "plunder": dict(ext.get("plunder", {}))}
+            "plunder": dict(ext.get("plunder", {})), "walls": list(ext.get("walls", [])),
+            "truce": {k: v for k, v in ext.get("truce", {}).items() if v > state.now_ms}}
 
 
 register_state_extension(EXT_KEY, state_view)

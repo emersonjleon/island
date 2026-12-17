@@ -67,7 +67,7 @@ class ParseTest(unittest.TestCase):
                                                   "buy_dev_card", "play_dev_card", "post_offer", "cancel_offer",
                                               "accept_offer", "resign", "buy_settler", "advance_age", "cancel_age",
                                           "move_robber", "pause", "resume", "move_boat", "board_boat", "leave_boat",
-                                          "claim_cards", "shelter_settler", "train_soldier", "soldier_target"})
+                                          "claim_cards", "shelter_settler", "train_soldier", "soldier_target", "build_wall"})
 
 
 if __name__ == "__main__":

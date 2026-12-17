@@ -2886,8 +2886,8 @@ msgstr "战争"
 msgid "Paid to train a settler as a soldier (war)."
 msgstr "把拓荒者训练成士兵时支付（战争）。"
 
-msgid "Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. Needs settlers that stay on the island."
-msgstr "和平：照常。掠夺：士兵切断道路和海上航线并掠夺建筑，但不摧毁建筑。需要拓荒者留在岛上。"
+msgid "Peace: as always. Raid: soldiers cut roads and sea routes and plunder buildings, but no building is destroyed. War: Raid plus sieges, which destroy settlements and take cities and megacities down a level. Needs settlers that stay on the island."
+msgstr "和平：照常。掠夺：士兵切断道路和海上航线并掠夺建筑，但不摧毁建筑。战争：掠夺加上围攻，围攻会摧毁村庄，并使城市和大都市降一级。需要拓荒者留在岛上。"
 
 msgid "Age needed to make soldiers and attack"
 msgstr "训练士兵和攻击所需的时代"
@@ -2974,3 +2974,89 @@ msgstr "停在掠夺者旁边的士兵会把它赶到一个无人守卫的相邻
 
 msgid "With ages, soldiers and attacks need the Golden Age, and players still in the first age cannot be attacked."
 msgstr "有时代时，士兵和攻击需要黄金时代，仍处于第一时代的玩家不能被攻击。"
+
+msgid "Wall"
+msgstr "城墙"
+
+msgid "Paid to put a Wall around one of your buildings (war)."
+msgstr "为你的一座建筑修建城墙时支付（战争）。"
+
+msgid "Settlement life"
+msgstr "村庄生命"
+
+msgid "In a siege (War)."
+msgstr "围攻中（战争）。"
+
+msgid "City life"
+msgstr "城市生命"
+
+msgid "Megacity life"
+msgstr "大都市生命"
+
+msgid "Life a Wall adds"
+msgstr "城墙增加的生命"
+
+msgid "Wall armour"
+msgstr "城墙护甲"
+
+msgid "Each blow on a building with a Wall does this much less."
+msgstr "每次攻击有城墙的建筑时伤害减少这么多。"
+
+msgid "Seconds of truce after a building falls a level"
+msgstr "建筑降级后的休战秒数"
+
+msgid "Last buildings a siege never destroys"
+msgstr "围攻永远不会摧毁的最后几座建筑"
+
+msgid "A city can still fall to a settlement."
+msgstr "城市仍可能降为村庄。"
+
+msgid "Megacity arrows"
+msgstr "大都市箭矢"
+
+msgid "Every second a megacity shoots the nearest enemy soldier for this much."
+msgstr "大都市每秒射击最近的敌方士兵，造成这么多伤害。"
+
+msgid "Megacity arrow reach (roads)"
+msgstr "大都市箭矢射程（道路数）"
+
+msgid "Soldiers inside a building strike out"
+msgstr "建筑内的士兵向外攻击"
+
+msgid "They strike the nearest enemy soldier next to the building."
+msgstr "他们攻击建筑旁最近的敌方士兵。"
+
+msgid "Combat"
+msgstr "战斗"
+
+msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 16 points."
+msgstr "拓荒者和时代的战争：更早进入黄金时代，然后士兵切断道路、掠夺并围攻建筑。可选任意地图。16分。"
+
+msgid "When soldiers set off to attack, the defender is warned and sees on the map when the first one arrives."
+msgstr "士兵出发进攻时，防守方会收到警告，并在地图上看到第一个士兵何时到达。"
+
+msgid "War: sieges"
+msgstr "战争：围攻"
+
+msgid "The War option adds sieges to the raid. The Combat game type plays it with settlers, ages and an earlier Golden Age."
+msgstr "战争选项在掠夺之上加入围攻。“战斗”游戏类型带有拓荒者、时代和更早的黄金时代。"
+
+#, python-format
+msgid "Right-click a rival's building with your soldiers selected to besiege it. A settlement has %(s)s life, a city %(c)s and a megacity %(m)s."
+msgstr "选中你的士兵后右键点击对手的建筑即可围攻。村庄有%(s)s点生命，城市%(c)s点，大都市%(m)s点。"
+
+#, python-format
+msgid "At 0 life a settlement is destroyed and a city or megacity falls one level, back at full life. Then it has a truce of %(seconds)s seconds."
+msgstr "生命为0时，村庄被摧毁，城市或大都市降一级并恢复满生命。之后有%(seconds)s秒休战。"
+
+#, python-format
+msgid "A siege never destroys a player's last %(n)s buildings, and points from ages and development cards are never lost."
+msgstr "围攻永远不会摧毁玩家最后%(n)s座建筑，时代和发展卡的分数也永远不会失去。"
+
+#, python-format
+msgid "From the Golden Age, a Wall around your building costs %(cost)s: %(life)s more life, and each blow does %(armour)s less. It falls when the building loses a level."
+msgstr "从黄金时代起，为你的建筑修建城墙需要%(cost)s：增加%(life)s点生命，每次攻击伤害减少%(armour)s。建筑降级时城墙倒塌。"
+
+#, python-format
+msgid "Megacities shoot arrows at the nearest enemy soldier next to them (%(n)s a second), and soldiers sheltered inside a building strike out from it."
+msgstr "大都市向身边最近的敌方士兵射箭（每秒%(n)s点），躲在建筑里的士兵也会从里面向外攻击。"

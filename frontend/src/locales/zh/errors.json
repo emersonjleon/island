@@ -182,6 +182,13 @@
     "not_soldier": "只有士兵能这样做",
     "no_target": "那里没有可攻击的东西",
     "not_attackable": "现在不能攻击那个玩家",
-    "unreachable": "你的士兵到不了那里"
+    "unreachable": "你的士兵到不了那里",
+    "no_siege": "只有战争玩法才有围攻",
+    "protected": "玩家最后{{count}}座建筑不能被摧毁",
+    "truce": "那座建筑正在休战：它刚刚降了一级",
+    "no_wall": "只有战争玩法才能修建城墙",
+    "not_your_building": "城墙只能修在你自己的建筑周围",
+    "has_wall": "那座建筑已经有城墙了",
+    "wall_cannot_afford": "你的资源不够修建城墙"
   }
 }

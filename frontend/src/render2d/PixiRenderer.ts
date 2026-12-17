@@ -7,10 +7,10 @@ import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt 
 import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
-import { conflictLife } from "../state/conflict";
+import { buildingLife, conflictLife } from "../state/conflict";
 import { ownGatherNumbers } from "../state/settlers";
 import { agePlayer } from "../state/ages";
-import { known, type GameStore } from "../state/store";
+import { known, WARNING_HOLD_MS, type GameStore } from "../state/store";
 import { drawBoat, drawBuilding } from "./buildings";
 import { drawTerrainDecor, drawWaves } from "./decor";
 import { drawHarbor } from "./harbor";
@@ -134,6 +134,9 @@ export class PixiRenderer implements Renderer {
   /** Gathering numbers under the viewer's own settlers (settlers variation), by settler id. */
   private settlerLabels = new Container();
   private settlerLabelText = new Map<number, Text>();
+  /** War: countdowns over the pieces an attack is coming to, by "kind:target". */
+  private warningLabels = new Container();
+  private warningText = new Map<string, Text>();
   /** Which way each boat's bow points (1 right, -1 left), kept from its last move. */
   private boatFacing = new Map<number, number>();
   private robberLayer = new Graphics();
@@ -187,7 +190,7 @@ export class PixiRenderer implements Renderer {
     document.addEventListener("visibilitychange", this.onVisibility);
     this.world.addChild(this.boardLayer, this.piecesLayer, this.progressLayer, this.robberLayer, this.veilLayer,
                         this.overlayLayer, this.focusLayer, this.settlerLayer, this.settlerLabels,
-                        this.partyLayer, this.partyBursts);
+                        this.warningLabels, this.partyLayer, this.partyBursts);
     this.app.stage.addChild(this.world);
   }
 
@@ -521,9 +524,12 @@ export class PixiRenderer implements Renderer {
       if (c.kind === "road") this.road(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
       if (c.kind === "route") this.route(g, c.target, P.playerColour(store.colourOf(c.seat)), 0.35);
     }
+    const walls = new Set(s.conflict?.walls ?? []);
     for (const b of s.buildings) {
       const p = geo.vertex[b.vertex];
-      if (p) this.building(g, p, b.kind, P.playerColour(store.colourOf(b.seat)), 1, agePlayer(s, b.seat).age);
+      if (!p) continue;
+      if (walls.has(b.vertex)) drawWall(g, p.x * UNIT, p.y * UNIT);
+      this.building(g, p, b.kind, P.playerColour(store.colourOf(b.seat)), 1, agePlayer(s, b.seat).age);
     }
     for (const c of s.constructions) {
       const p = geo.vertex[c.target];
@@ -802,13 +808,22 @@ export class PixiRenderer implements Renderer {
         .roundRect(x, y, Math.max(6, w * constructionProgress(c, now)), 6, 3).fill(P.playerColour(store.colourOf(c.seat)));
     }
     const war = conflictLife(store.settings);
+    const walled = new Set(s.conflict?.walls ?? []);
     for (const [key, hp] of Object.entries(s.conflict?.hp ?? {})) {
       if (key.startsWith("u")) continue;
       const [kind, id] = key.split(":");
+      if (kind === "bld") {
+        const b = s.buildings.find((x) => x.vertex === Number(id));
+        const p = geo.vertex[Number(id)];
+        const full = b ? buildingLife(war, b.kind, walled.has(b.vertex)) : 0;
+        if (p && b && hp < full) lifeBar(prog, p.x * UNIT, p.y * UNIT - UNIT * 0.42, UNIT * 0.5, hp / full);
+        continue;
+      }
       const full = kind === "route" ? war.route : war.road;
       const p = geo.edgeMid[Number(id)];
       if (p && hp < full) lifeBar(prog, p.x * UNIT, p.y * UNIT - UNIT * 0.12, UNIT * 0.4, hp / full);
     }
+    this.drawWarnings(prog, store, now);
     const g = this.settlerLayer.clear();
     this.drawBoats(g, store, now);
     const numbers = ownGatherNumbers(store.settings, s, store.seat);
@@ -927,6 +942,43 @@ export class PixiRenderer implements Renderer {
       prev = q;
     }
     g.stroke({ width: 2.5, color: colour, alpha: 0.85, cap: "round" });
+  }
+
+  /** War: over each piece an attack on the viewer (or by the viewer) is coming to, a red
+   * pill with the seconds until the first soldier arrives ("!" once it is there). */
+  private drawWarnings(g: Graphics, store: GameStore, now: number): void {
+    const geo = this.geo!;
+    const me = store.seat;
+    const shown = new Set<string>();
+    for (const w of store.state!.conflict?.warnings ?? []) {
+      if (me === null || (w.seat !== me && w.by !== me) || now > w.arrive + WARNING_HOLD_MS) continue;
+      const edge = w.kind === "road" || w.kind === "route";
+      const p = edge ? geo.edgeMid[w.target] : geo.vertex[w.target];
+      if (!p) continue;
+      const key = `${w.kind}:${w.target}`;
+      shown.add(key);
+      const left = Math.ceil((w.arrive - now) / 1000);
+      const value = left > 0 ? `⚔ ${left}s` : "⚔ !";
+      let text = this.warningText.get(key);
+      if (!text) {
+        text = new Text({ text: value, style: { fontFamily: "system-ui, sans-serif", fontSize: UNIT * 0.2,
+                                               fontWeight: "bold", fill: 0xffffff } });
+        text.anchor.set(0.5);
+        this.warningLabels.addChild(text);
+        this.warningText.set(key, text);
+      } else if (text.text !== value) text.text = value;
+      const x = p.x * UNIT;
+      const y = p.y * UNIT - UNIT * (edge ? 0.3 : 0.6);
+      const width = Math.max(UNIT * 0.4, text.width + UNIT * 0.14);
+      g.roundRect(x - width / 2, y - UNIT * 0.12, width, UNIT * 0.24, UNIT * 0.12).fill({ color: 0xc0392b, alpha: 0.95 })
+        .stroke({ width: 2, color: P.OUTLINE });
+      text.position.set(x, y);
+    }
+    for (const [key, text] of this.warningText) {
+      if (shown.has(key)) continue;
+      text.destroy();
+      this.warningText.delete(key);
+    }
   }
 
   /** A small pill under a settler with the numbers it gathers on (e.g. "2·12"). */
@@ -1110,6 +1162,18 @@ function drawShield(g: Graphics, x: number, y: number, r: number): void {
   const pts = [x - r, y - r * 0.9, x + r, y - r * 0.9, x + r, y, x, y + r * 1.1, x - r, y];
   g.poly(pts).fill({ color: 0xffffff, alpha: 0.92 }).stroke({ width: 3, color: P.OUTLINE, join: "round" });
   g.moveTo(x, y - r * 0.6).lineTo(x, y + r * 0.6).stroke({ width: 2.5, color: P.OUTLINE });
+}
+
+/** War: a ring of grey stones around a building with a Wall. */
+function drawWall(g: Graphics, x: number, y: number): void {
+  const r = UNIT * 0.36;
+  g.circle(x, y, r).stroke({ width: 9, color: P.OUTLINE, alpha: 0.8 });
+  g.circle(x, y, r).stroke({ width: 6, color: 0x9a948a });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.moveTo(x + Math.cos(a) * (r - 3), y + Math.sin(a) * (r - 3)).lineTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3))
+      .stroke({ width: 1.5, color: P.OUTLINE, alpha: 0.7 });
+  }
 }
 
 /** A small bar of life (or progress) centred on ``x``. */

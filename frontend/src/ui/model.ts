@@ -92,6 +92,7 @@ export function logLine(
   const seat = typeof ev.seat === "number" ? ev.seat : null;
   const who = seat === null ? "" : seat === viewer ? t("hud:you") : name(seat);
   const kindName = (k: unknown) => t(`hud:kind.${String(k)}`);
+  const warWhat = (k: unknown) => k === "plunder" ? t("events:war_plunder") : k === "siege" ? t("events:war_siege") : kindName(k);
   // "You ..." lines have their own wording where the language needs it (Spanish verbs agree with "tú").
   const tw = (key: string, params: Record<string, unknown>) =>
     t(seat !== null && seat === viewer ? [`events:${key}_you`, `events:${key}`] : `events:${key}`, params);
@@ -137,12 +138,18 @@ export function logLine(
       return { text: t(ev.soldier ? "events:soldier_ready_you" : "events:soldier_back_you"), seat };
     case "attack_started": {
       const by = ev.by as number;
-      const what = ev.kind === "plunder" ? t("events:war_plunder") : kindName(ev.kind);
+      const what = warWhat(ev.kind);
       const victim = seat === null ? "" : name(seat);
       if (seat === viewer) return { text: t("events:attack_on_you", { who: name(by), kind: what }), seat: by };
       if (by === viewer) return { text: t("events:attack_by_you", { victim, kind: what }), seat: by };
       return { text: t("events:attack_started", { who: name(by), victim, kind: what }), seat: by };
     }
+    case "attack_warning": {
+      if (seat === null || seat !== viewer) return null;
+      const seconds = Math.max(0, Math.ceil((Number(ev.arrive_ms) - Number(ev.at)) / 1000));
+      return { text: t("events:attack_warning_you", { who: name(ev.by as number), kind: warWhat(ev.kind), seconds }), seat: ev.by as number };
+    }
+    case "wall_built": return { text: tw(ev.built === false ? "wall_fell" : "wall_built", { who }), seat };
     case "unit_fell": {
       const key = ev.soldier ? "unit_fell_soldier" : "unit_fell_settler";
       return { text: tw(key, { who }), seat };

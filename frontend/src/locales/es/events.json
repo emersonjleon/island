@@ -117,5 +117,11 @@
   "plundered": "{{who}} saqueó a {{victim}}: {{res}}",
   "plundered_you": "{{who}} te saqueó: {{res}}",
   "plundered_by_you": "Saqueaste a {{victim}}: {{res}}",
-  "cards_count": "{{count}} recursos"
+  "cards_count": "{{count}} recursos",
+  "attack_warning_you": "Los soldados de {{who}} vienen hacia tu {{kind}}: {{seconds}} s",
+  "war_siege": "edificio (asedio)",
+  "wall_built": "{{who}} construyó una Muralla",
+  "wall_built_you": "Construiste una Muralla",
+  "wall_fell": "Cayó la Muralla de {{who}}",
+  "wall_fell_you": "Cayó tu Muralla"
 }

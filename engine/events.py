@@ -32,7 +32,7 @@ __all__ = [
     "ClockStarted", "DiceRolled", "Produced", "RobberStole", "RobberMoved", "RobberChoice", "RobberPlaced", "Hand", "SettlerLanded",
     "SettlerPath", "SettlerStepEvent", "SettlerArrived", "SettlerBoarded", "SettlerAshore", "SettlerSheltered", "SettlerLeft",
     "BoatLaunched", "BoatPath", "BoatStep", "BoatArrived", "ConstructionStarted",
-    "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SoldierTraining", "SoldierReady", "SoldierOrders", "AttackStarted", "Combat", "UnitFell", "Plundered", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
+    "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SoldierTraining", "SoldierReady", "SoldierOrders", "AttackStarted", "AttackWarning", "WallBuilt", "Combat", "UnitFell", "Plundered", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "LongestSeaRoute", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
     "PartyCards", "PartyTaken", "PartyGone",
@@ -366,13 +366,36 @@ class AttackStarted(Event):
     target: int
 
 
+class AttackWarning(Event):
+    """War: ``by``'s soldiers are on their way to strike ``seat``'s piece (``kind`` road /
+    route / plunder / siege, the edge or vertex ``target``); the first arrives at ``arrive_ms``."""
+    k: Literal["attack_warning"] = "attack_warning"
+    by: int
+    seat: int
+    kind: str
+    target: int
+    arrive_ms: int
+
+
+class WallBuilt(Event):
+    """War: ``seat`` put a Wall around its building on ``vertex`` (``built``), or it fell
+    with the building's level (``built`` false)."""
+    k: Literal["wall_built"] = "wall_built"
+    seat: int
+    vertex: int
+    built: bool = True
+
+
 class Combat(Event):
     """War, every tick with blows: the life now of the settlers and soldiers struck
     (``units``: settler id -> life) and of the pieces struck or repaired (``pieces``:
-    ``"road:<edge>"`` / ``"route:<edge>"`` -> life; full life when repaired)."""
+    ``"road:<edge>"`` / ``"route:<edge>"`` / ``"bld:<vertex>"`` -> life; full life when
+    repaired). ``arrows``: settler id -> vertex of the megacity or sheltered soldiers that
+    shot it this tick."""
     k: Literal["combat"] = "combat"
     units: dict[int, int] = Field(default_factory=dict)
     pieces: dict[str, int] = Field(default_factory=dict)
+    arrows: dict[int, int] = Field(default_factory=dict)
 
 
 class UnitFell(Event):
@@ -742,7 +765,7 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
     ClockStarted, DiceRolled, Produced, RobberStole, RobberMoved, RobberChoice, RobberPlaced, Hand, SettlerLanded, SettlerPath,
     SettlerStepEvent, SettlerArrived, SettlerBoarded, SettlerAshore, SettlerSheltered, SettlerLeft, BoatLaunched, BoatPath,
     BoatStep, BoatArrived, ConstructionStarted, ConstructionCancelled, Built, PieceRemoved, Guard,
-    SoldierTraining, SoldierReady, SoldierOrders, AttackStarted, Combat, UnitFell, Plundered,
+    SoldierTraining, SoldierReady, SoldierOrders, AttackStarted, AttackWarning, WallBuilt, Combat, UnitFell, Plundered,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, LongestSeaRoute, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
     LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
@@ -754,7 +777,7 @@ AnyEvent = Annotated[
     | SettlerPath
     | SettlerStepEvent | SettlerArrived | SettlerBoarded | SettlerAshore | SettlerSheltered | SettlerLeft | BoatLaunched
     | BoatPath | BoatStep | BoatArrived | ConstructionStarted | ConstructionCancelled | Built | PieceRemoved | Guard
-    | SoldierTraining | SoldierReady | SoldierOrders | AttackStarted | Combat | UnitFell | Plundered
+    | SoldierTraining | SoldierReady | SoldierOrders | AttackStarted | AttackWarning | WallBuilt | Combat | UnitFell | Plundered
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | LongestSeaRoute | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation

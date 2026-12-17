@@ -12,7 +12,9 @@
     "soldier": "Entrenar como soldado",
     "unsoldier": "Volver a colono",
     "cut": "Cortarlo",
-    "plunder": "Saquear"
+    "plunder": "Saquear",
+    "siege": "Asediar",
+    "wall": "Construir Muralla"
   },
   "mode": {
     "robber": "Mover el saqueador",

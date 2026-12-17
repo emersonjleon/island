@@ -12,7 +12,9 @@
     "soldier": "训练成士兵",
     "unsoldier": "变回拓荒者",
     "cut": "切断",
-    "plunder": "掠夺"
+    "plunder": "掠夺",
+    "siege": "围攻",
+    "wall": "修建城墙"
   },
   "mode": {
     "robber": "移动掠夺者",

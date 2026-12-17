@@ -117,5 +117,11 @@
   "plundered": "{{who}}掠夺了{{victim}}：{{res}}",
   "plundered_you": "{{who}}掠夺了你：{{res}}",
   "plundered_by_you": "你掠夺了{{victim}}：{{res}}",
-  "cards_count": "{{count}}张资源"
+  "cards_count": "{{count}}张资源",
+  "attack_warning_you": "{{who}}的士兵正前往你的{{kind}}：{{seconds}}秒",
+  "war_siege": "建筑（围攻）",
+  "wall_built": "{{who}}修建了城墙",
+  "wall_built_you": "你修建了城墙",
+  "wall_fell": "{{who}}的城墙倒塌了",
+  "wall_fell_you": "你的城墙倒塌了"
 }

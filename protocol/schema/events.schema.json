@@ -170,6 +170,52 @@
       "title": "AttackStarted",
       "type": "object"
     },
+    "AttackWarning": {
+      "additionalProperties": false,
+      "description": "War: ``by``'s soldiers are on their way to strike ``seat``'s piece (``kind`` road /\nroute / plunder / siege, the edge or vertex ``target``); the first arrives at ``arrive_ms``.",
+      "properties": {
+        "arrive_ms": {
+          "title": "Arrive Ms",
+          "type": "integer"
+        },
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "by": {
+          "title": "By",
+          "type": "integer"
+        },
+        "k": {
+          "const": "attack_warning",
+          "default": "attack_warning",
+          "title": "K",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "target": {
+          "title": "Target",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "by",
+        "seat",
+        "kind",
+        "target",
+        "arrive_ms"
+      ],
+      "title": "AttackWarning",
+      "type": "object"
+    },
     "BoatArrived": {
       "additionalProperties": false,
       "properties": {
@@ -489,8 +535,15 @@
     },
     "Combat": {
       "additionalProperties": false,
-      "description": "War, every tick with blows: the life now of the settlers and soldiers struck\n(``units``: settler id -> life) and of the pieces struck or repaired (``pieces``:\n``\"road:<edge>\"`` / ``\"route:<edge>\"`` -> life; full life when repaired).",
+      "description": "War, every tick with blows: the life now of the settlers and soldiers struck\n(``units``: settler id -> life) and of the pieces struck or repaired (``pieces``:\n``\"road:<edge>\"`` / ``\"route:<edge>\"`` / ``\"bld:<vertex>\"`` -> life; full life when\nrepaired). ``arrows``: settler id -> vertex of the megacity or sheltered soldiers that\nshot it this tick.",
       "properties": {
+        "arrows": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Arrows",
+          "type": "object"
+        },
         "at": {
           "title": "At",
           "type": "integer"
@@ -2784,6 +2837,42 @@
       ],
       "title": "UnitFell",
       "type": "object"
+    },
+    "WallBuilt": {
+      "additionalProperties": false,
+      "description": "War: ``seat`` put a Wall around its building on ``vertex`` (``built``), or it fell\nwith the building's level (``built`` false).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "built": {
+          "default": true,
+          "title": "Built",
+          "type": "boolean"
+        },
+        "k": {
+          "const": "wall_built",
+          "default": "wall_built",
+          "title": "K",
+          "type": "string"
+        },
+        "seat": {
+          "title": "Seat",
+          "type": "integer"
+        },
+        "vertex": {
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at",
+        "seat",
+        "vertex"
+      ],
+      "title": "WallBuilt",
+      "type": "object"
     }
   },
   "discriminator": {
@@ -2792,6 +2881,7 @@
       "age_advance_started": "#/$defs/AgeAdvanceStarted",
       "age_reached": "#/$defs/AgeReached",
       "attack_started": "#/$defs/AttackStarted",
+      "attack_warning": "#/$defs/AttackWarning",
       "boat_arrived": "#/$defs/BoatArrived",
       "boat_launched": "#/$defs/BoatLaunched",
       "boat_path": "#/$defs/BoatPath",
@@ -2848,7 +2938,8 @@
       "starting_materials": "#/$defs/StartingMaterials",
       "starting_resources": "#/$defs/StartingResources",
       "traded": "#/$defs/Traded",
-      "unit_fell": "#/$defs/UnitFell"
+      "unit_fell": "#/$defs/UnitFell",
+      "wall_built": "#/$defs/WallBuilt"
     },
     "propertyName": "k"
   },
@@ -2939,6 +3030,12 @@
     },
     {
       "$ref": "#/$defs/AttackStarted"
+    },
+    {
+      "$ref": "#/$defs/AttackWarning"
+    },
+    {
+      "$ref": "#/$defs/WallBuilt"
     },
     {
       "$ref": "#/$defs/Combat"

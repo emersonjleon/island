@@ -177,6 +177,28 @@
       "title": "BuildKind",
       "type": "string"
     },
+    "BuildWall": {
+      "additionalProperties": false,
+      "description": "War: put a Wall around the own building on ``vertex`` (more life and armour).",
+      "properties": {
+        "a": {
+          "const": "build_wall",
+          "default": "build_wall",
+          "title": "A",
+          "type": "string"
+        },
+        "vertex": {
+          "minimum": 0,
+          "title": "Vertex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vertex"
+      ],
+      "title": "BuildWall",
+      "type": "object"
+    },
     "BuyDevCard": {
       "additionalProperties": false,
       "description": "Buy the top card of a development deck (stage 2). ``tier`` 2 or 3: an advanced\ndevelopment (ages with ``ages.dev_tiers``, from that age on).",
@@ -673,7 +695,7 @@
     },
     "SoldierTarget": {
       "additionalProperties": false,
-      "description": "War: the ``soldiers`` walk to ``target`` and strike it: a ``road`` or sea ``route``\n(an edge) or a building to ``plunder`` (a vertex). ``none`` (no target) calls them off.",
+      "description": "War: the ``soldiers`` walk to ``target`` and strike it: a ``road`` or sea ``route``\n(an edge), a building to ``plunder`` or, in War, to ``siege`` (a vertex). ``none`` (no\ntarget) calls them off.",
       "properties": {
         "a": {
           "const": "soldier_target",
@@ -686,6 +708,7 @@
             "road",
             "route",
             "plunder",
+            "siege",
             "none"
           ],
           "title": "Kind",
@@ -757,6 +780,7 @@
       "bank_trade": "#/$defs/BankTrade",
       "board_boat": "#/$defs/BoardBoat",
       "build": "#/$defs/Build",
+      "build_wall": "#/$defs/BuildWall",
       "buy_dev_card": "#/$defs/BuyDevCard",
       "buy_settler": "#/$defs/BuySettler",
       "cancel_age": "#/$defs/CancelAge",
@@ -847,6 +871,9 @@
     },
     {
       "$ref": "#/$defs/SoldierTarget"
+    },
+    {
+      "$ref": "#/$defs/BuildWall"
     }
   ]
 }

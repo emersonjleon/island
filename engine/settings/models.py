@@ -54,6 +54,7 @@ EARLY_FEATURES: frozenset[str] = frozenset({
     "settlers.build_reach_edges", "clock.host_pause", "clock.max_pause_ms",
     "settlers.shelter",                                                          # war WP47
     "conflict", "conflict.mode=raid", "economy.costs.soldier",                  # war WP48 (raid)
+    "conflict.mode=war", "economy.costs.wall",                                   # war WP49
     "ages",                                                                      # WP26
     "board.islands", "navigation", "economy.costs.route", "pieces.routes",
     "build.time_ms.route",                                                       # islands WP40/WP41
@@ -325,6 +326,9 @@ class CostSettings(_Group):
     """A sea route (hull and sail)."""
     boat: ResourceMap = setting({Resource.LUMBER: 1, Resource.WOOL: 1, Resource.FISH: 1},
                                 label="settings.economy.costs.boat", stage=3)
+    wall: ResourceMap = setting({Resource.BRICK: 2, Resource.ORE: 1},
+                                label="settings.economy.costs.wall", stage=3)
+    """The Wall (War, from ``conflict.attack_age``): more life and armour for a building."""
     """A fishing boat (``navigation.enabled``)."""
     soldier: ResourceMap = setting({Resource.ORE: 1, Resource.WOOL: 1, Resource.FISH: 1},
                                    label="settings.economy.costs.soldier", stage=3)
@@ -694,7 +698,7 @@ class NavigationSettings(_Group):
 # ------------------------------------------------------------------------- war
 class ConflictSettings(_Group):
     """War (docs/WAR_PLAN.md). Peace: nothing new. Raid: soldiers cut roads and sea routes
-    and plunder buildings. War (later): sieges too. Needs settlers that stay after setup."""
+    and plunder buildings. War: sieges and Walls too. Needs settlers that stay after setup."""
     mode: ConflictMode = setting(ConflictMode.PEACE, label="settings.conflict.mode")
     attack_age: int = setting(3, label="settings.conflict.attack_age", ge=1, le=3)
     """With ages on, making soldiers and attacking need this age (the Golden Age)."""
@@ -721,6 +725,23 @@ class ConflictSettings(_Group):
     """Time soldiers stay beside an enemy building to plunder it."""
     plunder_max: int = setting(3, label="settings.conflict.plunder_max", ge=0, le=20)
     """Cards one plunder takes at most (one per soldier there)."""
+    # Sieges (War only, WP49)
+    settlement_life: int = setting(100, label="settings.conflict.settlement_life", ge=1, le=5000)
+    city_life: int = setting(200, label="settings.conflict.city_life", ge=1, le=5000)
+    megacity_life: int = setting(300, label="settings.conflict.megacity_life", ge=1, le=5000)
+    wall_life: int = setting(150, label="settings.conflict.wall_life", ge=0, le=5000)
+    """Life a Wall adds to its building."""
+    wall_armour: int = setting(2, label="settings.conflict.wall_armour", ge=0, le=1000)
+    """Each blow on a building with a Wall does this much less."""
+    truce_ms: int = setting(60000, label="settings.conflict.truce_ms", ge=0, le=_MAX_MS)
+    """A building that just lost a level cannot be besieged for this long."""
+    protected_buildings: int = setting(2, label="settings.conflict.protected_buildings", ge=0, le=10)
+    """A siege never destroys a player's last buildings: this many always stay."""
+    arrow_damage: int = setting(4, label="settings.conflict.arrow_damage", ge=0, le=1000)
+    """Each tick a megacity shoots the nearest enemy soldier in ``arrow_reach`` for this much."""
+    arrow_reach: int = setting(1, label="settings.conflict.arrow_reach", ge=0, le=3)
+    shelter_defence: bool = setting(True, label="settings.conflict.shelter_defence")
+    """Soldiers sheltered in a building strike the nearest enemy soldier in reach."""
 
 
 # ------------------------------------------------------------------------ party

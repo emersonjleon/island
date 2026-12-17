@@ -182,6 +182,13 @@
     "not_soldier": "Only soldiers can do that",
     "no_target": "There is nothing there to attack",
     "not_attackable": "That player can't be attacked now",
-    "unreachable": "Your soldiers can't get there"
+    "unreachable": "Your soldiers can't get there",
+    "no_siege": "Sieges are only played in the War variation",
+    "protected": "A player's last {{count}} buildings can't be destroyed",
+    "truce": "That building has a truce: it just fell a level",
+    "no_wall": "Walls are only built in the War variation",
+    "not_your_building": "Build a Wall around one of your own buildings",
+    "has_wall": "That building already has a Wall",
+    "wall_cannot_afford": "You can't afford a Wall"
   }
 }

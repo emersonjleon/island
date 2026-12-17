@@ -173,7 +173,7 @@
   "conflict": {
     "peace": "Esta partida se juega en paz: no hay soldados",
     "too_early": "Los soldados y los ataques piden la edad {{age}}",
-    "not_in_city": "Un colono se entrena en una de tus ciudades o megaciudades",
+    "not_in_city": "Un colono se entrena en una de tus ciudades o metrópolis",
     "busy": "Ese colono está ocupado: debe estar quieto y sin construir",
     "training": "Ese colono ya se está entrenando",
     "army_max": "Ya tienes el máximo de soldados ({{max}})",
@@ -182,6 +182,13 @@
     "not_soldier": "Solo los soldados pueden hacer eso",
     "no_target": "Ahí no hay nada que atacar",
     "not_attackable": "A ese jugador no se le puede atacar ahora",
-    "unreachable": "Tus soldados no pueden llegar ahí"
+    "unreachable": "Tus soldados no pueden llegar ahí",
+    "no_siege": "Los asedios solo se juegan en la variación Guerra",
+    "protected": "No se pueden destruir los últimos {{count}} edificios de un jugador",
+    "truce": "Ese edificio tiene una tregua: acaba de bajar un nivel",
+    "no_wall": "Las Murallas solo se construyen en la variación Guerra",
+    "not_your_building": "Pon la Muralla alrededor de uno de tus propios edificios",
+    "has_wall": "Ese edificio ya tiene Muralla",
+    "wall_cannot_afford": "No te alcanza para una Muralla"
   }
 }

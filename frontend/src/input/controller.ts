@@ -9,7 +9,7 @@ import type { GameStore } from "../state/store";
 import { type Action, type Bindings, comboOf, keymap } from "./bindings";
 import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
-import { warOn } from "../state/conflict";
+import { siegeOn, warOn } from "../state/conflict";
 import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
 import { builderSpots } from "../state/settlers";
 
@@ -27,7 +27,7 @@ export interface ModeInfo {
 }
 
 export interface MenuItem {
-  label: BuildChoice | "walk" | "shelter" | "unshelter" | "soldier" | "unsoldier" | "cut" | "plunder";
+  label: BuildChoice | "walk" | "shelter" | "unshelter" | "soldier" | "unsoldier" | "cut" | "plunder" | "siege" | "wall";
   run: () => void;
 }
 
@@ -336,7 +336,8 @@ export class InputController {
   }
 
   /** War orders offered on a corner: train or untrain the selected settlers standing in an own
-   * city or megacity, or send the selected soldiers to plunder a rival's building. */
+   * city or megacity, put a Wall around an own building (War), or send the selected soldiers
+   * to plunder or besiege a rival's building. */
   private warItemsAtVertex(v: number, sel: SettlerView[], items: MenuItem[]): void {
     const b = this.state?.buildings.find((x) => x.vertex === v);
     if (!b) return;
@@ -348,9 +349,14 @@ export class InputController {
       const soldiers = here.filter((s) => s.soldier);
       if (settlers.length) items.push({ label: "soldier", run: () => this.train(settlers, true) });
       if (soldiers.length) items.push({ label: "unsoldier", run: () => this.train(soldiers, false) });
+    }
+    const war = siegeOn(this.opts.store.settings);
+    if (b.seat === me && war && !(this.state?.conflict?.walls ?? []).includes(v)) {
+      items.push({ label: "wall", run: () => this.send({ a: "build_wall", vertex: v }) });
     } else if (b.seat !== me) {
       const soldiers = sel.filter((s) => s.soldier).map((s) => s.id);
       if (soldiers.length) items.push({ label: "plunder", run: () => this.send({ a: "soldier_target", soldiers, kind: "plunder", target: v }) });
+      if (soldiers.length && war) items.push({ label: "siege", run: () => this.send({ a: "soldier_target", soldiers, kind: "siege", target: v }) });
     }
   }
 

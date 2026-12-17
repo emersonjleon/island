@@ -233,7 +233,7 @@ LATER_STAGE_VALUES: dict[type[Enum], dict[str, int]] = {
                     MapVisibility.LIVE_FOG.value: 3},
     ScoreVisibility: {ScoreVisibility.HIDDEN_UNTIL_END.value: 3},
     TradeOffers: {TradeOffers.PRIVATE.value: 3},
-    ConflictMode: {ConflictMode.RAID.value: 3, ConflictMode.WAR.value: 4},
+    ConflictMode: {ConflictMode.RAID.value: 3, ConflictMode.WAR.value: 3},
 }
 """Enum type -> {value: stage} for values arriving later than the field holding them.
 

@@ -332,3 +332,23 @@ describe("raid", () => {
     expect(s.conflict!.hp).toEqual({ "road:7": 40 });
   });
 });
+
+describe("war", () => {
+  it("follows warnings, walls and sieges", () => {
+    const s = baseState();
+    s.buildings = [{ kind: "city", seat: 1, vertex: 9 }];
+    applyEvent(s, { k: "attack_warning", at: 1000, by: 0, seat: 1, kind: "siege", target: 9, arrive_ms: 4000 });
+    expect(s.conflict!.warnings).toEqual([{ by: 0, seat: 1, kind: "siege", target: 9, arrive: 4000 }]);
+    applyEvent(s, { k: "attack_warning", at: 20000, by: 0, seat: 1, kind: "road", target: 3, arrive_ms: 21000 });
+    expect(s.conflict!.warnings!.map((w) => w.kind)).toEqual(["road"]);
+    applyEvent(s, { k: "wall_built", seat: 1, vertex: 9, built: true });
+    expect(s.conflict!.walls).toEqual([9]);
+    applyEvent(s, { k: "combat", units: {}, pieces: { "bld:9": 120 } });
+    expect(s.conflict!.hp!["bld:9"]).toBe(120);
+    applyEvent(s, { k: "piece_removed", at: 30000, seat: 1, kind: "city", target: 9, now_kind: "settlement", reason: "siege", points_after: 1 });
+    applyEvent(s, { k: "wall_built", seat: 1, vertex: 9, built: false });
+    expect(s.conflict!.hp!["bld:9"]).toBeUndefined();
+    expect(s.conflict!.walls).toEqual([]);
+    expect(s.buildings).toEqual([{ kind: "settlement", seat: 1, vertex: 9 }]);
+  });
+});

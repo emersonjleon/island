@@ -7,6 +7,7 @@ import type {
 } from "../protocol/types";
 import { EDGE_KINDS } from "../protocol/types";
 import { applyAgeEvent } from "./ages";
+import { lifeKey } from "./conflict";
 
 export type Listener = (store: GameStore) => void;
 
@@ -394,6 +395,20 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       for (const [key, hp] of Object.entries((ev.pieces ?? {}) as Record<string, number>)) c.hp![key] = hp;
       break;
     }
+    case "attack_warning": {
+      const c = conflictOf(state);
+      const now = num(ev.at ?? state.now);
+      c.warnings = [...(c.warnings ?? []).filter((w) => w.arrive + WARNING_HOLD_MS > now),
+        { by: num(ev.by), seat: num(ev.seat), kind: String(ev.kind), target: num(ev.target), arrive: num(ev.arrive_ms) }];
+      break;
+    }
+    case "wall_built": {
+      const c = conflictOf(state);
+      const v = num(ev.vertex);
+      c.walls = (c.walls ?? []).filter((x) => x !== v);
+      if (ev.built !== false) c.walls.push(v);
+      break;
+    }
     case "guard":
       state.guard = { hexes: ev.hexes as number[] };
       break;
@@ -401,7 +416,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       const kind = ev.kind as BuildKind;
       const target = num(ev.target);
       const seat = num(ev.seat);
-      if (state.conflict?.hp) delete state.conflict.hp[`${kind}:${target}`];
+      if (state.conflict?.hp) delete state.conflict.hp[lifeKey(kind, target)];
       if (kind === "road") state.roads = state.roads.filter((r) => r.edge !== target);
       else if (kind === "route") state.routes = (state.routes ?? []).filter((r) => r.edge !== target);
       else {
@@ -516,6 +531,9 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
   }
   if (state.phase === "setup" && state.clock_started) state.phase = "running";
 }
+
+/** How long after the first soldier arrives an attack warning stays on the map. */
+export const WARNING_HOLD_MS = 5000;
 
 function conflictOf(state: GameStateView): ConflictView {
   state.conflict ??= {};

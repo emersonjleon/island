@@ -151,6 +151,26 @@
     <li>{% translate "Select your soldiers and right-click a rival's road or sea route to cut it, or a rival's building to plunder it: after a few seconds beside it they take one resource each." %}</li>
     <li>{% translate "A soldier that stops beside the raider chases it to a neighbouring hex nobody guards." %}</li>
     <li>{% translate "With ages, soldiers and attacks need the Golden Age, and players still in the first age cannot be attacked." %}</li>
+    <li>{% translate "When soldiers set off to attack, the defender is warned and sees on the map when the first one arrives." %}</li>
+  </ul>
+  <h3>{% translate "War: sieges" %}</h3>
+  <p>{% translate "The War option adds sieges to the raid. The Combat game type plays it with settlers, ages and an earlier Golden Age." %}</p>
+  <ul>
+    <li>{% blocktranslate trimmed with s=war.settlement_life c=war.city_life m=war.megacity_life %}
+      Right-click a rival's building with your soldiers selected to besiege it. A settlement has {{ s }} life, a city {{ c }} and a megacity {{ m }}.
+    {% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed with seconds=war.truce_seconds %}
+      At 0 life a settlement is destroyed and a city or megacity falls one level, back at full life. Then it has a truce of {{ seconds }} seconds.
+    {% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed with n=war.protected %}
+      A siege never destroys a player's last {{ n }} buildings, and points from ages and development cards are never lost.
+    {% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed with cost=wall_cost life=war.wall_life armour=war.wall_armour %}
+      From the Golden Age, a Wall around your building costs {{ cost }}: {{ life }} more life, and each blow does {{ armour }} less. It falls when the building loses a level.
+    {% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed with n=war.arrows %}
+      Megacities shoot arrows at the nearest enemy soldier next to them ({{ n }} a second), and soldiers sheltered inside a building strike out from it.
+    {% endblocktranslate %}</li>
   </ul>
 </section>
 

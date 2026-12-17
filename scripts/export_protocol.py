@@ -124,7 +124,7 @@ def fixtures() -> dict[str, Any]:
         fog.step()
     ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
                     + _boat_batches() + _party_batches() + _war_batches()
-                    + _raid_batches())
+                    + _raid_batches() + _siege_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -340,6 +340,42 @@ def _raid_batches() -> list[tuple[list[Any], Any]]:
     st.settlers[victim] = Settler(id=victim, seat=1, vertex=st.settlers[sid].vertex)
     st.players[1].settler_ids.append(victim)
     out.append(game.advance(st, st.now_ms + cfg.tick_ms * (cfg.settler_life // cfg.soldier_attack)))
+    return [(batch, st) for batch in out]
+
+
+def _siege_batches() -> list[tuple[list[Any], Any]]:
+    """War (WP49): seat 1 walls its city, seat 0's soldier (put there by hand) besieges it
+    until it falls to a settlement and loses the Wall."""
+    from engine.settings.enums import BuildKind, Resource
+    from engine.state import Building, Settler
+    st, _ = game.new_game(make_settings({"settlers": {"leave_after_setup": False}, "conflict": {"mode": "war"}},
+                                        implemented_stage=3), make_seats(FIXTURE_SEATS), FIXTURE_SEED,
+                          board=standard_board())
+    st.phase = "running"
+    for p in st.players:
+        p.setup_done = True
+    b = st.board.board
+    v = b.land_vertices[0]
+    n = next(w for w in b.vertex_neighbors[v] if b.land_vertex(w))
+    st.buildings[n] = Building(1, BuildKind.CITY)
+    st.players[1].pieces_left[BuildKind.CITY] -= 1
+    for w in [w for w in b.land_vertices if w not in b.vertex_neighbors[n] and w not in (n, v)][-2:]:
+        st.buildings[w] = Building(1, BuildKind.SETTLEMENT)
+        st.players[1].pieces_left[BuildKind.SETTLEMENT] -= 1
+    for r, k in st.settings.economy.costs.wall.items():
+        st.bank[r] -= k
+        st.players[1].hand[r] += k
+    sid = st.next_id("settler")
+    st.settlers[sid] = Settler(id=sid, seat=0, vertex=v, soldier=True)
+    st.players[0].settler_ids.append(sid)
+    for r in Resource:
+        st.bank[r] += st.players[1].hand[r] - (st.settings.economy.costs.wall.get(r, 0))
+        st.players[1].hand[r] = st.settings.economy.costs.wall.get(r, 0)
+    cfg = st.settings.conflict
+    out = [game.apply(st, 1, {"a": "build_wall", "vertex": n}, 0)]
+    out.append(game.apply(st, 0, {"a": "soldier_target", "soldiers": [sid], "kind": "siege", "target": n}, 0))
+    blow = cfg.soldier_attack - cfg.wall_armour
+    out.append(game.advance(st, cfg.tick_ms * (2 + (cfg.city_life + cfg.wall_life) // blow)))
     return [(batch, st) for batch in out]
 
 
