@@ -13,12 +13,12 @@ from .forms import KNOB_PATHS, CreateGameForm
 from .messages import error_message
 from .models import BOT_LEVELS, COLOURS, Game, GameStatus
 from .presets import (
-    CUSTOM, GROUPS, INFO_PATHS, KNOBS, KNOBS_BY_NAME, STATS, default_players, experimental_names, preset_description,
+    CUSTOM, INFO_PATHS, KNOBS, KNOBS_BY_NAME, STATS, default_players, experimental_names, preset_description,
     preset_label, preset_values,
     base_presets, presets_data, settings_values, stats_rows,
 )
-from .setting_labels import CHOICES, LABELS
-from .settings_editor import FEATURE_GROUPS, changed_settings, editor_data, editor_view
+from .setting_labels import CHOICES, GROUP_LABELS, LABELS, SUBGROUP_LABELS
+from .settings_editor import SECTION_ORDER, changed_settings, editor_data, editor_view
 from .prefill import settings_form_data
 
 
@@ -143,12 +143,7 @@ def create_form_context(form: CreateGameForm) -> dict:
     ]
     editor = editor_view(form.data if form.is_bound else {}, base, KNOB_PATHS, form.editor_errors)
     posted = [k[2:].split(":")[0] for k, v in (form.data.items() if form.is_bound else []) if k.startswith("s:") and v]
-    groups = []
-    for key, label in GROUPS:
-        fields = [form[k.name] for k in KNOBS if k.group == key]
-        typed = form.is_bound and any(form.data.get(k.name) for k in KNOBS if k.group == key and not k.boolean)
-        groups.append({"key": key, "label": label, "fields": fields,
-                       "open": typed or any(f.errors for f in fields)})
+    sections = rule_sections(form, editor, posted)
     return {
         "preset_cards": cards,
         "chosen_preset": preset,
@@ -156,23 +151,16 @@ def create_form_context(form: CreateGameForm) -> dict:
             (label, text, " ".join(knobs))
             for (label, text), (_label, knobs) in zip(stats_rows(values_of(preset)), STATS)
         ],
-        "knob_groups": groups,
+        "rule_sections": sections,
         "custom_preset": CUSTOM,
         "base_label": preset_label(base),
         "presets_data": presets_data(),
-        "editor": [g for g in editor if g["key"] not in FEATURE_GROUPS],
-        # Ages, settlers, what players see and party: one section each, opened when used.
-        "feature_editors": [
-            g | {"open": any(_in_group(p, g["key"]) for p in [*form.editor_errors, *posted])}
-            for key in FEATURE_GROUPS for g in editor if g["key"] == key
-        ],
         # "Start from" in Custom: every game type a custom game can start from (beta ones marked).
         "base_choices": [
             {"name": name, "label": preset_label(name), "description": preset_description(name),
              "selected": name == base, "new": name in experimental_names()}
             for name in base_presets()
         ],
-        "editor_open": any(not _in_feature(p) for p in [*form.editor_errors, *posted]),
         "editor_data": editor_data(),
     }
 
@@ -181,8 +169,38 @@ def _in_group(path: str, key: str) -> bool:
     return path == key or path.startswith(key + ".")
 
 
-def _in_feature(path: str) -> bool:
-    return any(_in_group(path, key) for key in FEATURE_GROUPS)
+def rule_sections(form: CreateGameForm, editor: list[dict], posted: list[str]) -> list[dict]:
+    """Custom rules, one collapsible section per topic: its quick rules first, then the
+    rest of its settings. A section opens when one of its boxes holds a value or an error."""
+    by_key = {g["key"]: g for g in editor}
+    keys = [k for k in SECTION_ORDER if k in by_key or any(k == knob.path[0] for knob in KNOBS)]
+    keys += [g["key"] for g in editor if g["key"] not in keys]
+    out = []
+    for key in keys:
+        knobs = [k for k in KNOBS if k.path[0] == key]
+        fields = [form[k.name] for k in knobs]
+        group = by_key.get(key, {"key": key, "label": GROUP_LABELS.get(key, key), "sections": []})
+        typed = form.is_bound and any(form.data.get(k.name) for k in knobs if not k.boolean)
+        used = any(_in_group(p, key) for p in [*form.editor_errors, *posted])
+        out.append(group | {"fields": fields, "sections": _with_knobs(group["sections"], knobs, form),
+                            "open": typed or used or any(f.errors for f in fields)})
+    return out
+
+
+def _with_knobs(sections: list[dict], knobs: list, form: CreateGameForm) -> list[dict]:
+    """The editor's sections of one topic with each quick rule put first in its own
+    sub-section (harbor ratios with the harbors, build times with the build times)."""
+    out = [s | {"knobs": []} for s in sections]
+    for knob in knobs:
+        sub = ".".join(knob.path[:-1]) if len(knob.path) > 2 else ""
+        target = next((s for s in out if s["key"] == sub), None)
+        if target is None:
+            target = next((s for s in out if not s["key"]), None)
+        if target is None:
+            target = {"key": sub, "heading": SUBGROUP_LABELS.get(sub, "") if sub else "", "rows": [], "knobs": []}
+            out.insert(0, target)
+        target["knobs"].append(form[knob.name])
+    return out
 
 
 def seats_context(request: HttpRequest, game: Game) -> dict:
@@ -259,7 +277,6 @@ def edit_settings(request: HttpRequest, code: str) -> HttpResponse:
             messages.success(request, _("Settings changed. Every player must get ready again."))
             return redirect("lobby:detail", code=game.code)
     context = {"game": game, "form": form} | create_form_context(form)
-    context["editor_open"] = True
     return render(request, "lobby/settings.html", context)
 
 

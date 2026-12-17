@@ -14,8 +14,8 @@
 </dl>
 
 <section class="game-settings-actions">
-  <form method="post" action="{% url 'lobby:save_settings' game.code %}" class="inline save-settings">{% csrf_token %}
-    <label for="save-name" class="visually-hidden">{% translate "Name" %}</label>
+  <form method="post" action="{% url 'lobby:save_settings' game.code %}" class="save-as">{% csrf_token %}
+    <label for="save-name" class="visually-hidden">{% translate "Name for these settings" %}</label>
     <input id="save-name" type="text" name="name" maxlength="40" required placeholder="{% translate 'Name for these settings' %}">
     <button type="submit" class="secondary">{% translate "Save to My settings" %}</button>
   </form>
@@ -28,6 +28,6 @@
   {% include "lobby/_seats.html" %}
 </div>
 {% include "chat/_lobby_chat.html" %}
-<p><a href="{% url 'lobby:list' %}">{% translate "Back to the lobby" %}</a></p>
+<p><a href="{% url 'lobby:list' %}">{% translate "Back to New game" %}</a></p>
 {% endblock %}
 {% block scripts %}{% vite_entry "lobby" %}{% endblock %}

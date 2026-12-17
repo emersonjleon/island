@@ -5,9 +5,9 @@
 <h1>{% translate "How to play" %}</h1>
 {% include "how_to_play_tabs.html" with active="classic" %}
 <section class="rules-start" id="lobby">
-  <h2>{% url 'lobby:list' as lobby_url %}{% blocktranslate trimmed %}Create your games in the <a href="{{ lobby_url }}">lobby</a>{% endblocktranslate %}</h2>
+  <h2>{% url 'lobby:list' as lobby_url %}{% blocktranslate trimmed %}Create your games in <a href="{{ lobby_url }}">New game</a>{% endblocktranslate %}</h2>
   <ol>
-    <li>{% translate "Open the lobby (link at the top of every page) and log in." %}</li>
+    <li>{% translate "Open New game (link at the top of every page) and log in." %}</li>
     <li>{% translate "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom), the number of players and the map, with islets and sea routes. In Custom you can also change any value in “This game”." %}</li>
     <li>{% translate "Press “Create game” and share its code so friends can join, or press “Play now against bots” to start at once." %}</li>
   </ol>

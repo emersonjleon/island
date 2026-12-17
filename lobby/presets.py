@@ -173,15 +173,6 @@ class Knob:
         return leaf
 
 
-GROUPS = [
-    ("island", _("Island")),
-    ("pace", _("Pace")),
-    ("economy", _("Bank and trade")),
-    ("pieces", _("Pieces per player")),
-    ("robber", _("Raider")),
-    ("victory", _("Victory")),
-]
-
 KNOBS = [
     Knob("land_hexes", ("board", "land_hexes"), "island", _("Island size (land hexes)"), 7, 250,
          help=_("Blank grows the island with the number of players.")),

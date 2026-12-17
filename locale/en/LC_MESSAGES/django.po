@@ -338,7 +338,7 @@ msgid ""
 msgstr ""
 
 #: templates/home.html:9
-msgid "Go to the lobby"
+msgid "Start a new game"
 msgstr ""
 
 #: templates/lobby/_seats.html:2
@@ -403,7 +403,7 @@ msgid "Back to the lobby"
 msgstr ""
 
 #: templates/lobby/list.html:2 templates/lobby/list.html:4
-msgid "Lobby"
+msgid "New game"
 msgstr ""
 
 #: templates/lobby/list.html:8

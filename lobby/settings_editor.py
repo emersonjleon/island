@@ -26,9 +26,10 @@ from .setting_labels import CHOICES, GROUP_LABELS, KEY_LABELS, LABELS, SUBGROUP_
 PREFIX = "s:"
 MS_PER_SECOND = 1000
 _MS_SUFFIX = "_ms"
-# Groups of the newer rules (ages, settlers, what players see): the create form shows
-# each as its own section in Custom instead of inside "All settings".
-FEATURE_GROUPS = ("ages", "settlers", "visibility", "party")
+# The order of the custom rules' sections on the create form: the ones changed most
+# often first; groups not listed follow in the order of ``GameSettings``.
+SECTION_ORDER = ("board", "clock", "build", "economy", "pieces", "robber", "victory", "players", "setup",
+                 "trading", "dev_cards", "ages", "settlers", "navigation", "visibility", "party")
 # Settings of features from a later stage that are already playable.
 EXPERIMENTAL_PATHS = frozenset(f.split("=", 1)[0] for f in EARLY_FEATURES)
 
@@ -359,7 +360,10 @@ def editor_view(data: Mapping[str, str], base_preset: str, exclude: set[str] | f
                 inputs = [{"name": n, "label": label, "value": data.get(n, ""), "placeholder": placeholders.get(n, "")}
                           for n, label in names]
                 rows.append({"setting": setting, "inputs": inputs, "error": errors.get(setting.path)})
-            sections.append({"heading": heading, "rows": rows})
+            # A heading that only repeats its first setting's name is left out.
+            if heading and str(heading) == str(settings[0].label):
+                heading = ""
+            sections.append({"key": settings[0].subgroup, "heading": heading, "rows": rows})
         groups.append({"key": group.key, "label": group.label, "sections": sections})
     return groups
 

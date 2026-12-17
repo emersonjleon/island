@@ -285,14 +285,6 @@ msgstr "自定义"
 msgid "Island"
 msgstr "岛屿"
 
-#: lobby/presets.py:86
-msgid "Pace"
-msgstr "节奏"
-
-#: lobby/presets.py:87
-msgid "Bank and trade"
-msgstr "银行与交易"
-
 #: lobby/presets.py:88
 msgid "Pieces per player"
 msgstr "每位玩家的棋子"
@@ -580,8 +572,8 @@ msgid ""
 msgstr "实时开拓一座岛屿。时钟为所有人掷骰子，你的村庄收集土地的馈赠。"
 
 #: templates/home.html:12
-msgid "Go to the lobby"
-msgstr "前往大厅"
+msgid "Start a new game"
+msgstr "开始新游戏"
 
 #: templates/home.html:23
 msgid "The clock rolls the dice"
@@ -980,12 +972,12 @@ msgid "The chat opens in a moment…"
 msgstr "聊天马上就会打开…"
 
 #: templates/lobby/detail.html:19
-msgid "Back to the lobby"
-msgstr "返回大厅"
+msgid "Back to New game"
+msgstr "返回新游戏"
 
 #: templates/lobby/list.html:2 templates/lobby/list.html:4
-msgid "Lobby"
-msgstr "大厅"
+msgid "New game"
+msgstr "新游戏"
 
 #: templates/lobby/list.html:5
 #, python-format
@@ -1522,12 +1514,6 @@ msgstr "有些设置无效：已在下方标出。"
 msgid "auto"
 msgstr "自动"
 
-msgid "All settings"
-msgstr "全部设置"
-
-msgid "Leave a box blank to keep the game type's value, shown in grey."
-msgstr "留空则保留游戏类型的值（灰色显示）。"
-
 msgid "More players are seated than these settings allow."
 msgstr "已就座的玩家数超过了这些设置允许的人数。"
 
@@ -1559,9 +1545,6 @@ msgstr "保存更改"
 
 msgid "Back to the game"
 msgstr "返回游戏"
-
-msgid "Name"
-msgstr "名称"
 
 msgid "Name for these settings"
 msgstr "这些设置的名称"
@@ -1904,8 +1887,8 @@ msgstr "大岛与时代"
 msgid "Start from"
 msgstr "起始类型"
 
-msgid "Save the rules you like with the box at the bottom to use them again with one click."
-msgstr "用底部的输入框保存你喜欢的规则，下次一键使用。"
+msgid "Save the rules you like with the box above to use them again with one click."
+msgstr "用上方的输入框保存你喜欢的规则，下次一键使用。"
 
 msgid "Megacities count as cities."
 msgstr "超级城市也算城市。"
@@ -2648,11 +2631,11 @@ msgid "A starting island with 6 small islets around it. Sea routes are on to rea
 msgstr "起始岛周围有 6 个小岛。开启海上航线以到达它们。"
 
 #, python-format
-msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
-msgstr "在<a href=\"%(lobby_url)s\">大厅</a>创建你的游戏"
+msgid "Create your games in <a href=\"%(lobby_url)s\">New game</a>"
+msgstr "在<a href=\"%(lobby_url)s\">新游戏</a>创建你的游戏"
 
-msgid "Open the lobby (link at the top of every page) and log in."
-msgstr "打开大厅（每页顶部都有链接）并登录。"
+msgid "Open New game (link at the top of every page) and log in."
+msgstr "打开“新游戏”（每页顶部都有链接）并登录。"
 
 msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom), the number of players and the map, with islets and sea routes. In Custom you can also change any value in “This game”."
 msgstr "在“创建游戏”中选择游戏类型（闪电、经典、时代或自定义）、玩家人数和地图（包括小岛和海上航线）。在自定义中还可以在“本局游戏”中修改任何数值。"

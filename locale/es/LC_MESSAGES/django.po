@@ -285,14 +285,6 @@ msgstr "Personalizada"
 msgid "Island"
 msgstr "Isla"
 
-#: lobby/presets.py:86
-msgid "Pace"
-msgstr "Ritmo"
-
-#: lobby/presets.py:87
-msgid "Bank and trade"
-msgstr "Banco y comercio"
-
 #: lobby/presets.py:88
 msgid "Pieces per player"
 msgstr "Piezas por jugador"
@@ -585,8 +577,8 @@ msgstr ""
 "poblados recogen lo que da la tierra."
 
 #: templates/home.html:12
-msgid "Go to the lobby"
-msgstr "Ir a la sala de espera"
+msgid "Start a new game"
+msgstr "Crear una partida nueva"
 
 #: templates/home.html:23
 msgid "The clock rolls the dice"
@@ -1046,12 +1038,12 @@ msgid "The chat opens in a moment…"
 msgstr "El chat se abre en un momento…"
 
 #: templates/lobby/detail.html:19
-msgid "Back to the lobby"
-msgstr "Volver a la sala de espera"
+msgid "Back to New game"
+msgstr "Volver a Nueva partida"
 
 #: templates/lobby/list.html:2 templates/lobby/list.html:4
-msgid "Lobby"
-msgstr "Sala de espera"
+msgid "New game"
+msgstr "Nueva partida"
 
 #: templates/lobby/list.html:5
 #, python-format
@@ -1606,12 +1598,6 @@ msgstr "Algunos ajustes no son válidos: están marcados abajo."
 msgid "auto"
 msgstr "auto"
 
-msgid "All settings"
-msgstr "Todos los ajustes"
-
-msgid "Leave a box blank to keep the game type's value, shown in grey."
-msgstr "Deja una casilla en blanco para mantener el valor del tipo de partida, que se ve en gris."
-
 msgid "More players are seated than these settings allow."
 msgstr "Hay más jugadores sentados de los que permiten estos ajustes."
 
@@ -1643,9 +1629,6 @@ msgstr "Guardar cambios"
 
 msgid "Back to the game"
 msgstr "Volver a la partida"
-
-msgid "Name"
-msgstr "Nombre"
 
 msgid "Name for these settings"
 msgstr "Nombre para estos ajustes"
@@ -2066,8 +2049,8 @@ msgstr "Grande con edades"
 msgid "Start from"
 msgstr "Empezar desde"
 
-msgid "Save the rules you like with the box at the bottom to use them again with one click."
-msgstr "Guarda las reglas que te gusten con la casilla de abajo para usarlas de nuevo con un clic."
+msgid "Save the rules you like with the box above to use them again with one click."
+msgstr "Guarda las reglas que te gusten con la casilla de arriba para usarlas de nuevo con un clic."
 
 msgid "Megacities count as cities."
 msgstr "Las megaciudades cuentan como ciudades."
@@ -2852,11 +2835,11 @@ msgstr "Archipiélago"
 
 
 #, python-format
-msgid "Create your games in the <a href=\"%(lobby_url)s\">lobby</a>"
-msgstr "Crea tus partidas en la <a href=\"%(lobby_url)s\">sala de espera</a>"
+msgid "Create your games in <a href=\"%(lobby_url)s\">New game</a>"
+msgstr "Crea tus partidas en <a href=\"%(lobby_url)s\">Nueva partida</a>"
 
-msgid "Open the lobby (link at the top of every page) and log in."
-msgstr "Abre la sala de espera (enlace arriba, en todas las páginas) e inicia sesión."
+msgid "Open New game (link at the top of every page) and log in."
+msgstr "Abre Nueva partida (enlace arriba, en todas las páginas) e inicia sesión."
 
 msgid "Under “Create a game”, choose a game type (Blitz, Classic, Ages or Custom), the number of players and the map, with islets and sea routes. In Custom you can also change any value in “This game”."
 msgstr "En «Crear una partida», elige el tipo de partida (Blitz, Clásica, Edades o Personalizada), el número de jugadores y el mapa, con islotes y rutas marítimas. En Personalizada además puedes cambiar cualquier valor en «Esta partida»."

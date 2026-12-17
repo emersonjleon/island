@@ -94,15 +94,23 @@ class SavedSettingsTests(TestCase):
         self.assertContains(page, 'data-base-choice="explorer"')
         self.assertNotContains(page, "Experimental rules")
         self.assertNotContains(page, "code-box")
-        features = {g["key"]: {row["setting"].path for sec in g["sections"] for row in sec["rows"]}
-                    for g in page.context["feature_editors"]}
-        self.assertEqual(list(features), ["ages", "settlers", "visibility", "party"])
-        self.assertIn("ages.age2.cost", features["ages"])
-        self.assertIn("settlers.builder_required", features["settlers"])
-        self.assertIn("visibility.map", features["visibility"])
-        others = {row["setting"].path for g in page.context["editor"] for sec in g["sections"] for row in sec["rows"]}
-        self.assertIn("robber.fish_ransom", others)
-        self.assertFalse(set().union(*features.values()) & others)
+        sections = {g["key"]: [row["setting"].path for sec in g["sections"] for row in sec["rows"]]
+                    for g in page.context["rule_sections"]}
+        # One section per topic, each topic once, the most used first.
+        self.assertEqual(list(sections)[:3], ["board", "clock", "build"])
+        self.assertEqual(len(sections), len(set(sections)))
+        self.assertIn("ages.age2.cost", sections["ages"])
+        self.assertIn("settlers.builder_required", sections["settlers"])
+        self.assertIn("visibility.map", sections["visibility"])
+        self.assertIn("robber.fish_ransom", sections["robber"])
+        paths = [p for rows in sections.values() for p in rows]
+        self.assertEqual(len(paths), len(set(paths)))
+        # The quick rules join the section of their setting, ahead of its other settings.
+        knobs = {g["key"]: [f.name for f in g["fields"]] for g in page.context["rule_sections"]}
+        self.assertIn("land_hexes", knobs["board"])
+        self.assertIn("roll_interval", knobs["clock"])
+        self.assertIn("road_time", knobs["build"])
+        self.assertIn("target", knobs["victory"])
 
     def test_custom_game_from_an_experimental_type(self):
         self.client.force_login(self.bo)

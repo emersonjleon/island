@@ -3,6 +3,7 @@
   {% for section in group.sections %}
   {% if section.heading %}<h4>{{ section.heading }}</h4>{% endif %}
   <div class="editor-rows">
+  {% for field in section.knobs %}{% include "lobby/_knob.html" %}{% endfor %}
   {% for row in section.rows %}
   {% with s=row.setting %}
   <div class="editor-row{% if s.kind == 'map' %} editor-map{% endif %}{% if row.error %} has-error{% endif %}">
