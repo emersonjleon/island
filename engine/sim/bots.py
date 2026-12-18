@@ -15,7 +15,7 @@ a game can be replayed from its command log alone.
   buildings. With ages on, it advances to the next age as soon as it can.
   With navigation on it sails (:mod:`engine.sim.naval`): sea routes to coasts it cannot
   reach by land, fishing boats that go where the fish are, and settlers ferried to other
-  islands.
+  islands. With war on it defends, keeps an army and attacks (:mod:`engine.sim.war`).
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from engine.rules import (age_state, ages, construction, dev_effects, devcards, 
                           seven_mover, trade, trade_board)
 from engine.settings.enums import BuildKind, DevCardKind, Resource
 from engine.sim.naval import NavalMixin, walk_component
+from engine.sim.war import WarMixin
 from engine.state import GameState, Settler
 
 __all__ = ["Bot", "RandomBot", "GreedyBot", "BOT_TYPES", "make_bot", "pips", "vertex_score"]
@@ -186,7 +187,7 @@ class RandomBot(Bot):
         return out
 
 
-class GreedyBot(NavalMixin, Bot):
+class GreedyBot(WarMixin, NavalMixin, Bot):
     """Best-yield spots; city > settlement > road; trades for the missing resource."""
 
     #: With ages on, advance as soon as possible (False: ignore the ages, for balance runs).
@@ -300,9 +301,10 @@ class GreedyBot(NavalMixin, Bot):
             return None
         board = state.board.board
         limit = state.settings.robber.knight_max_distance if limit is None else limit
+        guarded = settlers.blocked_hexes(state)
         best: tuple[int, int] | None = None
         for h in range(len(board.hexes)):
-            if not board.is_land(h):
+            if not board.is_land(h) or h in guarded:
                 continue
             if h == start or coords.hex_distance(board.hexes[start], board.hexes[h]) > limit:
                 continue
@@ -405,6 +407,8 @@ class GreedyBot(NavalMixin, Bot):
 
     def network(self, state: GameState) -> list[Intent]:
         plays = self.dev_card_plays(state)
+        war, war_used = self.war_moves(state)
+        plays = war + plays
         swaps = self.board_trades(state)
         if swaps and swaps[0]["a"] == "accept_offer":
             return plays + swaps
@@ -418,9 +422,15 @@ class GreedyBot(NavalMixin, Bot):
             buy = self._buy_settler(state) or self._buy_card(state)
             if buy is not None:
                 builds = [buy]
-        builds, builders = self._assign_builders(state, builds)
+        train, trainee = self.army_step(state, war_used)
+        war_used |= trainee
+        if train is not None and (not builds or builds[0]["a"] in ("bank_trade", "buy_settler", "buy_dev_card")):
+            builds = [train]                 # an army before more settlers or cards
+        elif train is not None and train["a"] == "move_settler":
+            builds.append(train)
+        builds, builders = self._assign_builders(state, builds, war_used)
         moves, pinned = self.naval_moves(state)
-        return plays + swaps + moves + builds + self.settler_moves(state, builders | pinned)
+        return plays + swaps + moves + builds + self.settler_moves(state, builders | pinned | war_used)
 
     def _age_step(self, state: GameState) -> Intent | None:
         """Advance to the next age when possible, else a bank trade toward its cost."""
@@ -434,7 +444,8 @@ class GreedyBot(NavalMixin, Bot):
         nxt = age_state.step(state, age_state.age_of(state, self.seat) + 1)
         return self._trade_toward(state, {r: nxt.cost.get(r, 0) for r in Resource}, 2)
 
-    def _assign_builders(self, state: GameState, intents: list[Intent]) -> tuple[list[Intent], set[int]]:
+    def _assign_builders(self, state: GameState, intents: list[Intent],
+                         avoid: set[int] | frozenset[int] = frozenset()) -> tuple[list[Intent], set[int]]:
         """When every build needs a settler on the site (``settlers.builder_required =
         always``): build with a settler already there, or walk the nearest free one there
         first. Returns the intents and the settlers given a job."""
@@ -442,7 +453,7 @@ class GreedyBot(NavalMixin, Bot):
             return intents, set()
         busy = {c.builder for c in state.constructions.values() if c.builder is not None}
         free = [sid for sid in sorted(state.player(self.seat).settler_ids)
-                if sid not in busy and not state.settlers[sid].soldier]       # soldiers never build
+                if sid not in busy and sid not in avoid and not state.settlers[sid].soldier]   # soldiers never build
         out: list[Intent] = []
         used: set[int] = set()
         for it in intents:
