@@ -78,8 +78,29 @@ code follows. Every number is a `GameSettings` field with the default given here
   heals buildings. Preset `combat`: settlers, ages, War, Golden Age after 25 s and 1 city
   (any map in Custom). Client: siege and Wall in the right-click menu, building life bars,
   a ring of stones for the Wall, the countdown pill.
-- **WP50 Bots at war and balance**: bots defend (every level) and attack (medium and hard;
-  easy almost never). Simulation batches: war must not make games more than 20 % longer,
-  and the leader must not win more often than in peace.
+- **WP50 Bots at war and balance** (done): `engine/sim/war.py` (`WarMixin`, in every
+  `GreedyBot`). Every level defends: idle soldiers walk to enemy soldiers within 2 edges of
+  its pieces, settlers next to an enemy soldier shelter in an own city and come out once
+  none is within 3, and in War a threatened building gets a Wall when the bot can pay.
+  Once it may attack it keeps `war_army` soldiers (never fewer than 2 settlers), training
+  them in a city when it has nothing else to build, and attacks with `war_attack_min` idle
+  soldiers at `war_attack_pct` per look: the strongest player it may attack, siege of the
+  nearest building that may fall (settlements first) in War, else plunder (3+ cards) or the
+  nearest road. Levels (`engine/ai/levels.py`): easy 1 soldier and 2 %, medium 3 and 30 %,
+  hard and extra hard 4 and 100 %. Knights no longer aim at guarded hexes.
+
+  Balance batches (seeds 1–30, preset `combat`, bots hard, hard, medium; "leader" = the
+  only leader at 12 game minutes, games capped at 4 hours, all finished):
+
+  | Setting | Peace: minutes, leader wins | War: minutes, leader wins |
+  |---|---|---|
+  | `combat` as it is | 25.3, 20/30 | 25.4, 20/30 (war in 4 games, no attack) |
+  | attacks from age I, 3 starting settlers | 26.4, 18/30 | 26.2, 19/30 (62 attacks) |
+  | same, 4 bots easy, medium, hard, hard (20 games) | 25.9, 12/18 | 29.0 (+12 %), 10/19; Raid 28.5, 10/19 |
+
+  So war keeps games under +20 % and does not help the leader. But with the bots, the
+  Golden Age comes near the end of a 16 to 18 point game (fish is short), so in `combat`
+  as it is there is hardly any war: a choice for Emerson (attacks from the Age of the Sea,
+  cheaper ages or more points in that preset).
 
 Later: war boats and combat at sea; siege weapons.
