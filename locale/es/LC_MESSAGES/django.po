@@ -3252,8 +3252,8 @@ msgstr "Golpean al soldado enemigo más cercano junto al edificio."
 msgid "Combat"
 msgstr "Combate"
 
-msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 16 points."
-msgstr "Colonos y edades en guerra: una Edad Dorada más temprana, y luego los soldados cortan caminos, saquean y asedian edificios. Elige cualquier mapa. 16 puntos."
+msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 20 points."
+msgstr "Colonos y edades en guerra: una Edad Dorada más temprana, y luego los soldados cortan caminos, saquean y asedian edificios. Elige cualquier mapa. 20 puntos."
 
 msgid "When soldiers set off to attack, the defender is warned and sees on the map when the first one arrives."
 msgstr "Cuando unos soldados salen a atacar, el defensor recibe un aviso y ve en el mapa cuándo llega el primero."
@@ -3283,3 +3283,21 @@ msgstr "Desde la Edad Dorada, una Muralla alrededor de tu edificio cuesta %(cost
 #, python-format
 msgid "Megacities shoot arrows at the nearest enemy soldier next to them (%(n)s a second), and soldiers sheltered inside a building strike out from it."
 msgstr "Las metrópolis disparan flechas al soldado enemigo más cercano que tengan al lado (%(n)s por segundo), y los soldados refugiados dentro de un edificio golpean desde allí."
+
+msgid "Combat from the Age of the Sea"
+msgstr "Combate desde la Edad del Mar"
+
+msgid "Combat, but soldiers and attacks start in the Age of the Sea instead of the Golden Age. 20 points."
+msgstr "Combate, pero los soldados y los ataques empiezan en la Edad del Mar en vez de la Edad Dorada. 20 puntos."
+
+msgid "Quick-ages combat"
+msgstr "Combate con edades rápidas"
+
+msgid "Combat with cheaper ages (less fish, no city for the Age of the Sea), so the Golden Age and war come sooner. 20 points."
+msgstr "Combate con edades más baratas (menos pescado y sin ciudad para la Edad del Mar), así la Edad Dorada y la guerra llegan antes. 20 puntos."
+
+msgid "Raid combat"
+msgstr "Combate de saqueo"
+
+msgid "Combat without sieges: soldiers cut roads and sea routes and plunder, but no building is destroyed. 20 points."
+msgstr "Combate sin asedios: los soldados cortan caminos y rutas marítimas y saquean, pero ningún edificio se destruye. 20 puntos."

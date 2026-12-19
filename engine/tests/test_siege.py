@@ -225,6 +225,18 @@ class PresetTest(unittest.TestCase):
         default = load_preset("ages_settlers")
         self.assertLess(s.ages.age3.time_ms, default.ages.age3.time_ms)
         self.assertLess(s.ages.age3.requires.cities, default.ages.age3.requires.cities)
+        self.assertGreaterEqual(s.victory.target, 20)
+
+    def test_combat_variants(self) -> None:
+        base = load_preset("combat")
+        self.assertEqual(load_preset("combat_sea").conflict.attack_age, 2)
+        self.assertEqual(base.conflict.attack_age, 3)
+        self.assertIs(load_preset("combat_raid").conflict.mode, ConflictMode.RAID)
+        quick = load_preset("combat_quick")
+        self.assertLess(quick.ages.age3.cost[Resource.FISH], base.ages.age3.cost[Resource.FISH])
+        self.assertEqual(quick.ages.age2.requires.cities, 0)
+        for name in ("combat_sea", "combat_quick", "combat_raid"):
+            self.assertGreaterEqual(load_preset(name).victory.target, 20)
 
 
 if __name__ == "__main__":

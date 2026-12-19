@@ -100,7 +100,14 @@ code follows. Every number is a `GameSettings` field with the default given here
 
   So war keeps games under +20 % and does not help the leader. But with the bots, the
   Golden Age comes near the end of a 16 to 18 point game (fish is short), so in `combat`
-  as it is there is hardly any war: a choice for Emerson (attacks from the Age of the Sea,
-  cheaper ages or more points in that preset).
+  as it is there is hardly any war.
+
+  Emerson (Dec 19): the war keeps starting in the Golden Age and Combat is won at 20
+  points; the other options are presets of their own, all also starting points in Custom:
+  `combat_sea` (attacks from the Age of the Sea), `combat_quick` (age II 1 fish and no
+  city, age III 2 fish) and `combat_raid` (Raid, no sieges). Batches (seeds 1–20, hard,
+  hard, medium; peace 29.0 minutes, leader wins 15/20): `combat` 28.9, 15/20, no attack;
+  `combat_raid` the same; `combat_sea` 30.2 (+4 %), 14/20, 23 attacks; `combat_quick` 22.2,
+  19/20, 33 attacks (the cheap ages shorten the game and help the leader).
 
 Later: war boats and combat at sea; siege weapons.

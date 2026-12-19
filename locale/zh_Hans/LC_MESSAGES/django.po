@@ -3029,8 +3029,8 @@ msgstr "他们攻击建筑旁最近的敌方士兵。"
 msgid "Combat"
 msgstr "战斗"
 
-msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 16 points."
-msgstr "拓荒者和时代的战争：更早进入黄金时代，然后士兵切断道路、掠夺并围攻建筑。可选任意地图。16分。"
+msgid "Settlers and ages at war: an earlier Golden Age, then soldiers cut roads, plunder and besiege buildings. Choose any map. 20 points."
+msgstr "拓荒者和时代的战争：更早进入黄金时代，然后士兵切断道路、掠夺并围攻建筑。可选任意地图。20分。"
 
 msgid "When soldiers set off to attack, the defender is warned and sees on the map when the first one arrives."
 msgstr "士兵出发进攻时，防守方会收到警告，并在地图上看到第一个士兵何时到达。"
@@ -3060,3 +3060,21 @@ msgstr "从黄金时代起，为你的建筑修建城墙需要%(cost)s：增加%
 #, python-format
 msgid "Megacities shoot arrows at the nearest enemy soldier next to them (%(n)s a second), and soldiers sheltered inside a building strike out from it."
 msgstr "大都市向身边最近的敌方士兵射箭（每秒%(n)s点），躲在建筑里的士兵也会从里面向外攻击。"
+
+msgid "Combat from the Age of the Sea"
+msgstr "从海洋时代开始的战斗"
+
+msgid "Combat, but soldiers and attacks start in the Age of the Sea instead of the Golden Age. 20 points."
+msgstr "战斗，但士兵和攻击从海洋时代而不是黄金时代开始。20分。"
+
+msgid "Quick-ages combat"
+msgstr "快速时代战斗"
+
+msgid "Combat with cheaper ages (less fish, no city for the Age of the Sea), so the Golden Age and war come sooner. 20 points."
+msgstr "时代更便宜的战斗（鱼更少，海洋时代不需要城市），因此黄金时代和战争来得更早。20分。"
+
+msgid "Raid combat"
+msgstr "掠夺战斗"
+
+msgid "Combat without sieges: soldiers cut roads and sea routes and plunder, but no building is destroyed. 20 points."
+msgstr "没有围攻的战斗：士兵切断道路和海上航线并掠夺，但不摧毁建筑。20分。"

@@ -1,0 +1,8 @@
+{
+  "clock": {"roll_interval_ms": 12000},
+  "settlers": {"leave_after_setup": false, "builder_required": "always", "gather": true, "block_robber": true},
+  "ages": {"enabled": true, "age2": {"time_ms": 20000}, "age3": {"time_ms": 25000, "requires": {"cities": 1}}},
+  "conflict": {"mode": "war", "attack_age": 2},
+  "robber": {"fish_ransom": 2},
+  "victory": {"target": 20}
+}
