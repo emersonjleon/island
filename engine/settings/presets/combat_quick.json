@@ -1,0 +1,8 @@
+{
+  "clock": {"roll_interval_ms": 12000},
+  "settlers": {"leave_after_setup": false, "builder_required": "always", "gather": true, "block_robber": true},
+  "ages": {"enabled": true, "age2": {"time_ms": 15000, "requires": {"cities": 0}, "cost": {"lumber": 1, "brick": 1, "wool": 1, "grain": 1, "ore": 1, "fish": 1}}, "age3": {"time_ms": 20000, "requires": {"cities": 1}, "cost": {"lumber": 1, "brick": 1, "wool": 1, "grain": 1, "ore": 1, "fish": 2}}},
+  "conflict": {"mode": "war"},
+  "robber": {"fish_ransom": 2},
+  "victory": {"target": 20}
+}

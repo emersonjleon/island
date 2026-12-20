@@ -279,7 +279,7 @@ class StageTest(unittest.TestCase):
 
 class PresetTest(unittest.TestCase):
     def test_available(self) -> None:
-        self.assertEqual(available_presets(), ["ages", "ages_big", "ages_blitz", "ages_epic", "ages_explorer", "ages_settlers", "blitz", "classic", "combat", "custom",
+        self.assertEqual(available_presets(), ["ages", "ages_big", "ages_blitz", "ages_epic", "ages_explorer", "ages_settlers", "blitz", "classic", "combat", "combat_quick", "combat_raid", "combat_sea", "custom",
                           "expanded", "explorer", "friendly", "huge", "islands", "party", "party_settlers", "settlers"])
 
     def test_custom_starts_from_defaults(self) -> None:
@@ -335,9 +335,13 @@ class PresetTest(unittest.TestCase):
     def test_presets_hold_only_differences(self) -> None:
         defaults = GameSettings().model_dump(mode="json")
 
+        resources = {r.value for r in Resource}
+
         def check(diff: dict[str, Any], base: dict[str, Any], path: str) -> None:
             for key, value in diff.items():
-                if isinstance(value, dict) and isinstance(base.get(key), dict):
+                # a resource map (a cost) replaces the default whole, so it may repeat some of it
+                is_map = isinstance(value, dict) and value and set(value) <= resources
+                if isinstance(value, dict) and isinstance(base.get(key), dict) and not is_map:
                     check(value, base[key], f"{path}.{key}")
                 else:
                     self.assertNotEqual(value, base.get(key), f"{path}.{key} repeats the default")

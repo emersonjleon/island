@@ -31,6 +31,11 @@ when it can pay, never trades for it and stops there; **medium** treats each age
 one more build and trades for what it lacks; **hard** and **extra_hard** do the same, faster. Easy
 buys only first-tier developments; the others buy the advanced ones of their age
 when they can spare the fish.
+With war on (docs/WAR_PLAN.md, WP50, :mod:`engine.sim.war`): every level defends (its
+soldiers go to enemy soldiers near its pieces, its settlers shelter, Walls in War). **easy**
+keeps one soldier and almost never attacks; **medium** keeps 3 and attacks now and then
+once they are idle; **hard** and **extra_hard** keep 4 and attack as soon as 3 are idle.
+
 ``fishing_bonus`` (valuing fishing grounds at setup) is off: in bot batches it made
 the hard bot lose more often to the medium one.
 """
@@ -67,21 +72,25 @@ class BotLevel:
     batch: bool = False       # send every wanted action at once instead of one per look
     idle_pct: int = 0         # chance that a look passes without a decision (a distracted moment)
     private_offers: bool = False  # with trading.private_offers: keep its board offers away from the leader
+    war_army: int = 3          # with war on: soldiers it keeps once it may attack
+    war_attack_pct: int = 100  # with war on: chance per look of attacking when its army is ready
+    war_attack_min: int = 3    # with war on: idle soldiers it needs to attack
 
 
 LEVELS: dict[str, BotLevel] = {
     "easy": BotLevel("easy", think_ms=6000, mistake_pct=60, trade_pct=20,
                      variety_bonus=0, harbor_bonus=0, spend_before_seven=False, max_age=2, age_trades=False,
-                     max_dev_tier=1, action_ms=4000, action_jitter_ms=4000, idle_pct=40),
+                     max_dev_tier=1, action_ms=4000, action_jitter_ms=4000, idle_pct=40,
+                     war_army=1, war_attack_pct=2, war_attack_min=1),
     "medium": BotLevel("medium", think_ms=3500, mistake_pct=25, trade_pct=60,
                        variety_bonus=0, harbor_bonus=0, spend_before_seven=False,
-                       action_ms=2500, action_jitter_ms=2500, idle_pct=20),
+                       action_ms=2500, action_jitter_ms=2500, idle_pct=20, war_army=3, war_attack_pct=30),
     "hard": BotLevel("hard", think_ms=1500, mistake_pct=0, trade_pct=100,
                      variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
-                     action_ms=1200, action_jitter_ms=1200),
+                     action_ms=1200, action_jitter_ms=1200, war_army=4),
     "extra_hard": BotLevel("extra_hard", think_ms=800, mistake_pct=0, trade_pct=100,
                            variety_bonus=3, harbor_bonus=2, spend_before_seven=True, megacity_trades=True,
-                           batch=True, private_offers=True),
+                           batch=True, private_offers=True, war_army=4),
 }
 LEVEL_NAMES: tuple[str, ...] = tuple(LEVELS)
 DEFAULT_LEVEL = "medium"
@@ -95,6 +104,9 @@ class LevelBot(GreedyBot):
         self.level = level
         self.max_dev_tier = level.max_dev_tier
         self.private_offers = level.private_offers
+        self.war_army = level.war_army
+        self.war_attack_pct = level.war_attack_pct
+        self.war_attack_min = level.war_attack_min
 
     # ---------------------------------------------------------------- scoring
     def _produced(self, state: GameState) -> set[Resource]:
