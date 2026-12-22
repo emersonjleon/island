@@ -171,6 +171,7 @@
     "largest_population",
     "longest_road",
     "longest_sea_route",
+    "mission_progress",
     "numbers_revealed",
     "offer_closed",
     "offer_posted",

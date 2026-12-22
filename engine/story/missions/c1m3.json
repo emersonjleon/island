@@ -1,0 +1,28 @@
+{
+  "seed": 103,
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "robber": {"enabled": false},
+    "trading": {"player_trades": false},
+    "dev_cards": {"deck": {"road_building": 3, "year_of_plenty": 3, "knight": 0, "monopoly": 0, "victory_point": 0}},
+    "victory": {"target": 40}
+  },
+  "map": [
+    "~08 F09 P05",
+    "  G06 H04 ~06",
+    "P10 F08 G05",
+    "  ~05 M09 F04"
+  ],
+  "places": {"dock": [[1, 2]], "lookout": [[0, 1, "N"]]},
+  "landing": [[2, 0, "SW"]],
+  "objectives": [
+    {"id": "dock", "kind": "settle", "place": "dock"},
+    {"id": "fish", "kind": "collect", "resource": "fish", "count": 4},
+    {"id": "settler", "kind": "settlers", "count": 2},
+    {"id": "lookout", "kind": "reach", "place": "lookout"},
+    {"id": "third", "kind": "build", "piece": "settlement", "count": 3},
+    {"id": "settlers", "kind": "settlers", "count": 3}
+  ],
+  "star_ms": [420000, 720000]
+}

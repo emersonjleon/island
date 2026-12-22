@@ -921,7 +921,7 @@
     },
     "GameOver": {
       "additionalProperties": false,
-      "description": "``reason``: ``\"target\"`` (someone reached the victory target), ``\"resign\"``\n(too few players left after a resignation) or ``\"time\"`` (the game time limit,\n``victory.time_limit_ms``, ran out: the leader wins).",
+      "description": "``reason``: ``\"target\"`` (someone reached the victory target), ``\"resign\"``\n(too few players left after a resignation) or ``\"time\"`` (the game time limit,\n``victory.time_limit_ms``, ran out: the leader wins) or ``\"mission\"`` (a story mission\nwith every objective done). ``winner`` is None when a story mission is lost to the clock.",
       "properties": {
         "at": {
           "title": "At",
@@ -945,7 +945,8 @@
           "enum": [
             "target",
             "resign",
-            "time"
+            "time",
+            "mission"
           ],
           "title": "Reason",
           "type": "string"
@@ -1370,6 +1371,33 @@
         "lengths"
       ],
       "title": "LongestSeaRoute",
+      "type": "object"
+    },
+    "MissionProgress": {
+      "additionalProperties": false,
+      "description": "Story mode: the mission's objectives after a change, as in ``state.mission``.",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "integer"
+        },
+        "k": {
+          "const": "mission_progress",
+          "default": "mission_progress",
+          "title": "K",
+          "type": "string"
+        },
+        "mission": {
+          "additionalProperties": true,
+          "title": "Mission",
+          "type": "object"
+        }
+      },
+      "required": [
+        "at",
+        "mission"
+      ],
+      "title": "MissionProgress",
       "type": "object"
     },
     "NumbersRevealed": {
@@ -2905,6 +2933,7 @@
       "largest_population": "#/$defs/LargestPopulation",
       "longest_road": "#/$defs/LongestRoad",
       "longest_sea_route": "#/$defs/LongestSeaRoute",
+      "mission_progress": "#/$defs/MissionProgress",
       "numbers_revealed": "#/$defs/NumbersRevealed",
       "offer_closed": "#/$defs/OfferClosed",
       "offer_posted": "#/$defs/OfferPosted",
@@ -3132,6 +3161,9 @@
     },
     {
       "$ref": "#/$defs/PartyGone"
+    },
+    {
+      "$ref": "#/$defs/MissionProgress"
     }
   ]
 }

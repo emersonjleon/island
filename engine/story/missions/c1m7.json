@@ -1,0 +1,27 @@
+{
+  "seed": 107,
+  "bots": ["easy"],
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "victory": {"target": 7}
+  },
+  "map": [
+    "    F06 P10 M05",
+    "  G09 H08 F04 P11",
+    "~05 M10 G05 D-- H06",
+    "  F08 P09 M08 G03",
+    "    H05 F10 P06 ~09"
+  ],
+  "places": {},
+  "landing": [[0, 0, "NW"]],
+  "robber": [2, 3],
+  "harbors": [
+    {"at": [0, 2, "NE"], "resource": null},
+    {"at": [4, 0, "SW"], "resource": null}
+  ],
+  "objectives": [
+    {"id": "points", "kind": "points", "count": 7}
+  ],
+  "star_ms": [540000, 900000]
+}
