@@ -699,7 +699,7 @@ export class PixiRenderer implements Renderer {
   private drawOverlays(): void {
     const geo = this.geo!;
     const g = this.overlayLayer.clear();
-    const colour = P.playerColour(this.overlays.colour ?? "");
+    const colour = this.overlays.aim === "attack" ? P.ATTACK : P.playerColour(this.overlays.colour ?? "");
     // A pale halo keeps candidates apart from built roads (which have a dark outline);
     // light player colours get a dark one instead so they still show.
     const halo = isLight(colour) ? P.OUTLINE : 0xffffff;
@@ -756,7 +756,7 @@ export class PixiRenderer implements Renderer {
     const geo = this.geo!;
     const g = this.focusLayer.clear();
     const o = this.overlays;
-    const colour = P.playerColour(o.colour ?? "");
+    const colour = o.aim === "attack" ? P.ATTACK : P.playerColour(o.colour ?? "");
     const pulse = 0.5 + 0.5 * Math.sin((now % PULSE_MS) / PULSE_MS * Math.PI * 2);
     const fe = o.focusEdge;
     if (fe != null && geo.edgeMid[fe]) {
@@ -780,6 +780,7 @@ export class PixiRenderer implements Renderer {
       g.circle(x, y, r).stroke({ width: 4, color: P.HIGHLIGHT });
       // A fishing boat previews as a boat, never as a building (drawBuilding draws any
       // other kind as a megacity).
+      if (o.aim) return;                       // the building is already there: just ring it
       if (o.focusKind === "boat") drawBoat(g, x, y, UNIT, { colour, age: 1, alpha: GHOST_ALPHA, facing: 1 });
       else drawBuilding(g, o.focusKind ?? "settlement", x, y, UNIT, colour, GHOST_ALPHA);
     }
@@ -863,7 +864,8 @@ export class PixiRenderer implements Renderer {
         // A soldier: a helmet and a spear across the token.
         g.moveTo(x - UNIT * 0.1, y + UNIT * 0.11).lineTo(x + UNIT * 0.12, y - UNIT * 0.13).stroke({ width: 3, color: P.OUTLINE });
         g.poly([x + UNIT * 0.12, y - UNIT * 0.19, x + UNIT * 0.15, y - UNIT * 0.1, x + UNIT * 0.07, y - UNIT * 0.12]).fill(P.OUTLINE);
-        g.arc(x - UNIT * 0.02, y, UNIT * 0.08, Math.PI, 0).fill(P.OUTLINE);
+        // Start the arc where it begins: otherwise it is joined to the map's origin by a long spike.
+        g.moveTo(x - UNIT * 0.1, y).arc(x - UNIT * 0.02, y, UNIT * 0.08, Math.PI, 0).fill(P.OUTLINE);
         g.rect(x - UNIT * 0.11, y - UNIT * 0.005, UNIT * 0.18, UNIT * 0.03).fill(P.OUTLINE);
       } else {
         // A tiny figure on the token: head and shoulders.

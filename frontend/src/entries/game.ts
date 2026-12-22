@@ -13,6 +13,7 @@ import { mountHud } from "../ui/Hud";
 import { enterFullscreenOnFirstTap, onFullscreenChange } from "../ui/autoFullscreen";
 import { addHudCatalogues } from "../ui/i18n";
 import { csrfFromCookie } from "../ui/model";
+import { warNote } from "../ui/war";
 import type { TFunction } from "i18next";
 
 interface PageConfig { game: string; wsPath: string; seat: number | null; lang: string; lobbyUrl?: string; helpUrl?: string }
@@ -100,7 +101,7 @@ async function main(): Promise<void> {
       if (a === "buy_settler") hud?.buySettler();
     },
     onRobber: (hex, card) => hud?.robberPicked(hex, card),
-    showMenu: menuFactory(canvasHost, t),
+    showMenu: menuFactory(canvasHost, t, (item) => warNote(t, store.settings, item)),
   });
   input = controller;
   controller.attach(canvasHost);
@@ -114,6 +115,7 @@ async function main(): Promise<void> {
       fitView: () => controller.action("fit_view"),
       nextFit: () => renderer.nextFit(),
       startRobber: (card) => controller.startRobber(card),
+      war: controller,
     },
     touch: touchFirst(),
     reconnect: () => connection.retryNow(),

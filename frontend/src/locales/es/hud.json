@@ -318,7 +318,11 @@
       "robber": "Con un 7 no se produce nada y el saqueador se lleva la mitad de los recursos de quien tenga más de {{limit}}. ¡Gasta antes del 7!",
       "cards": "Los desarrollos ({{card}}) dan soldados, caminos gratis, recursos o puntos ocultos.",
       "goal": "Gana quien llegue primero a {{target}} puntos. El Camino Real y la milicia más grande dan puntos extra.",
-      "party": "Fiesta: cada pocos segundos se tiran los dados y aparecen cartas sobre los hexágonos con ese número. ¡Haz clic o tócalas antes que los demás!"
+      "party": "Fiesta: cada pocos segundos se tiran los dados y aparecen cartas sobre los hexágonos con ese número. ¡Haz clic o tócalas antes que los demás!",
+      "war_wait": "Guerra: los soldados y los ataques empiezan para ti en la Edad {{age}}. El botón Guerra explica cómo funciona.",
+      "war_train": "Ya puedes hacer la guerra: abre Guerra y entrena un soldado ({{cost}}). Necesitas una ciudad y un colono libre.",
+      "war_attack": "Tienes soldados esperando: abre Guerra, «Elegir objetivo», y escoge un edificio o camino rival en rojo.",
+      "war_busy": "Tus soldados van en camino. Luchan solos contra los enemigos que encuentren; «Detener ataque», en Guerra, los frena."
     }
   },
   "help": {
@@ -390,7 +394,9 @@
     "close": "Cerrar",
     "help": "Las filas resaltadas son lo que puedes comprar ahora.",
     "megacity": "Metrópolis",
-    "age": "Edad {{n}}"
+    "age": "Edad {{n}}",
+    "soldier": "Soldado",
+    "wall": "Muralla"
   },
   "age": {
     "button": "Edad {{n}}",
@@ -420,5 +426,81 @@
     "byYou": "Pausaste la partida",
     "left": "sigue en {{time}}",
     "short": "Pausar"
+  },
+  "war": {
+    "open": "Guerra: soldados, ataque y defensa",
+    "button": "Guerra",
+    "title": "Guerra",
+    "close": "Cerrar",
+    "soldiers": "Tus soldados",
+    "wait": "Todavía no puedes hacer la guerra: necesitas la Edad {{age}} y estás en la Edad {{now}}. Avanza con el botón de Edad.",
+    "train": "1. Entrena soldados",
+    "trainHelp": "Un colono libre camina a tu ciudad y en {{seconds}} s ya es soldado. Los soldados no construyen ni recogen.",
+    "army": "{{count}} de {{max}} soldados",
+    "trainNow": "Entrenar",
+    "lastSettler": "Es tu único colono: sin colonos no puedes construir. Compra otro también.",
+    "attack": "2. Ataca",
+    "attackHelpWar": "Elige un edificio rival (para saquearlo o asediarlo) o un camino (para cortarlo). Tus soldados van y luchan solos.",
+    "attackHelpRaid": "Elige un edificio rival (para saquearlo) o un camino (para cortarlo). Tus soldados van y luchan solos.",
+    "send": "Enviar {{count}}",
+    "fewer": "Enviar uno menos",
+    "more": "Enviar uno más",
+    "pick": "Elegir objetivo",
+    "callOff": "Detener ataque",
+    "noSoldiers": "Primero entrena un soldado.",
+    "noTargets": "No ves a nadie a quien puedas atacar. Quien no ha llegado a la Edad {{targetAge}} está a salvo.",
+    "defend": "3. Defiéndete",
+    "wallHelp": "Una Muralla da {{wallLife}} más de vida a un edificio y suaviza cada golpe.",
+    "wallNow": "Construir Muralla",
+    "allWalled": "Todos tus edificios tienen Muralla.",
+    "howTitle": "Cómo funciona la guerra",
+    "alert": "¡{{who}} ataca tu {{what}} en {{secs}} s!",
+    "alertNow": "¡{{who}} está atacando tu {{what}}!",
+    "alertMore_one": "y {{count}} ataque más",
+    "alertMore_other": "y {{count}} ataques más",
+    "show": "Ver",
+    "defendNow": "Defender",
+    "how": {
+      "age": {
+        "title": "Cuándo.",
+        "text": "Necesitas la Edad {{age}} para hacer soldados y atacar. No se puede atacar a quien no ha llegado a la Edad {{targetAge}}."
+      },
+      "train": {
+        "title": "Soldados.",
+        "text": "Un colono en tu ciudad o metrópolis se vuelve soldado por {{cost}} en {{seconds}} s. Máximo {{max}}. Puede volver a ser colono gratis."
+      },
+      "send": {
+        "title": "Órdenes.",
+        "text": "Botón Guerra, «Elegir objetivo», y escoge una pieza en rojo. O elige un soldado en el mapa y luego la pieza rival."
+      },
+      "fight": {
+        "title": "Combate.",
+        "text": "No hay dados: cada segundo, cada soldado golpea al enemigo más cercano y le quita {{blow}}. Un soldado tiene {{life}} de vida. Ganan los que van juntos."
+      },
+      "cut": {
+        "title": "Cortar.",
+        "text": "Un camino o ruta marítima rival tiene {{road}} de vida; al llegar a 0 desaparece."
+      },
+      "plunder": {
+        "title": "Saquear.",
+        "text": "Tras {{plunderSecs}} s junto a un edificio, cada soldado se lleva una carta, máximo {{plunderMax}}."
+      },
+      "siege": {
+        "title": "Asediar.",
+        "text": "Quita vida a un edificio: poblado {{settlement}}, ciudad {{city}}, metrópolis {{megacity}}. Al llegar a 0 el poblado se destruye y los demás bajan un nivel, con una tregua de {{truce}} s. Los últimos {{protected}} edificios de un jugador no se pueden destruir."
+      },
+      "wall": {
+        "title": "Muralla.",
+        "text": "Cuesta {{wall}} y da {{wallLife}} más de vida. Cae cuando el edificio baja de nivel."
+      },
+      "noSiege": {
+        "title": "Sin asedios.",
+        "text": "En esta partida ningún edificio se destruye."
+      },
+      "defend": {
+        "title": "Defensa.",
+        "text": "Cuando te atacan sale un aviso con cuenta atrás: «Defender» manda allí a todos tus soldados. Los colonos pueden refugiarse en una ciudad: tócalos cuando estén sobre ella."
+      }
+    }
   }
 }

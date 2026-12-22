@@ -20,6 +20,8 @@ export interface Overlays {
   focusEdge?: number | null;
   /** What the focused vertex would become, drawn there as a see-through preview. */
   focusKind?: "settlement" | "city" | "megacity" | "boat";
+  /** War: choosing what to attack (candidates in red) or where to build a Wall. No piece preview. */
+  aim?: "attack" | "wall";
   /** Colour name of the player choosing (candidates are drawn in it). */
   colour?: string;
   /** Robber mode (knight card): hexes it may go to, and the one about to be chosen. */

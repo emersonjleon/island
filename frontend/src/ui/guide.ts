@@ -1,6 +1,7 @@
 // The in-game guide: what a new player should do next. Pure (no DOM), so it is
 // unit-tested; Guide.tsx shows the step and the help dialog.
 import type { GameStateView } from "../protocol/types";
+import { warTip, type WarTip } from "./war";
 
 type Settings = Record<string, unknown>;
 
@@ -12,7 +13,7 @@ export type GuideStep =
   | { key: "setup_settlement" | "setup_road"; step: number; total: number }
   | { key: "building"; kind: string }
   | { key: "wait_clock" }
-  | { key: "tip"; tip: (typeof TIPS)[number] | "party"; index: number };
+  | { key: "tip"; tip: (typeof TIPS)[number] | "party" | WarTip; index: number };
 
 function setupCount(settings: Settings, kind: "settlements" | "roads", fallback: number): number {
   const setup = settings["setup"] as Record<string, unknown> | undefined;
@@ -37,7 +38,11 @@ export function guideStep(state: GameStateView, seat: number | null, settings: S
     return { key, step, total };
   }
   if (!state.clock_started) return { key: "wait_clock" };
-  const index = Math.floor(state.dice_history.length / TIP_ROLLS) % TIPS.length;
+  const turn = Math.floor(state.dice_history.length / TIP_ROLLS);
+  // With war, every other tip says what to do about it now.
+  const war = warTip(settings, state, seat);
+  if (war && turn % 2 === 1) return { key: "tip", tip: war, index: turn };
+  const index = (war ? turn / 2 : turn) % TIPS.length;
   // Party mode: the first tip says to grab the cards on the hexes.
   const party = (settings["party"] as Record<string, unknown> | undefined)?.["enabled"] === true;
   const tip = party && TIPS[index] === "produce" ? "party" : TIPS[index]!;

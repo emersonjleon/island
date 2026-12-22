@@ -5,6 +5,7 @@ import type { BuildKind, ResMap, Resource } from "../protocol/types";
 import type { GameStore } from "../state/store";
 import { ageStep, agesOn } from "../state/ages";
 import { tiersOn } from "../state/devcards";
+import { siegeOn, warOn } from "../state/conflict";
 import { settlersStay } from "../state/settlers";
 import { ResIcon } from "./icons";
 import { RESOURCES, canAfford, costOf } from "./model";
@@ -42,6 +43,8 @@ export function priceRows(settings: GameStore["settings"]): PriceRow[] {
       }
     }
   }
+  if (warOn(settings)) rows.push({ key: "soldier", name: "hud:prices.soldier", cost: costOf(settings, "soldier" as BuildKind) });
+  if (siegeOn(settings)) rows.push({ key: "wall", name: "hud:prices.wall", cost: costOf(settings, "wall" as BuildKind) });
   if (agesOn(settings)) {
     for (const age of [2, 3]) {
       const step = ageStep(settings, age);

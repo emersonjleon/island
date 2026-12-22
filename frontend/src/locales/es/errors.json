@@ -189,6 +189,8 @@
     "no_wall": "Las Murallas solo se construyen en la variación Guerra",
     "not_your_building": "Pon la Muralla alrededor de uno de tus propios edificios",
     "has_wall": "Ese edificio ya tiene Muralla",
-    "wall_cannot_afford": "No te alcanza para una Muralla"
+    "wall_cannot_afford": "No te alcanza para una Muralla",
+    "need_city": "Necesitas una ciudad: los soldados se entrenan en una ciudad o metrópolis",
+    "no_free_settler": "No tienes un colono libre para entrenar: espera a que termine uno o compra otro"
   }
 }

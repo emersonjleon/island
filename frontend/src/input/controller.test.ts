@@ -386,3 +386,85 @@ describe("InputController", () => {
     });
   });
 });
+
+describe("war by touch", () => {
+  /** A War game: a settler (7) and two soldiers (20, 21) of ours in our city, and a rival's city next to a road. */
+  function war(over: Record<string, unknown> = {}) {
+    const g = setup("running");
+    g.store.settings = { conflict: { mode: "war", ...over }, settlers: { leave_after_setup: false },
+      economy: { costs: { soldier: { ore: 1 }, wall: { brick: 1 } } } };
+    const land = g.board.vertices.filter((v) => walkableNeighbours(g.board, v.id).length === 3).map((v) => v.id);
+    const foe = land[land.length - 1]!;
+    const s = g.store.state!;
+    s.players[0]!.setup.done = true;
+    s.players[0]!.hand = { ore: 5, brick: 5 };
+    s.players.push({ seat: 1, name: "bea", colour: "blue", pieces: { settlement: 3 }, setup: { remaining: {}, done: true, settlements_built: 2 }, settlers: [8] });
+    s.settlers = [g.settler, { id: 8, seat: 1, vertex: foe, path: [], step: null },
+      { id: 20, seat: 0, vertex: g.start, path: [], step: null, soldier: true },
+      { id: 21, seat: 0, vertex: g.start, path: [], step: null, soldier: true }];
+    s.buildings = [{ kind: "city", seat: 0, vertex: g.start }, { kind: "city", seat: 1, vertex: foe }];
+    const edge = g.board.vertices[foe]!.adj_e[0]!;
+    s.roads = [{ edge, seat: 1 }];
+    const at = (v: number) => g.renderer.worldToScreen(g.geo.vertex[v]!);
+    return { ...g, foe, edge, at, s };
+  }
+
+  it("offers training when a chosen settler standing in the city is tapped again", () => {
+    const { input, renderer, menus, sent, start, at } = war();
+    renderer.nextPick = { kind: "settler", id: 7 };
+    input.tap(at(start));
+    const item = menus[0]!.find((x) => x.label === "soldier")!;
+    expect(menus[0]!.map((x) => x.label)).not.toContain("walk");
+    item.run();
+    expect(sent).toEqual([{ a: "train_soldier", settler: 7, soldier: true }]);
+  });
+
+  it("says why an order is not possible", () => {
+    const { input, renderer, menus, start, at, s } = war();
+    s.players[0]!.hand = {};
+    renderer.nextPick = { kind: "settler", id: 7 };
+    input.tap(at(start));
+    expect(menus[0]!.find((x) => x.label === "soldier")!.blocked?.code).toBe("conflict.cannot_afford");
+  });
+
+  it("reaches a rival's building under its settler, with every soldier", () => {
+    const { input, renderer, menus, sent, foe, at } = war();
+    renderer.nextPick = { kind: "settler", id: 8 };
+    input.tap(at(foe));
+    menus[0]!.find((x) => x.label === "siege")!.run();
+    expect(sent).toEqual([{ a: "soldier_target", soldiers: [20, 21], kind: "siege", target: foe }]);
+  });
+
+  it("picks what to attack among the rival's pieces, in red", () => {
+    const { input, renderer, sent, menus, foe, edge, geo, at } = war();
+    input.startAttack(1);
+    input.tick(16);
+    expect(renderer.overlays).toMatchObject({ aim: "attack", vertices: [foe], edges: [edge] });
+    input.tap(renderer.worldToScreen(geo.edgeMid[edge]!));
+    expect(sent).toEqual([{ a: "soldier_target", soldiers: [20], kind: "road", target: edge }]);
+    input.startAttack(2);
+    input.tap(at(foe));
+    expect(menus[0]!.map((x) => x.label)).toEqual(["plunder", "siege"]);
+  });
+
+  it("walks the settler to the city and trains it on arrival", () => {
+    const { input, sent, settler, start, board, setNow } = war();
+    settler.vertex = walkableNeighbours(board, start)[0]!;
+    input.trainSoldier();
+    expect(sent).toEqual([{ a: "move_settler", settler: 7, to_vertex: start, mode: "replace" }]);
+    settler.vertex = start;
+    setNow(2000);
+    input.tick(16);
+    expect(sent[1]).toEqual({ a: "train_soldier", settler: 7, soldier: true });
+  });
+
+  it("sends the army to defend and calls an attack off", () => {
+    const { input, sent, s, foe, board } = war();
+    const home = walkableNeighbours(board, foe)[0]!;
+    input.defend({ kind: "siege", target: home });
+    expect(sent.map((i) => (i as { settler?: number }).settler)).toEqual([20, 21]);
+    s.conflict = { targets: { "20": { kind: "siege", target: foe } } };
+    input.callOff();
+    expect(sent[2]).toEqual({ a: "soldier_target", soldiers: [20], kind: "none" });
+  });
+});

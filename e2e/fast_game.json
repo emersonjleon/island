@@ -7,5 +7,6 @@
   },
   "build": {"time_ms": {"road": 300, "settlement": 500, "city": 500, "megacity": 500}},
   "settlers": {"ms_per_edge": 250},
-  "robber": {"enabled": false}
+  "robber": {"enabled": false},
+  "conflict": {"attack_age": 1, "min_target_age": 1}
 }

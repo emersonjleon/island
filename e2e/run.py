@@ -12,7 +12,7 @@ computer players), e2e/resign_stats.cjs (statistics and resigning on a phone),
 e2e/big_table.cjs (eight seats, the guide and the rules), e2e/reconnect.cjs (a
 player's connection drops mid-game and comes back), e2e/fog.cjs (Live fog
 against bots), e2e/settlers.cjs (the Settlers game type against bots), e2e/ages.cjs (the Ages game type
-against bots) and e2e/chat.cjs (the
+against bots), e2e/war.cjs (soldiers, an attack and the defence on a phone, taps only) and e2e/chat.cjs (the
 chat in the waiting room and in the game, desktop and phone)
 and stops both servers again.
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ("two_player.cjs", "phone.cjs", "bots.cjs", "resign_stats.cjs", "big_table.cjs", "chat.cjs", "reconnect.cjs",
-           "fog.cjs", "settlers.cjs", "ages.cjs", "party.cjs")
+           "fog.cjs", "settlers.cjs", "ages.cjs", "party.cjs", "war.cjs")
 READY_TIMEOUT_S = 30
 
 

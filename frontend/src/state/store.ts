@@ -305,6 +305,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
     case "settler_path": {
       const s = settler(state, num(ev.settler));
       if (s) s.path = ev.path as number[];
+      dropTargets(state, (id) => id === num(ev.settler));   // a new order; an attack sends its own right after
       break;
     }
     case "settler_step": {
@@ -389,6 +390,9 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       }
       break;
     }
+    case "plundered":
+      dropTargets(state, (id, t) => t.kind === "plunder" && t.target === num(ev.vertex) && settler(state, id)?.seat === num(ev.by));
+      break;
     case "combat": {
       const c = conflictOf(state);
       for (const [id, hp] of Object.entries((ev.units ?? {}) as Record<string, number>)) c.hp![`u${id}`] = hp;
@@ -417,6 +421,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       const target = num(ev.target);
       const seat = num(ev.seat);
       if (state.conflict?.hp) delete state.conflict.hp[lifeKey(kind, target)];
+      dropTargets(state, (_, t) => t.target === target && (t.kind === kind || (t.kind === "siege" && kind !== "road" && kind !== "route")));
       if (kind === "road") state.roads = state.roads.filter((r) => r.edge !== target);
       else if (kind === "route") state.routes = (state.routes ?? []).filter((r) => r.edge !== target);
       else {
@@ -534,6 +539,12 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
 
 /** How long after the first soldier arrives an attack warning stays on the map. */
 export const WARNING_HOLD_MS = 5000;
+
+/** Soldiers whose order is done (or gone) wait for a new one, as in the engine. */
+function dropTargets(state: GameStateView, done: (id: number, t: { kind: string; target: number }) => boolean): void {
+  const targets = state.conflict?.targets ?? {};
+  for (const [id, t] of Object.entries(targets)) if (done(Number(id), t)) delete targets[id];
+}
 
 function conflictOf(state: GameStateView): ConflictView {
   state.conflict ??= {};

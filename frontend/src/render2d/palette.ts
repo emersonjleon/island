@@ -22,6 +22,8 @@ export const PIER_LIGHT = 0xa8733f;
 export const ROPE = 0xd8b77a;
 export const RIBBON_DARK = 0xb08a4a;
 export const HIGHLIGHT = 0xffe066;
+/** War: what soldiers may attack. */
+export const ATTACK = 0xd63a2f;
 export const RAIDER_CLOAK = 0x2b2f2a;
 export const RAIDER_HOOD = 0x23271f;
 export const RAIDER_OUTLINE = 0x0e100e;

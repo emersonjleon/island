@@ -189,6 +189,8 @@
     "no_wall": "Walls are only built in the War variation",
     "not_your_building": "Build a Wall around one of your own buildings",
     "has_wall": "That building already has a Wall",
-    "wall_cannot_afford": "You can't afford a Wall"
+    "wall_cannot_afford": "You can't afford a Wall",
+    "need_city": "You need a city: soldiers train in a city or megacity",
+    "no_free_settler": "You have no free settler to train: wait for one to finish, or buy another"
   }
 }
