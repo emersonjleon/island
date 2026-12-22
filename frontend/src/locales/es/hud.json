@@ -420,5 +420,22 @@
     "byYou": "Pausaste la partida",
     "left": "sigue en {{time}}",
     "short": "Pausar"
+  },
+  "story": {
+    "goal": "Esta misión se gana cumpliendo sus objetivos.",
+    "next": "Siguiente",
+    "showAll": "Mostrar todo",
+    "start": "Empezar la misión",
+    "reread": "Volver a leer la escena",
+    "fold": "Plegar los objetivos",
+    "unfold": "Mostrar los objetivos",
+    "won": "¡Misión cumplida!",
+    "lost": "Misión sin cumplir",
+    "stars": "{{n}} de {{all}} estrellas",
+    "time": "Tiempo: {{time}}",
+    "better": "una estrella más en menos de {{time}}",
+    "back": "Volver a la historia",
+    "retry": "Repetir la misión",
+    "nextMission": "Siguiente misión"
   }
 }

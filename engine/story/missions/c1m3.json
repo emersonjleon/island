@@ -1,5 +1,5 @@
 {
-  "seed": 103,
+  "seed": 111,
   "settings": {
     "pieces": {"roads": 30, "settlements": 10, "cities": 8},
     "clock": {"roll_interval_ms": 10000},

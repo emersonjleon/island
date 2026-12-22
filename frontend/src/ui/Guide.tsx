@@ -9,6 +9,7 @@ import type { GameStore } from "../state/store";
 import { Dialog, useEscape } from "./Dialog";
 import { agesOn, unlockAge } from "../state/ages";
 import { tiersOn } from "../state/devcards";
+import { scoreMatters } from "../state/mission";
 import { settlersStay } from "../state/settlers";
 import { guideStep, type GuideStep } from "./guide";
 import { costOf, formatRes, rollInterval, victoryTarget } from "./model";
@@ -176,7 +177,7 @@ export function HelpDialog({ store, t, touch, helpUrl, onClose }: {
   return (
     <Dialog title={t("hud:help.title")} t={t} closeKey="hud:help.close" onClose={onClose}>
       <h3>{t("hud:help.scoring")}</h3>
-      <p class="help-goal">{t("hud:help.goal", p)}{num(store.settings, "victory", "time_limit_ms") ? ` ${t("hud:help.timeLimit")}` : ""}</p>
+      <p class="help-goal">{t(scoreMatters(store.state) ? "hud:help.goal" : "hud:story.goal", p)}{num(store.settings, "victory", "time_limit_ms") ? ` ${t("hud:help.timeLimit")}` : ""}</p>
       <ul class="help-rules help-scoring">
         {scoringLines(store.settings).map(({ key, params }) => <li key={key}>{t(`hud:help.score.${key}`, params)}</li>)}
       </ul>

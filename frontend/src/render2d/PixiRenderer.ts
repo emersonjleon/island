@@ -7,6 +7,7 @@ import { BoardGeometry, hexCenter, hexCorners, homeIsland, landIslands, type Pt 
 import type { BoardMsg, BoatView, Resource } from "../protocol/types";
 import type { FitTarget, Insets, Overlays, PickResult, Renderer } from "../render/Renderer";
 import { constructionProgress, settlerPosition } from "../sim/interp";
+import { missionTargets } from "../state/mission";
 import { buildingLife, conflictLife } from "../state/conflict";
 import { ownGatherNumbers } from "../state/settlers";
 import { agePlayer } from "../state/ages";
@@ -752,12 +753,28 @@ export class PixiRenderer implements Renderer {
 
   /** The candidate about to be chosen: a pulsing glow and a see-through preview of the
    * piece itself (redrawn every frame, it is only a few shapes). */
+  /** Story mode: the corners of the current objective glow, each under a bobbing arrow. */
+  private drawTargets(g: Graphics, pulse: number): void {
+    for (const v of missionTargets(this.store?.state)) {
+      const p = this.geo!.vertex[v];
+      if (!p) continue;
+      const x = p.x * UNIT;
+      const y = p.y * UNIT;
+      g.circle(x, y, UNIT * (0.2 + 0.1 * pulse)).fill({ color: P.HIGHLIGHT, alpha: 0.4 - 0.25 * pulse })
+        .stroke({ width: 5, color: P.HIGHLIGHT, alpha: 0.95 });
+      const tip = y - UNIT * (0.34 + 0.08 * pulse);
+      const w = UNIT * 0.16;
+      g.poly([x, tip, x - w, tip - w * 1.3, x + w, tip - w * 1.3]).fill(P.HIGHLIGHT).stroke({ width: 3, color: P.OUTLINE, alignment: 0 });
+    }
+  }
+
   private drawFocus(now: number): void {
     const geo = this.geo!;
     const g = this.focusLayer.clear();
     const o = this.overlays;
     const colour = P.playerColour(o.colour ?? "");
     const pulse = 0.5 + 0.5 * Math.sin((now % PULSE_MS) / PULSE_MS * Math.PI * 2);
+    this.drawTargets(g, pulse);
     const fe = o.focusEdge;
     if (fe != null && geo.edgeMid[fe]) {
       // Still dashed and see-through: a choice, not a built road (those are solid).

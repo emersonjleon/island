@@ -10,12 +10,13 @@ import { GameConnection } from "../net/connection";
 import { PixiRenderer } from "../render2d/PixiRenderer";
 import { GameStore } from "../state/store";
 import { mountHud } from "../ui/Hud";
+import type { StoryConfig } from "../ui/Story";
 import { enterFullscreenOnFirstTap, onFullscreenChange } from "../ui/autoFullscreen";
 import { addHudCatalogues } from "../ui/i18n";
 import { csrfFromCookie } from "../ui/model";
 import type { TFunction } from "i18next";
 
-interface PageConfig { game: string; wsPath: string; seat: number | null; lang: string; lobbyUrl?: string; helpUrl?: string }
+interface PageConfig { game: string; wsPath: string; seat: number | null; lang: string; lobbyUrl?: string; helpUrl?: string; story?: StoryConfig }
 
 function wsUrl(path: string): string {
   return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${path}`;
@@ -36,7 +37,7 @@ function hudInsets(canvas: HTMLElement, hud: HTMLElement) {
   let bottom = 0;
   let side = 0;
   const panels = hud.querySelectorAll<HTMLElement>(
-    ".hud-clock, .hud-scores, .hud-bottom .hud-panel, .hud-bottom .hud-spectator");
+    ".hud-clock, .hud-mission, .hud-scores, .hud-bottom .hud-panel, .hud-bottom .hud-spectator");
   for (const el of panels) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
@@ -119,6 +120,7 @@ async function main(): Promise<void> {
     reconnect: () => connection.retryNow(),
     chat: { log: chatLog, send: (text) => connection.say(text) },
     bindings, csrfToken: csrfFromCookie(document.cookie), lobbyUrl: config.lobbyUrl ?? "/lobby/", helpUrl: config.helpUrl,
+    story: config.story,
   });
   connection.start();
   // Full screen changes the room for the island a lot (and the HUD moves): show it all again.
@@ -128,10 +130,16 @@ async function main(): Promise<void> {
 
   let lastFrame = performance.now();
   let fitted = false;
+  let missionBegun = false;
   const frame = (at: number) => {
     if (!fitted && store.state && store.board) {
       // Fit again once the HUD has drawn its panels, so the island starts clear of them.
       fitted = true;
+      setTimeout(() => renderer.fit(), 300);
+    }
+    // A mission's objectives appear when its opening scene closes: make room for them too.
+    if (config.story && !missionBegun && store.state && !store.state.pause?.paused) {
+      missionBegun = true;
       setTimeout(() => renderer.fit(), 300);
     }
     controller.tick(Math.min(100, at - lastFrame));

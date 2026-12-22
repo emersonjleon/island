@@ -521,3 +521,36 @@ table.keys td { padding: 4px 0; }
 .hud-clock.paused { border-color: rgba(255, 214, 120, 0.7); }
 .hud-paused { color: #ffd678; }
 .hud-pause-left { padding-left: 8px; color: #e8dcb8; font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- story mode */
+.hud-mission { width: 320px; }
+.hud-mission ol { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.hud-mission li.done { color: #a9d79a; }
+.hud-mission li.later { color: #a7b0af; }
+.hud-mission li.active { color: #fff; }
+.hud-mission li.active .story-step { font-weight: 700; color: #f8dc78; }
+.hud-mission li p { margin: 1px 0 3px 1.3em; }
+.hud-mission.folded li:not(.active), .hud-mission.folded li p { display: none; }
+.story-scene { width: min(560px, calc(100% - 32px)); }
+.story-line { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; text-align: left; animation: story-in 0.35s ease-out; }
+.story-line p { margin: 0; line-height: 1.45; }
+.story-line strong { display: block; color: #6b5a33; font-size: 0.85rem; }
+.story-face { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #fff;
+  font: 700 1.3rem Georgia, serif; background: #17607f; border: 2px solid #f0c94f; }
+.face-tomas { background: #8a5426; }
+.face-itzel { background: #4d6b3c; }
+.face-voss { background: #7c2f35; }
+.story-result { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 10px; }
+.story-stars { font-size: 2.2rem; line-height: 1; letter-spacing: 4px; color: #d8cdb1; }
+.story-stars .on { color: #e0a81f; }
+.story-over { width: min(560px, calc(100% - 32px)); }
+.story-over form { margin: 0; display: flex; }
+.story-over .over-buttons { align-items: center; }
+.game-hud .story-over a.button { background: transparent; border-color: transparent; box-shadow: none; color: #17607f; padding: 9px 8px; }
+@keyframes story-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .story-line { animation: none; } }
+/* On phones only the current objective shows; the arrow folds its hint away. */
+@media (max-width: 640px), (max-height: 480px) {
+  .hud-mission { width: auto; }
+  .hud-mission li.later, .hud-mission li.done { display: none; }
+}
