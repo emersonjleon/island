@@ -12,4 +12,5 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("lobby/", include("lobby.urls")),
     path("play/", include("gameplay.urls")),
+    path("story/", include("story.urls")),
 ]

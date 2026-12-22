@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "gamehost",
     "gameplay",
     "chat",
+    "story",
 ]
 
 MIDDLEWARE = [

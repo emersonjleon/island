@@ -316,6 +316,8 @@ def saved_rows(user, active=None) -> list[dict]:
 @login_required
 def game_detail(request: HttpRequest, code: str) -> HttpResponse:
     game = _game(code)
+    if game.mission:
+        return redirect("story:opening", code=game.code) if game.host_id == request.user.pk else redirect("story:map")
     return render(request, "lobby/detail.html", seats_context(request, game))
 
 

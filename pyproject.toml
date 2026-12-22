@@ -24,7 +24,9 @@ testpaths = ["engine"]
 python_files = ["test_*.py"]
 
 [tool.setuptools.packages.find]
-include = ["engine*", "config*", "common*", "accounts*", "lobby*", "gamehost*", "gameplay*"]
+include = ["engine*", "config*", "common*", "accounts*", "lobby*", "gamehost*", "gameplay*", "story*"]
 
 [tool.setuptools.package-data]
 "engine.settings.presets" = ["*.json"]
+"engine.story" = ["missions/*.json"]
+"story.texts" = ["*.json"]

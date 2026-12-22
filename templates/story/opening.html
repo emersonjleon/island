@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ title }} · {{ block.super }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="1">{% endblock %}
+{% block content %}
+<div class="story-opening">
+  <h1>{{ title }}</h1>
+  <p class="muted" role="status">{% translate "Preparing the island…" %}</p>
+</div>
+{% endblock %}

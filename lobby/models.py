@@ -66,6 +66,8 @@ class Game(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # A story mission being played (an id of engine.story), empty for ordinary games.
+    mission = models.CharField(max_length=8, blank=True, default="", db_default="")
     # The game started from this one with "Play again" (same settings, players invited back).
     rematch = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 

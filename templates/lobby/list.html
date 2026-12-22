@@ -11,7 +11,7 @@
   <h2>{% translate "Your games" %}</h2>
   <ul class="game-list">
     {% for game in my_games %}
-      <li><a href="{% url 'lobby:detail' game.code %}">{{ game.code }}</a> · {{ game.get_status_display }}</li>
+      <li><a href="{% url 'lobby:detail' game.code %}">{{ game.code }}</a> · {% if game.mission %}{% translate "Story mode" %} · {% endif %}{{ game.get_status_display }}</li>
     {% endfor %}
   </ul>
 </section>

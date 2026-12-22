@@ -1,0 +1,392 @@
+{
+ "speakers": {
+  "nerea": "Nerea, pilot",
+  "tomas": "Tomás, carpenter",
+  "itzel": "Itzel, keeper of the clock",
+  "voss": "Captain Voss"
+ },
+ "chapters": [
+  {
+   "title": "Castaways",
+   "text": "The Swallow runs aground on an island no map shows. Every few seconds, something under the ground strikes, and the land bears fruit."
+  },
+  {
+   "title": "The sleeping clock",
+   "text": "Three gears are missing from the bronze clock. The Northern Company is looking for them too."
+  },
+  {
+   "title": "The Age of the Sea",
+   "text": "The clock strikes and the fog lifts: islands appear, and with them the story of those who came before."
+  },
+  {
+   "title": "The Golden Age",
+   "text": "Plenty returns, and war comes with it. The clock strikes faster and faster."
+  }
+ ],
+ "missions": {
+  "c1m1": {
+   "title": "Dry land",
+   "learn": "Walk, settle and build roads",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "We are alive, and that is more than I can say for the Swallow. The hull broke on the reef and there is no going back to sea."
+    },
+    {
+     "who": "nerea",
+     "text": "To the east there is a sheltered cove, with timber and clay close by. We go there before nightfall."
+    },
+    {
+     "who": "tomas",
+     "text": "I saved a few boards and my hammer. It is enough for a roof and a stretch of road."
+    }
+   ],
+   "steps": {
+    "walk": {
+     "title": "Walk to the cove",
+     "hint": "Take your settler to one of the glowing spots: tap or click the corner of the map."
+    },
+    "settle": {
+     "title": "Found a settlement in the cove",
+     "hint": "With the settler on a glowing corner, press Settlement. The settler must stay until it is finished."
+    },
+    "road": {
+     "title": "Build a road",
+     "hint": "Press Road and choose an edge that touches your settlement."
+    },
+    "collect": {
+     "title": "Collect 6 resources",
+     "hint": "Every few seconds the clock rolls two dice. If the number of a hexagon beside your settlement comes up, it gives you a resource. Your settler also collects with some numbers."
+    },
+    "roads": {
+     "title": "Have 3 roads",
+     "hint": "A road costs lumber and brick. If one is missing, press Trade and swap four equal resources with the bank."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "A roof, a road and a fire. I have seen towns that started with less."
+    },
+    {
+     "who": "nerea",
+     "text": "Did you hear that? Every time the land gave something, there was a sound first. Like a bell, very deep down."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "This time it did not work out. Nobody is hurt and the island is still here: let us try again."
+    }
+   ]
+  },
+  "c1m2": {
+   "title": "The bell underground",
+   "learn": "The numbers, and growing by road",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "I followed the sound inland. It is loudest at the clay hill, the one marked with an 8."
+    },
+    {
+     "who": "tomas",
+     "text": "Then let us live beside it. A hill that rings that often must give plenty of brick."
+    },
+    {
+     "who": "nerea",
+     "text": "The 6 and the 8 come up most often; the 2 and the 12, almost never. Choose where to live with that in mind."
+    }
+   ],
+   "steps": {
+    "settle": {
+     "title": "Settle beside the bell hill",
+     "hint": "Any glowing corner will do. Look at the numbers of the other two hexagons that touch it."
+    },
+    "brick": {
+     "title": "Collect 2 bricks",
+     "hint": "The hill gives brick when an 8 is rolled. Meanwhile, finish your first road."
+    },
+    "roads": {
+     "title": "Have 3 roads",
+     "hint": "Head for a good corner: a new settlement must be at least two edges away from any other."
+    },
+    "second": {
+     "title": "Found a second settlement",
+     "hint": "It must touch one of your roads. It costs lumber, brick, wool and grain; swap with the bank what you have too much of."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "I dug a little by the hill. There is metal down there, and it is not a pipe: it has teeth."
+    },
+    {
+     "who": "nerea",
+     "text": "A gear. Someone built this, and it is still working."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "This time it did not work out. Nobody is hurt and the island is still here: let us try again."
+    }
+   ]
+  },
+  "c1m3": {
+   "title": "More hands",
+   "learn": "Fishing and new settlers",
+   "intro": [
+    {
+     "who": "tomas",
+     "text": "There are two of us working and work for ten. We need more hands."
+    },
+    {
+     "who": "nerea",
+     "text": "I saw smoke on the beaches: more people from the Swallow. They will come if there is food. Look for the old dock, beside the fishing grounds."
+    }
+   ],
+   "steps": {
+    "dock": {
+     "title": "Settle by the old dock",
+     "hint": "The glowing corners touch a fishing ground: it gives fish when its number comes up."
+    },
+    "fish": {
+     "title": "Collect 4 fish",
+     "hint": "Place your second settlement too. If it touches water with a number, there will be more fish."
+    },
+    "settler": {
+     "title": "Have 2 settlers",
+     "hint": "Press Settler to bring someone in. It costs wool, grain and fish, and each settlement has room for one settler."
+    },
+    "lookout": {
+     "title": "Send a settler to the lookout",
+     "hint": "Choose a settler and then the glowing spot. Wherever settlers rest, they collect with their own numbers."
+    },
+    "third": {
+     "title": "Have 3 settlements",
+     "hint": "Another settlement makes room for another person. Build a road to a free corner."
+    },
+    "settlers": {
+     "title": "Have 3 settlers",
+     "hint": "Several settlers can work at once: one builds while the others collect."
+    }
+   },
+   "won": [
+    {
+     "who": "nerea",
+     "text": "From the lookout you can see the whole coast. And at the far end, a lighthouse."
+    },
+    {
+     "who": "tomas",
+     "text": "A lighthouse? Then somebody lit it. And for somebody."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "This time it did not work out. Nobody is hurt and the island is still here: let us try again."
+    }
+   ]
+  },
+  "c1m4": {
+   "title": "The dark lighthouse",
+   "learn": "Planning a long route",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "A ship is out there: I saw its lights last night. If we light the lighthouse in time, it will not end up on the reef as we did."
+    },
+    {
+     "who": "tomas",
+     "text": "The lighthouse is at the other end of the island. That is a lot of road. Settlements along the way will pay for it."
+    }
+   ],
+   "steps": {
+    "camp": {
+     "title": "Set up camp on the hill",
+     "hint": "Settle on a glowing corner. It is the start of the road."
+    },
+    "halfway": {
+     "title": "Have 5 roads",
+     "hint": "Build towards the southeast. There is a time limit: look at the clock."
+    },
+    "lighthouse": {
+     "title": "Settle beside the lighthouse",
+     "hint": "Take the road to one of the glowing corners and build a settlement there before time runs out."
+    }
+   },
+   "won": [
+    {
+     "who": "nerea",
+     "text": "It is lit! The ship is turning. It has seen us."
+    },
+    {
+     "who": "itzel",
+     "text": "That light had been out for forty years. I am Itzel. I am glad somebody has lit it, and I am sorry too."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "The ship has gone by in the dark. It will pass again tomorrow: let us start earlier and with a better route."
+    }
+   ]
+  },
+  "c1m5": {
+   "title": "The old harbour",
+   "learn": "The bank and the harbours",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "My people traded here before the silence. There is no clay on this side of the island, and even so they built a town."
+    },
+    {
+     "who": "tomas",
+     "text": "Without clay there is no brick. And without brick, no roads and no houses."
+    },
+    {
+     "who": "itzel",
+     "text": "That is why they had a harbour. What you have too much of, somebody else needs."
+    }
+   ],
+   "steps": {
+    "port": {
+     "title": "Settle in the old harbour",
+     "hint": "The glowing corners belong to the lumber harbour: there you give 2 lumber instead of 4."
+    },
+    "trade": {
+     "title": "Trade with the bank",
+     "hint": "Press Trade: choose what you give and what you want. Brick is what you will miss the most."
+    },
+    "trades": {
+     "title": "Make 4 trades",
+     "hint": "A general harbour takes 3 of any resource. Look for a corner that touches another harbour."
+    },
+    "settlements": {
+     "title": "Have 4 settlements",
+     "hint": "Each road and each settlement needs a brick. Plan your trades so that you never wait for the last one."
+    }
+   },
+   "won": [
+    {
+     "who": "itzel",
+     "text": "It has been a long time since I heard voices in this harbour."
+    },
+    {
+     "who": "nerea",
+     "text": "Itzel, why did your people leave?"
+    },
+    {
+     "who": "itzel",
+     "text": "They did not leave. They had too much. Lock your doors tonight."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "This time it did not work out. Nobody is hurt and the island is still here: let us try again."
+    }
+   ]
+  },
+  "c1m6": {
+   "title": "The Shadow",
+   "learn": "The raider, the card limit and standing guard",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "It has woken. We call it the Shadow. It comes on the 7, and it takes half of what you have if you keep too much."
+    },
+    {
+     "who": "nerea",
+     "text": "Then we spend before it comes. And we do not leave the good land unguarded."
+    },
+    {
+     "who": "tomas",
+     "text": "I want stone walls. With ore and grain, a settlement becomes a city, and a city gives double."
+    }
+   ],
+   "steps": {
+    "mine": {
+     "title": "Settle beside the mine",
+     "hint": "The mountain gives ore. Look for the glowing corners."
+    },
+    "settler": {
+     "title": "Have 2 settlers",
+     "hint": "A settler resting on a corner stands guard: the Shadow cannot enter the hexagons it touches."
+    },
+    "ore": {
+     "title": "Collect 3 ore",
+     "hint": "Keep a settler beside the mine. With more than 7 resources in hand, a 7 costs you half of them."
+    },
+    "city": {
+     "title": "Build a city",
+     "hint": "With a settler on one of your settlements, press City. If something is missing, trade."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "Stone walls. Let it try now."
+    },
+    {
+     "who": "itzel",
+     "text": "The Shadow does not hate you. It only takes what is left over. The clock made it that way."
+    },
+    {
+     "who": "nerea",
+     "text": "Did you say a clock?"
+    }
+   ],
+   "lost": [
+    {
+     "who": "itzel",
+     "text": "The Shadow has worn you down. Keep little, spend early and guard the mine. Try again."
+    }
+   ]
+  },
+  "c1m7": {
+   "title": "The valley of the clock",
+   "learn": "Playing against a rival",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "There it is: the clock. Each time it strikes, the island bears fruit. Whoever holds the valley looks after it."
+    },
+    {
+     "who": "voss",
+     "text": "Thank you for lighting the lighthouse. Captain Voss, of the Northern Company. We will take charge of the clock from here on."
+    },
+    {
+     "who": "nerea",
+     "text": "The valley belongs to those who live in it. Let us see who settles it first."
+    }
+   ],
+   "steps": {
+    "points": {
+     "title": "Reach 7 points before Voss",
+     "hint": "A settlement is worth 1 point and a city 2. The Royal Road and the largest population give more."
+    }
+   },
+   "won": [
+    {
+     "who": "voss",
+     "text": "Enjoy your valley. That clock is broken: it is missing three gears, and I know where to start looking."
+    },
+    {
+     "who": "itzel",
+     "text": "He is right. And if he finds them first, the island will strike for the Company."
+    },
+    {
+     "who": "nerea",
+     "text": "Then tomorrow we leave early."
+    }
+   ],
+   "lost": [
+    {
+     "who": "voss",
+     "text": "The Company thanks you for the effort. The valley is ours. For now, you may stay."
+    }
+   ]
+  }
+ }
+}

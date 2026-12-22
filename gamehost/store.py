@@ -12,7 +12,9 @@ from engine.ai.levels import DEFAULT_LEVEL, LEVELS, make_level_bot
 from engine.settings import GameSettings
 from engine.sim.runner import CommandRecord, resume
 from engine.state import SeatInfo
+from engine.story import load_mission
 from lobby.models import Game, GamePlayer, GameStatus
+from story.services import record_result
 
 from . import conf
 from .core import GameCore
@@ -43,7 +45,8 @@ def host_limits() -> dict[str, int | None]:
 def create_core(game: Game) -> GameCore:
     """Build the initial state of a STARTING game, store the start snapshot and set RUNNING."""
     settings = GameSettings.model_validate(game.settings)
-    state, _events = engine.new_game(settings, seats_for(game), game.seed)
+    mission = load_mission(game.mission) if game.mission else None
+    state, _events = engine.new_game(settings, seats_for(game), game.seed, mission=mission)
     core = GameCore(game.pk, state, bots=bots_for(game, state.now_ms), **host_limits())
     with transaction.atomic():
         save_snapshot(core, GameSnapshot.Kind.START)
@@ -101,6 +104,9 @@ def finish_game(core: GameCore) -> None:
         GamePlayer.objects.filter(game_id=core.game_id, seat=p.seat).update(
             final_points=p.points, is_winner=(p.seat == state.winner)
         )
+    game = Game.objects.select_related("host").get(pk=core.game_id)
+    if game.mission:
+        record_result(game, state)
     Game.objects.filter(pk=core.game_id).update(status=GameStatus.FINISHED, finished_at=timezone.now())
 
 
