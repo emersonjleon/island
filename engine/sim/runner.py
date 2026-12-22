@@ -21,6 +21,7 @@ from engine.settings.models import GameSettings
 from engine.sim import invariants
 from engine.sim.bots import Bot, make_bot
 from engine.state import GameState, SeatInfo
+from engine.story import Mission
 
 __all__ = ["CommandRecord", "Simulation", "SimResult", "replay", "resume", "run_game"]
 
@@ -58,19 +59,20 @@ class Simulation:
 
     ``think_ms``: bots act every ``think_ms`` of game time (and at time 0).
     ``check``: verify :mod:`engine.sim.invariants` after every step.
+    ``mission``: play a story mission (:mod:`engine.story`).
     ``on_events``: optional callback ``fn(events)`` for every event batch.
     """
 
     def __init__(self, settings: GameSettings, seats: list[SeatInfo], seed: int, bots: Sequence[Bot],
                  board: GeneratedBoard | None = None, think_ms: int = 1000, check: bool = True,
-                 on_events: Any = None) -> None:
+                 on_events: Any = None, mission: Mission | None = None) -> None:
         if len(bots) != len(seats):
             raise ValueError("one bot per seat")
         self.bots = list(bots)
         self.think_ms = think_ms
         self.check = check
         self.on_events = on_events
-        self.state, events = game.new_game(settings, seats, seed, board=board)
+        self.state, events = game.new_game(settings, seats, seed, board=board, mission=mission)
         self.totals = invariants.resource_totals(self.state)
         self.log: list[CommandRecord] = []
         self.rejects: dict[str, int] = {}

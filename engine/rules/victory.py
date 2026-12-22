@@ -27,7 +27,8 @@ Winner rule: the first player to reach the target. When several players are at o
 above the target in the same check (only possible via :func:`check_victory`), the
 one with the most points wins, ties broken by the lowest seat. Players who resigned
 (:mod:`engine.rules.resign`) can no longer win; resign ends the game itself with
-``finish(..., reason="resign")``.
+``finish(..., reason="resign")``; story missions with ``reason="mission"``
+(:mod:`engine.rules.mission`).
 """
 from __future__ import annotations
 
@@ -46,6 +47,7 @@ __all__ = [
     "EXT_KEY",
     "building_points",
     "check_victory",
+    "end_reason",
     "finish",
     "leader",
     "leader_at_target",
@@ -102,6 +104,11 @@ def finish(state: GameState, winner: int | None, now_ms: int, reason: str = "tar
     state.timers.cancel(state.roll_timer_id)
     state.roll_timer_id = None
     state.next_roll_at = None
+
+
+def end_reason(state: GameState) -> str | None:
+    """Why the game ended (None while it goes on)."""
+    return state.ext.get(EXT_KEY, {}).get("reason")
 
 
 def points_changed(state: GameState, seat: int, now_ms: int) -> Points:
@@ -190,5 +197,5 @@ def check_victory(state: GameState, now_ms: int) -> list[Event]:
         return []
     ext["announced"] = True
     at = state.finished_at if state.finished_at is not None else now_ms
-    reason = ext.get("reason") if ext.get("reason") in ("resign", "time") else "target"
+    reason = end_reason(state) if end_reason(state) in ("resign", "time", "mission") else "target"
     return [GameOver(at=at, winner=state.winner, points={p.seat: p.points for p in state.players}, reason=reason)]

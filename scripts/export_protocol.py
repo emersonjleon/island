@@ -124,7 +124,7 @@ def fixtures() -> dict[str, Any]:
         fog.step()
     ages_batches = (_ages_batches() + _islands_batches() + _seven_mover_batches() + _pause_batches()
                     + _boat_batches() + _party_batches() + _war_batches()
-                    + _raid_batches() + _siege_batches())
+                    + _raid_batches() + _siege_batches() + _mission_batches())
     out: dict[str, Any] = {
         "board.json": {"t": "board", **sim.state.board.to_dict()},
         "state_seat0.json": {"t": "state", "seq": 1, "now": mid["0"]["now"], "state": mid["0"]},
@@ -255,6 +255,16 @@ def _pause_batches() -> list[tuple[list[Any], Any]]:
     seats[0].host = True
     st, _ = game.new_game(make_settings(), seats, FIXTURE_SEED, board=standard_board())
     return [(game.apply(st, 0, {"a": "pause"}, 0), st), (game.apply(st, 0, {"a": "resume"}, 0), st)]
+
+
+def _mission_batches() -> list[tuple[list[Any], Any]]:
+    """Story mode: the opening of the first mission."""
+    from engine.story import load_mission
+    m = load_mission("c1m1")
+    seat = make_seats(1)[0]
+    seat.host = True
+    st, events = game.new_game(m.settings, [seat], m.seed, mission=m)
+    return [(events, st)]
 
 
 def _party_batches() -> list[tuple[list[Any], Any]]:

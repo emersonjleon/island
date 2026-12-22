@@ -10,12 +10,13 @@ import { GameConnection } from "../net/connection";
 import { PixiRenderer } from "../render2d/PixiRenderer";
 import { GameStore } from "../state/store";
 import { mountHud } from "../ui/Hud";
+import type { StoryConfig } from "../ui/Story";
 import { enterFullscreenOnFirstTap, onFullscreenChange } from "../ui/autoFullscreen";
 import { addHudCatalogues } from "../ui/i18n";
 import { csrfFromCookie } from "../ui/model";
 import type { TFunction } from "i18next";
 
-interface PageConfig { game: string; wsPath: string; seat: number | null; lang: string; lobbyUrl?: string; helpUrl?: string }
+interface PageConfig { game: string; wsPath: string; seat: number | null; lang: string; lobbyUrl?: string; helpUrl?: string; story?: StoryConfig }
 
 function wsUrl(path: string): string {
   return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${path}`;
@@ -35,8 +36,9 @@ function hudInsets(canvas: HTMLElement, hud: HTMLElement) {
   let top = 0;
   let bottom = 0;
   let side = 0;
+  let left = 0;
   const panels = hud.querySelectorAll<HTMLElement>(
-    ".hud-clock, .hud-scores, .hud-bottom .hud-panel, .hud-bottom .hud-spectator");
+    ".hud-clock, .hud-mission, .hud-scores, .hud-bottom .hud-panel, .hud-bottom .hud-spectator");
   for (const el of panels) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
@@ -44,11 +46,13 @@ function hudInsets(canvas: HTMLElement, hud: HTMLElement) {
     const down = upper ? r.bottom - box.top : box.bottom - r.top;
     const across = r.left - box.left < box.width / 3 && box.right - r.right < box.width / 3;
     const fromSide = Math.min(r.right - box.left, box.right - r.left);
-    if (!across && fromSide / box.width < down / box.height) side = Math.max(side, fromSide);
+    // The objectives sit in a corner all game long: leave that side to them, not both.
+    if (el.classList.contains("hud-mission") && !across) left = Math.max(left, r.right - box.left);
+    else if (!across && fromSide / box.width < down / box.height) side = Math.max(side, fromSide);
     else if (upper) top = Math.max(top, down);
     else bottom = Math.max(bottom, down);
   }
-  return { top, right: side, bottom, left: side };
+  return { top, right: side, bottom, left: Math.max(left, side) };
 }
 
 async function main(): Promise<void> {
@@ -119,6 +123,7 @@ async function main(): Promise<void> {
     reconnect: () => connection.retryNow(),
     chat: { log: chatLog, send: (text) => connection.say(text) },
     bindings, csrfToken: csrfFromCookie(document.cookie), lobbyUrl: config.lobbyUrl ?? "/lobby/", helpUrl: config.helpUrl,
+    story: config.story,
   });
   connection.start();
   // Full screen changes the room for the island a lot (and the HUD moves): show it all again.
@@ -128,10 +133,16 @@ async function main(): Promise<void> {
 
   let lastFrame = performance.now();
   let fitted = false;
+  let missionBegun = false;
   const frame = (at: number) => {
     if (!fitted && store.state && store.board) {
       // Fit again once the HUD has drawn its panels, so the island starts clear of them.
       fitted = true;
+      setTimeout(() => renderer.fit(), 300);
+    }
+    // A mission's objectives appear when its opening scene closes: make room for them too.
+    if (config.story && !missionBegun && store.state && !store.state.pause?.paused) {
+      missionBegun = true;
       setTimeout(() => renderer.fit(), 300);
     }
     controller.tick(Math.min(100, at - lastFrame));

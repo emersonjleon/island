@@ -23,6 +23,8 @@ import { ResignDialog, StatsDialog, StatsPanel } from "./Stats";
 import { othersOffers, playerTradesOn } from "../state/tradeboard";
 import { advanceBlock, ageStep, agePlayer, agesOn, populationHolder, unlockAge } from "../state/ages";
 import { buySettlerBlock, gatherNumbers, settlerLimit, settlersStay } from "../state/settlers";
+import { missionOf, scoreMatters } from "../state/mission";
+import { MissionOver, MissionPanel, SceneDialog, type StoryConfig } from "./Story";
 import { TradeBoard } from "./TradeBoard";
 import { clockText } from "../state/stats";
 import { userGender } from "../i18n/gender";
@@ -60,6 +62,8 @@ export interface HudProps {
   reconnect?: () => void;
   /** A touch screen is the main pointer: show touch help, hide keyboard-only bits. */
   touch?: boolean;
+  /** Story mode: the words of the mission being played. */
+  story?: StoryConfig;
   /** The players' chat (button by the camera buttons, panel over the board). */
   chat?: GameChat;
 }
@@ -108,7 +112,7 @@ function Hud(props: HudProps & { handle: HudHandle }) {
   const [feed, setFeed] = useState<HudFeed>({ link: "connecting", mode: null });
   const [log, setLog] = useState<LogLine[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [dialog, setDialog] = useState<"trade" | "keys" | "dev" | "stats" | "resign" | "fullscreen" | "help" | null>(null);
+  const [dialog, setDialog] = useState<"trade" | "keys" | "dev" | "stats" | "resign" | "fullscreen" | "help" | "story" | null>(null);
   const [overHidden, setOverHidden] = useState(false);
   const [victim, setVictim] = useState<{ hex: number; victims: number[]; card: RobberPick } | null>(null);
   const [bindings, setBindings] = useState(props.bindings);
@@ -174,9 +178,12 @@ function Hud(props: HudProps & { handle: HudHandle }) {
     };
   }, [handle, t, store, props]);
 
-  useEffect(() => props.controls.setPaused(dialog !== null || victim !== null), [dialog, victim, props.controls]);
-
   const s = store.state;
+  const story = missionOf(s) ? props.story : undefined;
+  // A mission starts paused: its opening scene shows until the player goes ahead.
+  const opening = !!story && !!s?.pause?.paused && s.pause.at === 0 && s.pause.by === store.seat;
+  useEffect(() => props.controls.setPaused(dialog !== null || victim !== null || opening), [dialog, victim, opening, props.controls]);
+
   const seated = store.seat !== null;
   const finished = s?.phase === "finished";
   const resigned = seated && !!store.player(store.seat!)?.resigned;
@@ -188,7 +195,8 @@ function Hud(props: HudProps & { handle: HudHandle }) {
     <div class={props.touch ? "hud touch" : "hud"}>
       <div class="hud-top-left">
         <DiceClock {...props} feed={feed} onResults={finished && overHidden ? () => setOverHidden(false) : undefined} />
-        {s && <GuidePanel store={store} t={t} touch={!!props.touch} onHelp={() => setDialog("help")} />}
+        {s && story && !opening && <MissionPanel store={store} story={story} t={t} onHelp={() => setDialog("help")} onStory={() => setDialog("story")} />}
+        {s && !story && <GuidePanel store={store} t={t} touch={!!props.touch} onHelp={() => setDialog("help")} />}
       </div>
       {s && (
         <Scores {...props} onStats={() => setDialog("stats")} onResign={playing ? () => setDialog("resign") : undefined}
@@ -240,7 +248,15 @@ function Hud(props: HudProps & { handle: HudHandle }) {
           onClose={() => setDialog(null)}
         />
       )}
-      {finished && !overHidden && <GameOver {...props} onHide={() => setOverHidden(true)} />}
+      {opening && !finished && feed.link === "open" && (
+        <SceneDialog story={story} t={t} startKey="hud:story.start" onDone={() => props.send({ a: "resume" })} />
+      )}
+      {dialog === "story" && story && !opening && (
+        <SceneDialog story={story} t={t} startKey="hud:help.close" onDone={() => setDialog(null)} />
+      )}
+      {finished && !overHidden && (story
+        ? <MissionOver store={store} story={story} t={t} csrfToken={props.csrfToken} storyUrl={props.lobbyUrl} onHide={() => setOverHidden(true)} />
+        : <GameOver {...props} onHide={() => setOverHidden(true)} />)}
     </div>
   );
 }
@@ -384,7 +400,8 @@ function smallScreen(): boolean {
 
 function Scores({ store, t, onStats, onResign, onPause }: HudProps & { onStats(): void; onResign?: () => void; onPause?: () => void }) {
   const s = store.state!;
-  const target = victoryTarget(store.settings);
+  // Most missions are won by their objectives, not by points: no target to show then.
+  const target = scoreMatters(store.state) ? victoryTarget(store.settings) : undefined;
   const many = s.players.length > MANY_PLAYERS;
   const [folded, setFolded] = useState(smallScreen);
   const shown = new Set(visibleScoreSeats(s.players, store.seat, many && folded));

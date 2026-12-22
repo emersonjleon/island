@@ -1,0 +1,28 @@
+{
+  "seed": 112,
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "robber": {"enabled": false},
+    "trading": {"player_trades": false},
+    "dev_cards": {"deck": {"road_building": 3, "year_of_plenty": 3, "knight": 0, "monopoly": 0, "victory_point": 0}},
+    "victory": {"target": 40},
+    "setup": {"settlements": 1, "roads": 1},
+    "economy": {"starting_materials": {"brick": 2, "lumber": 2, "wool": 1, "grain": 1}}
+  },
+  "map": [
+    "    M10 F04 P05",
+    "  H06 D-- G08 F11",
+    "    P09 H08 M03",
+    "      G05 F06"
+  ],
+  "places": {"bell": [[2, 1]]},
+  "landing": [[0, 1, "N"]],
+  "objectives": [
+    {"id": "settle", "kind": "settle", "place": "bell"},
+    {"id": "brick", "kind": "collect", "resource": "brick", "count": 2},
+    {"id": "roads", "kind": "build", "piece": "road", "count": 3},
+    {"id": "second", "kind": "build", "piece": "settlement", "count": 2}
+  ],
+  "star_ms": [360000, 660000]
+}

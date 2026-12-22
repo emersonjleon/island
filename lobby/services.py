@@ -405,7 +405,7 @@ def play_again(game: Game, user) -> Game:
     shows them the new game) and get their old colour when they join, if it is still free.
     """
     game = _locked(game)
-    if game.status != GameStatus.FINISHED:
+    if game.status != GameStatus.FINISHED or game.mission:      # story missions restart from the story page
         raise LobbyError("lobby.not_finished")
     old = _old_seat(game, user)
     if old is None:

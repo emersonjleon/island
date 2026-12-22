@@ -30,7 +30,7 @@ from typing import Literal
 from engine.commands import BankTrade
 from engine.errors import RuleError
 from engine.events import Event, Hand, Traded
-from engine.game import command_handler
+from engine.game import SIG_TRADED, command_handler, emit
 from engine.rules import dev_effects
 from engine.settings.enums import Resource
 from engine.state import GameState
@@ -95,7 +95,8 @@ def on_bank_trade(state: GameState, seat: int, cmd: BankTrade, now_ms: int) -> l
     state.bank[give_res] += give_n
     state.bank[get_res] -= get_n
     player.hand[get_res] += get_n
-    return [
+    traded = emit(state, SIG_TRADED, now_ms, seat=seat)
+    return traded + [
         Traded(at=now_ms, seat=seat, give={give_res: give_n}, get={get_res: get_n}, ratio=ratio, via=via),
         Hand(at=now_ms, seat=seat, hand=dict(player.hand)),
     ]

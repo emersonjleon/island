@@ -3078,3 +3078,48 @@ msgstr "掠夺战斗"
 
 msgid "Combat without sieges: soldiers cut roads and sea routes and plunder, but no building is destroyed. 20 points."
 msgstr "没有围攻的战斗：士兵切断道路和海上航线并掠夺，但不摧毁建筑。20分。"
+
+msgid "Win the earlier missions first to open this one."
+msgstr "请先通过前面的任务，才能开启这一关。"
+
+msgid "The mission could not start. Please try again."
+msgstr "任务无法开始，请再试一次。"
+
+msgid "Story mode"
+msgstr "故事模式"
+
+msgid "One player, a fixed island for every mission. Win a mission to open the next one."
+msgstr "单人模式，每个任务都有一座固定的岛屿。通过一个任务即可开启下一个。"
+
+#, python-format
+msgid "Missions won: %(won)s of %(total)s · Stars: %(stars)s of %(max_stars)s"
+msgstr "已通过任务：%(won)s/%(total)s · 星星：%(stars)s/%(max_stars)s"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Begin the story"
+msgstr "开始故事"
+
+#, python-format
+msgid "Chapter %(number)s"
+msgstr "第 %(number)s 章"
+
+#, python-format
+msgid "%(minutes)s min limit"
+msgstr "限时 %(minutes)s 分钟"
+
+msgid "Stars"
+msgstr "星星"
+
+msgid "Play"
+msgstr "开始"
+
+msgid "Locked"
+msgstr "未解锁"
+
+msgid "Coming soon"
+msgstr "即将推出"
+
+msgid "Preparing the island…"
+msgstr "正在准备岛屿……"

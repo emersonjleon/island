@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Story mode" %} · {{ block.super }}{% endblock %}
+{% block content %}
+<div class="story-head">
+  <h1>{% translate "Story mode" %}</h1>
+  <p class="muted">{% translate "One player, a fixed island for every mission. Win a mission to open the next one." %}</p>
+  {% if started %}<p class="story-total">{% blocktranslate trimmed %}
+    Missions won: {{ won }} of {{ total }} · Stars: {{ stars }} of {{ max_stars }}
+  {% endblocktranslate %}</p>{% endif %}
+  {% if following %}
+  <form method="post" action="{% url 'story:start' following.id %}">
+    {% csrf_token %}
+    <button type="submit" class="button gold">{% if started %}{% translate "Continue" %}{% else %}{% translate "Begin the story" %}{% endif %}: {{ following.title }}</button>
+  </form>
+  {% endif %}
+</div>
+{% for chapter in chapters %}
+<section class="story-chapter{% if not chapter.missions %} soon{% endif %}">
+  <p class="story-kicker">{% blocktranslate with number=chapter.number %}Chapter {{ number }}{% endblocktranslate %}</p>
+  <h2>{{ chapter.title }}</h2>
+  <p>{{ chapter.text }}</p>
+  {% if chapter.missions %}
+  <ol class="story-missions">
+    {% for m in chapter.missions %}
+    <li class="{% if m.won %}won{% elif m.open %}open{% else %}locked{% endif %}" data-mission="{{ m.id }}">
+      <span class="story-number" aria-hidden="true">{{ m.number }}</span>
+      <div class="story-mission">
+        <strong>{{ m.title }}</strong>
+        <span class="muted">{{ m.learn }}{% if m.minutes %} · {% blocktranslate with minutes=m.minutes %}{{ minutes }} min limit{% endblocktranslate %}{% endif %}</span>
+        {% if m.won %}<span class="story-stars" role="img" aria-label="{% translate 'Stars' %}: {% for s in m.stars %}{% if s %}★{% endif %}{% endfor %}">{% for s in m.stars %}<span{% if s %} class="on"{% endif %}>★</span>{% endfor %}</span>{% endif %}
+      </div>
+      {% if m.open %}
+      <form method="post" action="{% url 'story:start' m.id %}">
+        {% csrf_token %}<button type="submit"{% if m.won %} class="secondary"{% endif %}>{% if m.won %}{% translate "Play again" %}{% else %}{% translate "Play" %}{% endif %}</button>
+      </form>
+      {% else %}<span class="story-lock">🔒 <span class="visually-hidden">{% translate "Locked" %}</span></span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="story-soon">{% translate "Coming soon" %}</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

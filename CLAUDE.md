@@ -1,6 +1,6 @@
 # Ages of the Island — notes for coding agents
 
-Real-time island-settling strategy game. Design: `docs/GAME_DESIGN.md`. Architecture and work packages (WP0–WP18): `docs/STAGE1_PLAN.md`. Read both before changing code.
+Real-time island-settling strategy game. Design: `docs/GAME_DESIGN.md`. Architecture and work packages (WP0–WP18): `docs/STAGE1_PLAN.md`. Read both before changing code. Story mode: `docs/STORY_PLAN.md`.
 
 ## Engine rules (`engine/`)
 - Pure Python 3.13. Only allowed third-party import: `pydantic` (v2). No Django, Channels, `random`, `time`, `datetime`, threads or I/O. A test enforces this.
@@ -18,7 +18,7 @@ Real-time island-settling strategy game. Design: `docs/GAME_DESIGN.md`. Architec
 ## Django site
 - Settings: `config/settings/{base,dev,test,prod}.py`. Dev uses SQLite and the in-memory channel layer unless `USE_POSTGRES` / `REDIS_URL` are set.
 - `config/urls.py`, `config/asgi.py` and `INSTALLED_APPS` already include every app; apps fill in their own `urls.py` / `routing.py`.
-- Tests: `DJANGO_SETTINGS_MODULE=config.settings.test python3 manage.py test common accounts lobby gamehost gameplay chat`.
+- Tests: `DJANGO_SETTINGS_MODULE=config.settings.test python3 manage.py test common accounts lobby gamehost gameplay chat story`.
 - User-facing strings use gettext; add Spanish to `locale/es/LC_MESSAGES/django.po` (`.mo` files are not committed; run `compilemessages`).
 - Frontend: `frontend/` (Vite + TS); `{% load vite %}{% vite_entry "game" %}` emits the bundle tags.
 

@@ -3301,3 +3301,48 @@ msgstr "Combate de saqueo"
 
 msgid "Combat without sieges: soldiers cut roads and sea routes and plunder, but no building is destroyed. 20 points."
 msgstr "Combate sin asedios: los soldados cortan caminos y rutas marítimas y saquean, pero ningún edificio se destruye. 20 puntos."
+
+msgid "Win the earlier missions first to open this one."
+msgstr "Gana primero las misiones anteriores para abrir esta."
+
+msgid "The mission could not start. Please try again."
+msgstr "La misión no pudo empezar. Inténtalo de nuevo."
+
+msgid "Story mode"
+msgstr "Modo historia"
+
+msgid "One player, a fixed island for every mission. Win a mission to open the next one."
+msgstr "Para una persona, con una isla fija en cada misión. Gana una misión para abrir la siguiente."
+
+#, python-format
+msgid "Missions won: %(won)s of %(total)s · Stars: %(stars)s of %(max_stars)s"
+msgstr "Misiones ganadas: %(won)s de %(total)s · Estrellas: %(stars)s de %(max_stars)s"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Begin the story"
+msgstr "Empezar la historia"
+
+#, python-format
+msgid "Chapter %(number)s"
+msgstr "Capítulo %(number)s"
+
+#, python-format
+msgid "%(minutes)s min limit"
+msgstr "límite de %(minutes)s min"
+
+msgid "Stars"
+msgstr "Estrellas"
+
+msgid "Play"
+msgstr "Jugar"
+
+msgid "Locked"
+msgstr "Bloqueada"
+
+msgid "Coming soon"
+msgstr "Próximamente"
+
+msgid "Preparing the island…"
+msgstr "Preparando la isla…"

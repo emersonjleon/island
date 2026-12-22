@@ -33,7 +33,7 @@ from __future__ import annotations
 import importlib
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from engine.board.model import GeneratedBoard
 from engine.commands import parse_command
@@ -45,12 +45,15 @@ from engine.settings.enums import BuildKind, Resource
 from engine.settings.models import GameSettings
 from engine.state import GameState, PlayerState, SeatInfo, empty_resources
 
+if TYPE_CHECKING:
+    from engine.story import Mission
+
 __all__ = [
     "command_handler", "timer_handler", "on_new_game", "after_step", "connect", "emit",
     "new_game", "apply", "advance", "next_wakeup", "temporary_registry", "set_check_rejects",
     "derive_seeds", "RULE_MODULES",
     "TIMER_DICE_ROLL", "TIMER_SETTLER_ARRIVE", "TIMER_CONSTRUCTION_DONE", "TIMER_AGE_DONE", "TIMER_TIME_LIMIT", "TIMER_ROBBER_CHOICE", "TIMER_PARTY", "TIMER_TRAIN", "TIMER_CONFLICT",
-    "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_REMOVED", "SIG_PRODUCED",
+    "SIG_SETTLER_DEPARTING", "SIG_SETTLER_ARRIVED", "SIG_BUILT", "SIG_REMOVED", "SIG_PRODUCED", "SIG_TRADED",
 ]
 
 CommandHandler = Callable[[GameState, int, Any, int], list[Event]]
@@ -90,6 +93,9 @@ SIG_PRODUCED = "produced"
 """Emitted by production after a roll paid out. kwargs: ``gains: dict[int, dict[Resource, int]]``
 (seat -> cards received, non-zero only). Listener: stats (totals per player)."""
 
+SIG_TRADED = "traded"
+"""Emitted by trade after a bank trade. kwargs: ``seat: int``. Listener: mission (counts trades)."""
+
 SIG_SETTLER_ARRIVED = "settler_arrived"
 """Emitted by movement when a settler reaches a vertex (also one in the middle of its path).
 kwargs: ``settler: int, vertex: int``. Listener: party (a settler reaching cards takes them)."""
@@ -101,7 +107,7 @@ RULE_MODULES: tuple[str, ...] = (
     "setup", "movement", "placement", "construction", "dice", "production", "robber", "seven_mover", "trade",
     "victory",
     "longest_road", "devcards", "trade_board", "resign", "stats", "visibility", "settlers", "ages",
-    "largest_population", "dominion", "pause", "boats", "party", "sea_route", "shelter", "removal", "conflict",
+    "largest_population", "dominion", "pause", "boats", "party", "sea_route", "shelter", "removal", "conflict", "mission",
 )
 
 
@@ -218,11 +224,12 @@ def derive_seeds(seed: int) -> tuple[int, int]:
     return master.getrandbits(63), master.getrandbits(63)
 
 
-def _check_seats(settings: GameSettings, seats: list[SeatInfo]) -> None:
+def _check_seats(settings: GameSettings, seats: list[SeatInfo], solo: bool) -> None:
     if [s.seat for s in seats] != list(range(len(seats))):
         raise EngineError("seats must be numbered 0..n-1 in order")
-    if not settings.players.min <= len(seats) <= settings.players.max:
-        raise RuleError("game.player_count", {"count": len(seats), "min": settings.players.min,
+    least = 1 if solo else settings.players.min
+    if not least <= len(seats) <= settings.players.max:
+        raise RuleError("game.player_count", {"count": len(seats), "min": least,
                                               "max": settings.players.max})
 
 
@@ -241,14 +248,19 @@ def _new_player(settings: GameSettings, info: SeatInfo) -> PlayerState:
 
 
 def new_game(settings: GameSettings, seats: list[SeatInfo], seed: int,
-             board: GeneratedBoard | None = None) -> tuple[GameState, list[Event]]:
+             board: GeneratedBoard | None = None, mission: Mission | None = None) -> tuple[GameState, list[Event]]:
     """Build the initial state (phase ``setup``, now 0) and run the ``on_new_game`` hooks.
 
     Board randomness uses ``settings.board.seed`` if set, else a seed derived from
     ``seed``; the game RNG always uses the derived game seed (independent of
     whether ``board`` is passed).
+
+    ``mission`` (story mode, :mod:`engine.story`): play on its map with its objectives; the
+    player is the first seat and may be the only one.
     """
-    _check_seats(settings, seats)
+    _check_seats(settings, seats, solo=mission is not None)
+    if mission is not None:
+        board = mission.board
     board_seed, game_seed = derive_seeds(seed)
     if board is None:
         from engine.board.generator import generate_board  # lazy: owned by WP3
@@ -261,6 +273,10 @@ def new_game(settings: GameSettings, seats: list[SeatInfo], seed: int,
         players=[_new_player(settings, s) for s in seats], bank=bank,
         robber_hex=board.robber_start,
     )
+    if mission is not None:
+        from engine.rules import mission as mission_rules  # lazy: rule modules import this one
+        from engine.story import PLAYER_SEAT
+        mission_rules.start(state, mission, PLAYER_SEAT)
     events = _run_hooks(_REG.new_game, state, 0)
     events += _run_hooks(_REG.after_step, state, 0)
     return state, events

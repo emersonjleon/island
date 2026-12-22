@@ -1,0 +1,28 @@
+{
+  "seed": 143,
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "robber": {"enabled": false},
+    "trading": {"player_trades": false},
+    "dev_cards": {"deck": {"road_building": 3, "year_of_plenty": 3, "knight": 0, "monopoly": 0, "victory_point": 0}},
+    "victory": {"target": 40},
+    "setup": {"settlements": 1, "roads": 1},
+    "economy": {"starting_materials": {"brick": 2, "lumber": 2, "wool": 1, "grain": 1}}
+  },
+  "map": [
+    "    P05 F09 G09",
+    "  G10 H04 P06 F08",
+    "    F03 G11 H05"
+  ],
+  "places": {"cove": [[1, 3, "NW"], [1, 3, "SW"], [1, 3, "S"]]},
+  "landing": [[1, 0, "SW"]],
+  "objectives": [
+    {"id": "walk", "kind": "reach", "place": "cove"},
+    {"id": "settle", "kind": "settle", "place": "cove"},
+    {"id": "road", "kind": "build", "piece": "road", "count": 1},
+    {"id": "collect", "kind": "collect", "count": 6},
+    {"id": "roads", "kind": "build", "piece": "road", "count": 3}
+  ],
+  "star_ms": [360000, 600000]
+}

@@ -420,5 +420,22 @@
     "byYou": "You paused the game",
     "left": "resumes in {{time}}",
     "short": "Pause"
+  },
+  "story": {
+    "goal": "You win this mission by completing its objectives.",
+    "next": "Next",
+    "showAll": "Show all",
+    "start": "Start the mission",
+    "reread": "Read the opening again",
+    "fold": "Fold the objectives",
+    "unfold": "Show the objectives",
+    "won": "Mission accomplished!",
+    "lost": "Mission not accomplished",
+    "stars": "{{n}} of {{all}} stars",
+    "time": "Time: {{time}}",
+    "better": "one more star under {{time}}",
+    "back": "Back to the story",
+    "retry": "Play again",
+    "nextMission": "Next mission"
   }
 }

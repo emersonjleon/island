@@ -1,0 +1,392 @@
+{
+ "speakers": {
+  "nerea": "Nerea, piloto",
+  "tomas": "Tomás, carpintero",
+  "itzel": "Itzel, guardiana del reloj",
+  "voss": "Capitán Voss"
+ },
+ "chapters": [
+  {
+   "title": "Náufragos",
+   "text": "La Golondrina naufraga en una isla que no está en ningún mapa. Cada pocos segundos algo suena bajo la tierra, y la tierra da frutos."
+  },
+  {
+   "title": "El reloj dormido",
+   "text": "Al reloj de bronce le faltan tres engranajes. La Compañía del Norte también los busca."
+  },
+  {
+   "title": "La Edad del Mar",
+   "text": "El reloj suena y la bruma se levanta: aparecen islas, y con ellas la historia de quienes vivieron antes."
+  },
+  {
+   "title": "La Edad Dorada",
+   "text": "La abundancia vuelve, y con ella la guerra. El reloj suena cada vez más rápido."
+  }
+ ],
+ "missions": {
+  "c1m1": {
+   "title": "Tierra firme",
+   "learn": "Caminar, fundar y construir caminos",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "Seguimos con vida, que es más de lo que puedo decir de la Golondrina. El casco se partió en el arrecife y ya no hay vuelta al mar."
+    },
+    {
+     "who": "nerea",
+     "text": "Al este hay una cala resguardada, con madera y arcilla cerca. Vamos hacia allá antes de que caiga la noche."
+    },
+    {
+     "who": "tomas",
+     "text": "Salvé unas tablas y mi martillo. Alcanza para un techo y un tramo de camino."
+    }
+   ],
+   "steps": {
+    "walk": {
+     "title": "Camina hasta la cala",
+     "hint": "Lleva a tu colono a uno de los lugares que brillan: toca o haz clic en esa esquina del mapa."
+    },
+    "settle": {
+     "title": "Funda un poblado en la cala",
+     "hint": "Con el colono en una esquina que brilla, pulsa Poblado. El colono debe quedarse hasta que termine la obra."
+    },
+    "road": {
+     "title": "Construye un camino",
+     "hint": "Pulsa Camino y elige una arista que toque tu poblado."
+    },
+    "collect": {
+     "title": "Recoge 6 recursos",
+     "hint": "Cada pocos segundos el reloj tira dos dados. Si sale el número de un hexágono junto a tu poblado, recibes un recurso. Tu colono también recoge con algunos números."
+    },
+    "roads": {
+     "title": "Ten 3 caminos",
+     "hint": "Un camino cuesta madera y ladrillo. Si te falta uno, pulsa Comerciar y entrega al banco cuatro recursos iguales."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "Un techo, un camino y una fogata. He visto pueblos que empezaron con menos."
+    },
+    {
+     "who": "nerea",
+     "text": "¿Lo oyeron? Cada vez que la tierra dio algo, antes sonó algo. Como una campana, muy abajo."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "Esta vez no salió. Todo el mundo está a salvo y la isla sigue aquí: intentémoslo de nuevo."
+    }
+   ]
+  },
+  "c1m2": {
+   "title": "La campana bajo la tierra",
+   "learn": "Los números, y crecer con caminos",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "Seguí el sonido tierra adentro. Donde más fuerte se oye es en la colina de arcilla, la que lleva un 8."
+    },
+    {
+     "who": "tomas",
+     "text": "Entonces vivamos al lado. Una colina que suena tan seguido tiene que dar mucho ladrillo."
+    },
+    {
+     "who": "nerea",
+     "text": "El 6 y el 8 salen más que ningún otro; el 2 y el 12, casi nunca. Elige dónde vivir pensando en eso."
+    }
+   ],
+   "steps": {
+    "settle": {
+     "title": "Funda junto a la colina de la campana",
+     "hint": "Sirve cualquier esquina que brille. Fíjate en los números de los otros dos hexágonos que la tocan."
+    },
+    "brick": {
+     "title": "Recoge 2 ladrillos",
+     "hint": "La colina da ladrillo cuando sale un 8. Mientras tanto, termina tu primer camino."
+    },
+    "roads": {
+     "title": "Ten 3 caminos",
+     "hint": "Avanza hacia una buena esquina: un poblado nuevo debe quedar al menos a dos aristas de cualquier otro."
+    },
+    "second": {
+     "title": "Funda un segundo poblado",
+     "hint": "Debe tocar uno de tus caminos. Cuesta madera, ladrillo, lana y trigo; cambia con el banco lo que te sobre."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "Cavé un poco junto a la colina. Allá abajo hay metal, y no es una tubería: tiene dientes."
+    },
+    {
+     "who": "nerea",
+     "text": "Un engranaje. Alguien construyó esto, y todavía funciona."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "Esta vez no salió. Todo el mundo está a salvo y la isla sigue aquí: intentémoslo de nuevo."
+    }
+   ]
+  },
+  "c1m3": {
+   "title": "Más manos",
+   "learn": "La pesca y los colonos nuevos",
+   "intro": [
+    {
+     "who": "tomas",
+     "text": "Somos dos para trabajar y hay trabajo para diez. Hacen falta más manos."
+    },
+    {
+     "who": "nerea",
+     "text": "Vi humo en las playas: más gente de la Golondrina. Vendrán si hay comida. Busca el muelle viejo, junto a la zona de pesca."
+    }
+   ],
+   "steps": {
+    "dock": {
+     "title": "Funda junto al muelle viejo",
+     "hint": "Las esquinas que brillan tocan una zona de pesca: da pescado cuando sale su número."
+    },
+    "fish": {
+     "title": "Recoge 4 pescados",
+     "hint": "Coloca también tu segundo poblado. Si toca agua con número, habrá más pescado."
+    },
+    "settler": {
+     "title": "Ten 2 colonos",
+     "hint": "Pulsa Colono para traer a alguien. Cuesta lana, trigo y pescado, y cada poblado da lugar a un colono."
+    },
+    "lookout": {
+     "title": "Envía un colono al mirador",
+     "hint": "Elige un colono y luego el lugar que brilla. Donde descansan, los colonos recogen con sus propios números."
+    },
+    "third": {
+     "title": "Ten 3 poblados",
+     "hint": "Otro poblado da lugar a otra persona. Construye camino hasta una esquina libre."
+    },
+    "settlers": {
+     "title": "Ten 3 colonos",
+     "hint": "Varios colonos trabajan a la vez: uno construye mientras los demás recogen."
+    }
+   },
+   "won": [
+    {
+     "who": "nerea",
+     "text": "Desde el mirador se ve toda la costa. Y al otro extremo, un faro."
+    },
+    {
+     "who": "tomas",
+     "text": "¿Un faro? Entonces alguien lo encendía. Y para alguien."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "Esta vez no salió. Todo el mundo está a salvo y la isla sigue aquí: intentémoslo de nuevo."
+    }
+   ]
+  },
+  "c1m4": {
+   "title": "El faro apagado",
+   "learn": "Planear una ruta larga",
+   "intro": [
+    {
+     "who": "nerea",
+     "text": "Hay un barco allá afuera: anoche vi sus luces. Si encendemos el faro a tiempo, no acabará en el arrecife como nosotros."
+    },
+    {
+     "who": "tomas",
+     "text": "El faro queda al otro extremo de la isla. Es mucho camino. Los poblados que fundes por el trayecto ayudarán a pagarlo."
+    }
+   ],
+   "steps": {
+    "camp": {
+     "title": "Monta el campamento en la colina",
+     "hint": "Funda en una esquina que brille. De ahí saldrá el camino."
+    },
+    "halfway": {
+     "title": "Ten 5 caminos",
+     "hint": "Construye hacia el sureste. Hay tiempo límite: mira el reloj."
+    },
+    "lighthouse": {
+     "title": "Funda junto al faro",
+     "hint": "Lleva el camino hasta una de las esquinas que brillan y funda allí antes de que se acabe el tiempo."
+    }
+   },
+   "won": [
+    {
+     "who": "nerea",
+     "text": "¡Está encendido! El barco está virando. Nos ha visto."
+    },
+    {
+     "who": "itzel",
+     "text": "Esa luz llevaba cuarenta años apagada. Soy Itzel. Me alegra que alguien la encienda, y también lo lamento."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "El barco pasó de largo en la oscuridad. Mañana volverá a pasar: salgamos antes y con una ruta mejor."
+    }
+   ]
+  },
+  "c1m5": {
+   "title": "El puerto viejo",
+   "learn": "El banco y los puertos",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "Mi gente comerciaba aquí antes del silencio. De este lado de la isla no hay arcilla, y aun así levantaron un pueblo."
+    },
+    {
+     "who": "tomas",
+     "text": "Sin arcilla no hay ladrillo. Y sin ladrillo, ni caminos ni casas."
+    },
+    {
+     "who": "itzel",
+     "text": "Por eso tenían un puerto. Lo que te sobra, a alguien le falta."
+    }
+   ],
+   "steps": {
+    "port": {
+     "title": "Funda en el puerto viejo",
+     "hint": "Las esquinas que brillan son del puerto de madera: allí entregas 2 maderas en vez de 4."
+    },
+    "trade": {
+     "title": "Haz un cambio con el banco",
+     "hint": "Pulsa Comerciar: elige qué entregas y qué quieres. Lo que más te faltará es ladrillo."
+    },
+    "trades": {
+     "title": "Haz 4 cambios",
+     "hint": "Un puerto general acepta 3 de cualquier recurso. Busca una esquina que toque otro puerto."
+    },
+    "settlements": {
+     "title": "Ten 4 poblados",
+     "hint": "Cada camino y cada poblado pide un ladrillo. Planea tus cambios para no quedarte esperando el último."
+    }
+   },
+   "won": [
+    {
+     "who": "itzel",
+     "text": "Hacía mucho que no oía voces en este puerto."
+    },
+    {
+     "who": "nerea",
+     "text": "Itzel, ¿por qué se fue tu gente?"
+    },
+    {
+     "who": "itzel",
+     "text": "No se fueron. Tenían demasiado. Cierren bien las puertas esta noche."
+    }
+   ],
+   "lost": [
+    {
+     "who": "nerea",
+     "text": "Esta vez no salió. Todo el mundo está a salvo y la isla sigue aquí: intentémoslo de nuevo."
+    }
+   ]
+  },
+  "c1m6": {
+   "title": "La Sombra",
+   "learn": "El saqueador, el límite de recursos y la vigilancia",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "Ha despertado. La llamamos la Sombra. Llega con el 7, y si guardas demasiado se lleva la mitad."
+    },
+    {
+     "who": "nerea",
+     "text": "Pues gastemos antes de que llegue. Y no dejemos sin vigilancia la tierra buena."
+    },
+    {
+     "who": "tomas",
+     "text": "Yo quiero paredes de piedra. Con mineral y trigo, un poblado se vuelve ciudad, y una ciudad da el doble."
+    }
+   ],
+   "steps": {
+    "mine": {
+     "title": "Funda junto a la mina",
+     "hint": "La montaña da mineral. Busca las esquinas que brillan."
+    },
+    "settler": {
+     "title": "Ten 2 colonos",
+     "hint": "Un colono quieto en una esquina vigila: la Sombra no puede entrar en los hexágonos que toca."
+    },
+    "ore": {
+     "title": "Recoge 3 minerales",
+     "hint": "Deja un colono junto a la mina. Con más de 7 recursos en la mano, un 7 te quita la mitad."
+    },
+    "city": {
+     "title": "Levanta una ciudad",
+     "hint": "Con un colono en uno de tus poblados, pulsa Ciudad. Si algo te falta, haz cambios."
+    }
+   },
+   "won": [
+    {
+     "who": "tomas",
+     "text": "Paredes de piedra. Que lo intente ahora."
+    },
+    {
+     "who": "itzel",
+     "text": "La Sombra no los odia. Solo se lleva lo que sobra. Así la hizo el reloj."
+    },
+    {
+     "who": "nerea",
+     "text": "¿Dijiste un reloj?"
+    }
+   ],
+   "lost": [
+    {
+     "who": "itzel",
+     "text": "La Sombra les ganó por cansancio. Guarden poco, gasten pronto y vigilen la mina. Intentémoslo otra vez."
+    }
+   ]
+  },
+  "c1m7": {
+   "title": "El valle del reloj",
+   "learn": "Jugar contra un rival",
+   "intro": [
+    {
+     "who": "itzel",
+     "text": "Ahí está: el reloj. Cada vez que suena, la isla da frutos. Quien domina el valle, lo cuida."
+    },
+    {
+     "who": "voss",
+     "text": "Gracias por encender el faro. Capitán Voss, de la Compañía del Norte. De aquí en adelante nos encargamos del reloj."
+    },
+    {
+     "who": "nerea",
+     "text": "El valle es de quien vive en él. Veamos quién lo puebla primero."
+    }
+   ],
+   "steps": {
+    "points": {
+     "title": "Llega a 7 puntos antes que Voss",
+     "hint": "Un poblado vale 1 punto y una ciudad 2. El Camino Real y la mayor población dan más."
+    }
+   },
+   "won": [
+    {
+     "who": "voss",
+     "text": "Disfruten su valle. Ese reloj está roto: le faltan tres engranajes, y yo sé por dónde empezar a buscar."
+    },
+    {
+     "who": "itzel",
+     "text": "Tiene razón. Y si los encuentra primero, la isla sonará para la Compañía."
+    },
+    {
+     "who": "nerea",
+     "text": "Entonces mañana salimos temprano."
+    }
+   ],
+   "lost": [
+    {
+     "who": "voss",
+     "text": "La Compañía agradece el esfuerzo. El valle es nuestro. Por ahora, pueden quedarse."
+    }
+   ]
+  }
+ }
+}

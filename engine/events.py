@@ -35,7 +35,7 @@ __all__ = [
     "ConstructionCancelled", "Built", "PieceRemoved", "Guard", "SoldierTraining", "SoldierReady", "SoldierOrders", "AttackStarted", "AttackWarning", "WallBuilt", "Combat", "UnitFell", "Plundered", "SetupComplete", "StartingResources", "StartingMaterials", "Traded",
     "Points", "LongestRoad", "LongestSeaRoute", "DevCardBought", "DevCardPlayed", "LargestArmy", "OfferPosted", "OfferClosed", "Buildable", "Resigned", "GameOver", "Revealed", "NumbersRevealed", "SettlersGathered", "Sight",
     "AgeAdvanceStarted", "AgeAdvanceCancelled", "AgeReached", "LargestPopulation", "IslandDominion", "GamePaused", "GameResumed",
-    "PartyCards", "PartyTaken", "PartyGone",
+    "PartyCards", "PartyTaken", "PartyGone", "MissionProgress",
 ]
 
 ResMap = dict[Resource, int]
@@ -626,11 +626,18 @@ class Resigned(Event):
 class GameOver(Event):
     """``reason``: ``"target"`` (someone reached the victory target), ``"resign"``
     (too few players left after a resignation) or ``"time"`` (the game time limit,
-    ``victory.time_limit_ms``, ran out: the leader wins)."""
+    ``victory.time_limit_ms``, ran out: the leader wins) or ``"mission"`` (a story mission
+    with every objective done). ``winner`` is None when a story mission is lost to the clock."""
     k: Literal["game_over"] = "game_over"
     winner: int | None
     points: dict[int, int]
-    reason: Literal["target", "resign", "time"] = "target"
+    reason: Literal["target", "resign", "time", "mission"] = "target"
+
+
+class MissionProgress(Event):
+    """Story mode: the mission's objectives after a change, as in ``state.mission``."""
+    k: Literal["mission_progress"] = "mission_progress"
+    mission: dict[str, Any]
 
 
 class SettlersGathered(Event):
@@ -768,7 +775,7 @@ _EVENT_CLASSES: tuple[type[Event], ...] = (
     SoldierTraining, SoldierReady, SoldierOrders, AttackStarted, AttackWarning, WallBuilt, Combat, UnitFell, Plundered,
     SetupComplete, StartingResources, StartingMaterials, Traded, Points, LongestRoad, LongestSeaRoute, DevCardBought, DevCardPlayed, LargestArmy, OfferPosted, OfferClosed, Buildable, Resigned, GameOver,
     Revealed, NumbersRevealed, SettlersGathered, Sight, AgeAdvanceStarted, AgeAdvanceCancelled, AgeReached,
-    LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone,
+    LargestPopulation, IslandDominion, GamePaused, GameResumed, PartyCards, PartyTaken, PartyGone, MissionProgress,
 )
 EVENT_TYPES: dict[str, type[Event]] = {c.model_fields["k"].default: c for c in _EVENT_CLASSES}
 
@@ -781,7 +788,7 @@ AnyEvent = Annotated[
     | SetupComplete | StartingResources | StartingMaterials | Traded | Points | LongestRoad | LongestSeaRoute | DevCardBought | DevCardPlayed | LargestArmy
     | OfferPosted | OfferClosed | Buildable | Resigned | GameOver | Revealed | NumbersRevealed
     | SettlersGathered | Sight | AgeAdvanceStarted | AgeAdvanceCancelled | AgeReached | LargestPopulation
-    | IslandDominion | GamePaused | GameResumed | PartyCards | PartyTaken | PartyGone,
+    | IslandDominion | GamePaused | GameResumed | PartyCards | PartyTaken | PartyGone | MissionProgress,
     Field(discriminator="k"),
 ]
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(AnyEvent)

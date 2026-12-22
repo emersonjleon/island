@@ -382,3 +382,24 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 .rule-section > .editor-group:last-child, .rule-section > .knob-group:last-child { margin-bottom: 12px; }
 .custom-settings .rule-section > .knob-group { border: 0; margin: 0 14px 12px; padding: 12px 0 0; }
 @media (prefers-reduced-motion: reduce) { .rule-section > summary::after { transition: none; } }
+
+/* -------------------------------------------------------------- story mode */
+.story-head { margin-bottom: 20px; }
+.story-total { font-weight: 700; }
+.story-chapter { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin: 0 0 16px; }
+.story-chapter h2 { margin: 0 0 6px; }
+.story-chapter.soon { opacity: 0.75; box-shadow: none; }
+.story-kicker { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.story-soon { margin: 0; font-weight: 700; color: var(--muted); }
+.story-missions { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.story-missions li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid transparent; }
+.story-missions li.open { border-color: var(--accent); }
+.story-missions li.locked { opacity: 0.6; }
+.story-number { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; background: var(--bg-deep); color: var(--fg); }
+.story-missions li.won .story-number { background: #e0b03a; color: #33240a; }
+.story-missions li.open .story-number { background: var(--accent-strong); color: var(--bg); }
+.story-mission { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.story-stars { letter-spacing: 2px; color: var(--border); }
+.story-stars .on { color: #d9a021; }
+.story-lock { font-size: 1.1rem; }
+.story-opening { text-align: center; padding: 15vh 0; }

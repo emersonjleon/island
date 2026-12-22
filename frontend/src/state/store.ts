@@ -1,6 +1,7 @@
 // GameStore: the client's mirror of the server state. Reducers only assign the
 // resulting values that events carry; no game rule lives here. No DOM or Pixi
 // imports, so a later 3D renderer reuses it unchanged.
+import type { MissionView } from "./mission";
 import type {
   BoardMsg, BoardParts, BuildKind, ConstructionView, DevCardKind, DevCardsPlayer, DevCardsView, GameEvent, GameStateView, PlayerView,
   BoatView, ConflictView, ResMap, Resource, ServerMsg, SettlerView, StatsView,
@@ -409,6 +410,9 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       if (ev.built !== false) c.walls.push(v);
       break;
     }
+    case "mission_progress":
+      state.mission = ev.mission as MissionView;
+      break;
     case "guard":
       state.guard = { hexes: ev.hexes as number[] };
       break;
@@ -520,7 +524,7 @@ export function applyEvent(state: GameStateView, ev: GameEvent): void {
       state.phase = "finished";
       state.winner = ev.winner as number | null;
       state.finished_at = (ev.at as number | undefined) ?? state.now;
-      state.end_reason = ev.reason === "resign" || ev.reason === "time" ? ev.reason : "target";
+      state.end_reason = ev.reason === "resign" || ev.reason === "time" || ev.reason === "mission" ? ev.reason : "target";
       for (const [seat, pts] of Object.entries(ev.points as Record<string, number>)) {
         setPlayer(state, Number(seat), { points: pts });
         pushPoints(state, Number(seat), state.finished_at, pts);

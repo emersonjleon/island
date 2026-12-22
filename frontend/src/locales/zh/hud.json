@@ -420,5 +420,22 @@
     "byYou": "你暂停了游戏",
     "left": "{{time}} 后继续",
     "short": "暂停"
+  },
+  "story": {
+    "goal": "完成所有目标即可通过本任务。",
+    "next": "继续",
+    "showAll": "全部显示",
+    "start": "开始任务",
+    "reread": "重看开场",
+    "fold": "收起目标",
+    "unfold": "展开目标",
+    "won": "任务完成！",
+    "lost": "任务未完成",
+    "stars": "{{all}} 颗星中的 {{n}} 颗",
+    "time": "用时：{{time}}",
+    "better": "少于 {{time}} 可再得一颗星",
+    "back": "返回故事",
+    "retry": "重玩任务",
+    "nextMission": "下一个任务"
   }
 }

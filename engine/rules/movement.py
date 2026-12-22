@@ -71,7 +71,15 @@ def land_settlers(state: GameState, now_ms: int) -> list[Event]:
     if ss.landing is not Landing.EVEN_COAST:
         raise EngineError(f"movement: unsupported landing {ss.landing!r}")
     n = len(state.players)
-    if separate(state):
+    mission = state.ext.get("mission")
+    if mission is not None and mission["landing"]:
+        # A story mission: the player's settlers land where it says, the rivals' anywhere.
+        points = walkgraph.landing_points(state.board.board, (n - 1) * ss.start_count, state.rng)
+        own = mission["landing"]
+        landings = [(mission["seat"], own[k % len(own)]) for k in range(ss.start_count)]
+        rivals = [p.seat for p in state.players if p.seat != mission["seat"]]
+        landings += [(rivals[k % len(rivals)], v) for k, v in enumerate(points)]
+    elif separate(state):
         landings = _landings_by_island(state, n * ss.start_count)
     else:
         points = walkgraph.landing_points(state.board.board, n * ss.start_count, state.rng)

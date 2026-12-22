@@ -287,6 +287,75 @@
       "seat": null
     },
     {
+      "at": 0,
+      "k": "mission_progress",
+      "mission": {
+        "id": "c1m1",
+        "objectives": [
+          {
+            "active": true,
+            "at": [
+              65,
+              78,
+              80
+            ],
+            "done": false,
+            "have": 0,
+            "id": "walk",
+            "kind": "reach",
+            "need": 1
+          },
+          {
+            "active": false,
+            "at": [
+              65,
+              78,
+              80
+            ],
+            "done": false,
+            "have": 0,
+            "id": "settle",
+            "kind": "settle",
+            "need": 1
+          },
+          {
+            "active": false,
+            "at": [],
+            "done": false,
+            "have": 0,
+            "id": "road",
+            "kind": "build",
+            "need": 1
+          },
+          {
+            "active": false,
+            "at": [],
+            "done": false,
+            "have": 0,
+            "id": "collect",
+            "kind": "collect",
+            "need": 6
+          },
+          {
+            "active": false,
+            "at": [],
+            "done": false,
+            "have": 0,
+            "id": "roads",
+            "kind": "build",
+            "need": 3
+          }
+        ],
+        "result": null,
+        "seat": 0,
+        "star_ms": [
+          360000,
+          600000
+        ],
+        "stars": 0
+      }
+    },
+    {
       "at": 233000,
       "by": null,
       "get": {

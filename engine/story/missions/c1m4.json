@@ -1,0 +1,28 @@
+{
+  "seed": 104,
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "robber": {"enabled": false},
+    "trading": {"player_trades": false},
+    "dev_cards": {"deck": {"road_building": 3, "year_of_plenty": 3, "knight": 0, "monopoly": 0, "victory_point": 0}},
+    "victory": {"target": 40, "time_limit_ms": 1200000},
+    "setup": {"settlements": 1, "roads": 2},
+    "economy": {"starting_materials": {"brick": 3, "lumber": 3, "wool": 1, "grain": 1}}
+  },
+  "map": [
+    "F06 G05 P08",
+    "  H08 F09 H05 G04",
+    "    P10 H06 F08 P05",
+    "          F04 H09 G06",
+    "                P08 F05"
+  ],
+  "places": {"camp": [[1, 0]], "lighthouse": [[4, 1]]},
+  "landing": [[0, 0, "NW"]],
+  "objectives": [
+    {"id": "camp", "kind": "settle", "place": "camp"},
+    {"id": "halfway", "kind": "build", "piece": "road", "count": 5},
+    {"id": "lighthouse", "kind": "settle", "place": "lighthouse"}
+  ],
+  "star_ms": [600000, 900000]
+}

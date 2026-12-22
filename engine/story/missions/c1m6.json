@@ -1,0 +1,26 @@
+{
+  "seed": 106,
+  "settings": {
+    "pieces": {"roads": 30, "settlements": 10, "cities": 8},
+    "clock": {"roll_interval_ms": 10000},
+    "robber": {"enabled": true, "spare_setup": false},
+    "trading": {"player_trades": false},
+    "victory": {"target": 40, "time_limit_ms": 1500000}
+  },
+  "map": [
+    "~06 M08 F05 P09",
+    "  G06 H10 M04 F11",
+    "    P05 D-- G08 H06",
+    "      M09 F06 H05"
+  ],
+  "places": {"mine": [[0, 1]]},
+  "landing": [[3, 2, "SE"]],
+  "robber": [2, 1],
+  "objectives": [
+    {"id": "mine", "kind": "settle", "place": "mine"},
+    {"id": "settler", "kind": "settlers", "count": 2},
+    {"id": "ore", "kind": "collect", "resource": "ore", "count": 3},
+    {"id": "city", "kind": "build", "piece": "city", "count": 1}
+  ],
+  "star_ms": [480000, 840000]
+}
