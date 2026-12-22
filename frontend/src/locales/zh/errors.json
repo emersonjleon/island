@@ -189,6 +189,8 @@
     "no_wall": "只有战争玩法才能修建城墙",
     "not_your_building": "城墙只能修在你自己的建筑周围",
     "has_wall": "那座建筑已经有城墙了",
-    "wall_cannot_afford": "你的资源不够修建城墙"
+    "wall_cannot_afford": "你的资源不够修建城墙",
+    "need_city": "你需要一座城市：士兵在城市或大都市中训练",
+    "no_free_settler": "没有空闲的拓荒者可训练：等一个忙完，或再买一个"
   }
 }

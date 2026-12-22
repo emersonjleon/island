@@ -32,8 +32,19 @@
     "setupRoadTouch": "Toca una de las líneas punteadas junto a él",
     "megacity": "Construye una metrópolis",
     "route": "Construye una ruta marítima",
-    "boat": "Bota una lancha pesquera"
+    "boat": "Bota una lancha pesquera",
+    "attack": "Atacar",
+    "attackHelp": "Elige un edificio o camino marcado en rojo",
+    "wall": "Construye una Muralla"
   },
   "help": "WASD o flechas: caminar · Clic derecho: caminar o construir · R E C M: construir · Mayús+WASD: cámara",
-  "rejected": "No es posible ({{code}})"
+  "rejected": "No es posible ({{code}})",
+  "menuNote": {
+    "soldier": "Cuesta {{cost}} y tarda {{seconds}} s",
+    "unsoldier": "Gratis, tarda {{seconds}} s",
+    "cut": "Desaparece del mapa",
+    "plunder": "{{plunderSecs}} s a su lado: hasta {{plunderMax}} cartas",
+    "siege": "El poblado se destruye; la ciudad baja un nivel",
+    "wall": "Cuesta {{wall}}: +{{wallLife}} de vida"
+  }
 }

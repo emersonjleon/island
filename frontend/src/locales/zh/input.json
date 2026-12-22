@@ -32,8 +32,19 @@
     "setupRoadTouch": "轻触旁边的一条虚线",
     "megacity": "建造一座大都市",
     "route": "修建一条海上航线",
-    "boat": "让一艘渔船下水"
+    "boat": "让一艘渔船下水",
+    "attack": "进攻",
+    "attackHelp": "选择一个标红的建筑或道路",
+    "wall": "建造城墙"
   },
   "help": "WASD 或方向键：走动 · 右键：走动或建造 · R E C M：建造 · Shift+WASD：镜头",
-  "rejected": "无法执行（{{code}}）"
+  "rejected": "无法执行（{{code}}）",
+  "menuNote": {
+    "soldier": "花费 {{cost}}，需 {{seconds}} 秒",
+    "unsoldier": "免费，需 {{seconds}} 秒",
+    "cut": "该段从地图上消失",
+    "plunder": "在旁停留 {{plunderSecs}} 秒：最多 {{plunderMax}} 张牌",
+    "siege": "村庄被摧毁；城市降一级",
+    "wall": "花费 {{wall}}：生命 +{{wallLife}}"
+  }
 }

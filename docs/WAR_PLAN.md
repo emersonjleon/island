@@ -110,4 +110,13 @@ code follows. Every number is a `GameSettings` field with the default given here
   `combat_raid` the same; `combat_sea` 30.2 (+4 %), 14/20, 23 attacks; `combat_quick` 22.2,
   19/20, 33 attacks (the cheap ages shorten the game and help the leader).
 
+- **War by touch** (done): every war order works with taps alone. The War button (hand bar,
+  `frontend/src/ui/War.tsx`) opens a panel: train (the free settler nearest a city walks there
+  and trains), attack (pick mode `attack`: what may be attacked in red, `state/conflict.ts`
+  `warTargets`), Wall (pick mode `wall`) and the rules with this game's numbers (also in the
+  help). Tapping a chosen unit again opens the menu of the corner it stands on; a unit on a
+  building no longer hides it. An attack on you shows an alert with See it and Defend; the
+  guide gives a war tip every other time. War orders in the menu say what they cost or why
+  they are not possible now.
+
 Later: war boats and combat at sea; siege weapons.

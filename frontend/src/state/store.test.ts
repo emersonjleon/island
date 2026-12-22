@@ -352,3 +352,21 @@ describe("war", () => {
     expect(s.buildings).toEqual([{ kind: "settlement", seat: 1, vertex: 9 }]);
   });
 });
+
+describe("soldiers' orders", () => {
+  it("end with the plunder, with the piece, or with a new walk", () => {
+    const s = baseState();
+    s.settlers = [1, 2, 3].map((id) => ({ id, seat: 0, vertex: id, path: [], step: null, soldier: true }));
+    const order = (id: number, kind: string, target: number) =>
+      applyEvent(s, { k: "soldier_orders", seat: 0, soldiers: [id], kind, target });
+    order(1, "plunder", 9);
+    order(2, "siege", 9);
+    order(3, "road", 9);
+    applyEvent(s, { k: "plundered", seat: 1, by: 0, vertex: 9, lost_count: 1 });
+    expect(Object.keys(s.conflict!.targets!)).toEqual(["2", "3"]);
+    applyEvent(s, { k: "piece_removed", seat: 1, kind: "city", target: 9, now_kind: "settlement", reason: "siege" });
+    expect(Object.keys(s.conflict!.targets!)).toEqual(["3"]);
+    applyEvent(s, { k: "settler_path", settler: 3, path: [4] });
+    expect(s.conflict!.targets).toEqual({});
+  });
+});

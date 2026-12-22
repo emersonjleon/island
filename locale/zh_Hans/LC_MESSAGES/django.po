@@ -2969,6 +2969,9 @@ msgstr "每秒每名士兵攻击身边最近的敌方士兵或拓荒者。士兵
 msgid "Select your soldiers and right-click a rival's road or sea route to cut it, or a rival's building to plunder it: after a few seconds beside it they take one resource each."
 msgstr "选中你的士兵，右键点击对手的道路或海上航线将其切断，或右键点击对手的建筑进行掠夺：在旁边待几秒后，每名士兵拿走一张资源。"
 
+msgid "On a phone, tap the War button: it trains soldiers, highlights in red what you can attack and builds Walls. Tapping a settler that is already chosen, while it stands in your city, also offers to train it."
+msgstr "在手机上，点“战争”按钮：可以训练士兵、用红色标出可攻击的目标，还能修建城墙。拓荒者站在你的城市里并已被选中时，再点一下也可以训练。"
+
 msgid "A soldier that stops beside the raider chases it to a neighbouring hex nobody guards."
 msgstr "停在掠夺者旁边的士兵会把它赶到一个无人守卫的相邻六边形。"
 

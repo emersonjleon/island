@@ -13,6 +13,9 @@ import { settlersStay } from "../state/settlers";
 import { guideStep, type GuideStep } from "./guide";
 import { costOf, formatRes, rollInterval, victoryTarget } from "./model";
 import { PriceTable } from "./Prices";
+import { WarHelp } from "./War";
+import { warParams } from "./war";
+import { warOn } from "../state/conflict";
 
 const HIDDEN_KEY = "island.guide.hidden";
 
@@ -132,9 +135,9 @@ export function scoringLines(settings: Record<string, unknown>): ScoreLine[] {
   return lines;
 }
 
-function stepText(t: TFunction, step: GuideStep, params: Record<string, unknown>): string {
+function stepText(t: TFunction, step: GuideStep, params: Record<string, unknown>, war: () => Record<string, unknown>): string {
   switch (step.key) {
-    case "tip": return t(`hud:guide.tips.${step.tip}`, params);
+    case "tip": return t(`hud:guide.tips.${step.tip}`, step.tip.startsWith("war_") ? war() : params);
     case "building": return t("hud:guide.building", { kind: t(`hud:build.${step.kind}`).toLowerCase() });
     case "wait_clock": return t("hud:guide.wait_clock");
     default: return t(`hud:guide.${step.key}`, { step: step.step, total: step.total });
@@ -162,7 +165,7 @@ export function GuidePanel({ store, t, touch, onHelp }: { store: GameStore; t: T
         <button type="button" class="quiet help-open" onClick={onHelp} aria-label={t("hud:guide.help")} title={t("hud:guide.help")}>?</button>
         <button type="button" class="quiet" onClick={() => toggle(true)} aria-label={t("hud:guide.hide")} title={t("hud:guide.hide")}>×</button>
       </header>
-      <p>{stepText(t, step, ruleParams(t, store.settings))}</p>
+      <p>{stepText(t, step, ruleParams(t, store.settings), () => warParams(t, store.settings))}</p>
       {setup && <p class="controls">{t(touch ? "hud:guide.touch" : "hud:guide.keys")}</p>}
     </div>
   );
@@ -189,6 +192,10 @@ export function HelpDialog({ store, t, touch, helpUrl, onClose }: {
         <ul class="help-rules">
           {variantHelpKeys(store.settings).map((k) => <li key={k}>{t(`hud:help.v.${k}`, p)}</li>)}
         </ul>
+      </>}
+      {warOn(store.settings) && <>
+        <h3>{t("hud:war.title")}</h3>
+        <WarHelp store={store} t={t} />
       </>}
       <h3>{t("hud:prices.title")}</h3>
       <PriceTable store={store} t={t} />

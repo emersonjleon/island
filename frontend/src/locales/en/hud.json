@@ -318,7 +318,11 @@
       "robber": "On a 7 nothing is produced and the raider takes half the resources of everyone holding more than {{limit}}. Spend before the 7!",
       "cards": "Developments ({{card}}) give soldiers, free roads, resources or hidden points.",
       "goal": "The first player to reach {{target}} points wins. The royal road and the biggest militia give extra points.",
-      "party": "Party: every few seconds the dice roll and cards appear on the hexes with that number. Click or tap them before the others do!"
+      "party": "Party: every few seconds the dice roll and cards appear on the hexes with that number. Click or tap them before the others do!",
+      "war_wait": "War: soldiers and attacks start for you in Age {{age}}. The War button explains how it works.",
+      "war_train": "You can make war: open War and train a soldier ({{cost}}). You need a city and a free settler.",
+      "war_attack": "You have soldiers waiting: open War, “Choose target”, and pick a rival's building or road in red.",
+      "war_busy": "Your soldiers are on their way. They fight on their own any enemy they meet; “Stop attack” in War calls them off."
     }
   },
   "help": {
@@ -390,7 +394,9 @@
     "close": "Close",
     "help": "Highlighted rows are what you can buy now.",
     "megacity": "Megacity",
-    "age": "Age {{n}}"
+    "age": "Age {{n}}",
+    "soldier": "Soldier",
+    "wall": "Wall"
   },
   "age": {
     "button": "Age {{n}}",
@@ -420,5 +426,81 @@
     "byYou": "You paused the game",
     "left": "resumes in {{time}}",
     "short": "Pause"
+  },
+  "war": {
+    "open": "War: soldiers, attack and defence",
+    "button": "War",
+    "title": "War",
+    "close": "Close",
+    "soldiers": "Your soldiers",
+    "wait": "You can't make war yet: you need Age {{age}} and you are in Age {{now}}. Move up with the Age button.",
+    "train": "1. Train soldiers",
+    "trainHelp": "A free settler walks to your city and becomes a soldier in {{seconds}} s. Soldiers don't build or gather.",
+    "army": "{{count}} of {{max}} soldiers",
+    "trainNow": "Train",
+    "lastSettler": "This is your only settler: without settlers you can't build. Buy another one too.",
+    "attack": "2. Attack",
+    "attackHelpWar": "Choose a rival's building (to plunder or besiege) or road (to cut). Your soldiers walk there and fight on their own.",
+    "attackHelpRaid": "Choose a rival's building (to plunder) or road (to cut). Your soldiers walk there and fight on their own.",
+    "send": "Send {{count}}",
+    "fewer": "Send one fewer",
+    "more": "Send one more",
+    "pick": "Choose target",
+    "callOff": "Stop attack",
+    "noSoldiers": "First train a soldier.",
+    "noTargets": "There is nobody you can attack in sight. Players below Age {{targetAge}} are safe.",
+    "defend": "3. Defend",
+    "wallHelp": "A Wall gives a building {{wallLife}} more life and softens every blow.",
+    "wallNow": "Build a Wall",
+    "allWalled": "All your buildings have a Wall.",
+    "howTitle": "How war works",
+    "alert": "{{who}} attacks your {{what}} in {{secs}} s!",
+    "alertNow": "{{who}} is attacking your {{what}}!",
+    "alertMore_one": "and {{count}} more attack",
+    "alertMore_other": "and {{count}} more attacks",
+    "show": "See it",
+    "defendNow": "Defend",
+    "how": {
+      "age": {
+        "title": "When.",
+        "text": "You need Age {{age}} to make soldiers and attack. Players below Age {{targetAge}} can't be attacked."
+      },
+      "train": {
+        "title": "Soldiers.",
+        "text": "A settler in your city or megacity becomes a soldier for {{cost}} in {{seconds}} s. At most {{max}}. It can go back to being a settler for free."
+      },
+      "send": {
+        "title": "Orders.",
+        "text": "War button, “Choose target”, and pick a piece in red. Or pick a soldier on the map and then the rival's piece."
+      },
+      "fight": {
+        "title": "Combat.",
+        "text": "There are no dice: every second each soldier hits the nearest enemy for {{blow}}. A soldier has {{life}} life. More soldiers together win."
+      },
+      "cut": {
+        "title": "Cut.",
+        "text": "A rival's road or sea route has {{road}} life; at 0 it is removed."
+      },
+      "plunder": {
+        "title": "Plunder.",
+        "text": "After {{plunderSecs}} s beside a building, each soldier takes a card, at most {{plunderMax}}."
+      },
+      "siege": {
+        "title": "Siege.",
+        "text": "Takes a building's life: settlement {{settlement}}, city {{city}}, megacity {{megacity}}. At 0 the settlement is destroyed and the others drop a level, with a truce of {{truce}} s. A player's last {{protected}} buildings can't be destroyed."
+      },
+      "wall": {
+        "title": "Wall.",
+        "text": "Costs {{wall}} and gives {{wallLife}} more life. It falls when the building drops a level."
+      },
+      "noSiege": {
+        "title": "No sieges.",
+        "text": "In this game no building is destroyed."
+      },
+      "defend": {
+        "title": "Defence.",
+        "text": "When you are attacked you get an alert with a countdown: “Defend” sends all your soldiers there. Settlers can shelter in a city: tap them while they stand on it."
+      }
+    }
   }
 }

@@ -9,13 +9,16 @@ import type { GameStore } from "../state/store";
 import { type Action, type Bindings, comboOf, keymap } from "./bindings";
 import { heldDirection, neighbourToward } from "./directions";
 import { TouchGestures } from "./touch";
-import { siegeOn, warOn } from "../state/conflict";
+import {
+  army, canAttack, siegeBlock, siegeOn, trainBlock, trainees, trainingSpots, wallSpots, warOn, warTargets, type Block,
+} from "../state/conflict";
+import { canAfford, costOf } from "../ui/model";
 import { devPlayer, knightHexes, type RobberPick } from "../state/devcards";
 import { builderSpots } from "../state/settlers";
 
 export type BuildChoice = "road" | "settlement" | "city" | "megacity" | "route" | "boat";
-/** What a pick mode places: a building, or the robber (knight card). */
-export type ModeKind = BuildChoice | "robber";
+/** What a pick mode places: a building, the robber (knight card), soldiers (what to attack) or a Wall. */
+export type ModeKind = BuildChoice | "robber" | "attack" | "wall";
 
 export interface ModeInfo {
   kind: ModeKind;
@@ -29,6 +32,8 @@ export interface ModeInfo {
 export interface MenuItem {
   label: BuildChoice | "walk" | "shelter" | "unshelter" | "soldier" | "unsoldier" | "cut" | "plunder" | "siege" | "wall";
   run: () => void;
+  /** Shown but not possible now, and why. */
+  blocked?: Block;
 }
 
 export interface InputOptions {
@@ -83,6 +88,8 @@ const BUILD_KEYS: Partial<Record<Action, BuildChoice>> = {
 };
 /** Whether a pick mode places a piece on an edge (road, sea route). */
 const onEdge = (kind: ModeKind): boolean => (EDGE_KINDS as readonly string[]).includes(kind);
+/** Attack mode picks among corners and edges together: edge ``e`` is candidate ``-e - 1``. */
+const edgeTarget = (e: number): number => -e - 1;
 /** How long a finished setup settlement waits for its road candidates before giving up the prompt. */
 const ROAD_PROMPT_MS = 3000;
 const BUILDABLE_FIELD = { road: "roads", settlement: "settlements", city: "cities", megacity: "megacities", route: "routes", boat: "boats" } as const;
@@ -104,6 +111,10 @@ export class InputController {
   private lean = new Map<number, number>();
   private awaiting = new Map<number, Awaiting>();
   private pending = new Map<number, PendingBuild>();
+  /** Settlers walking to an own city to train as soldiers: settler id -> the city's vertex. */
+  private toTrain = new Map<number, number>();
+  /** Attack mode: how many soldiers to send (the nearest ones). */
+  private attackCount = 0;
   private geo: BoardGeometry | null = null;
   /** The knight card the robber pick mode is for (knight, veteran or elite). */
   private robberCard: RobberPick = "knight";
@@ -342,22 +353,155 @@ export class InputController {
     const b = this.state?.buildings.find((x) => x.vertex === v);
     if (!b) return;
     const me = this.opts.store.seat;
+    const { settings, state } = this.opts.store;
+    const early = this.warBlock();
     const training = this.state?.conflict?.training ?? {};
     if (b.seat === me && (b.kind === "city" || b.kind === "megacity")) {
       const here = sel.filter((s) => s.vertex === v && s.boat == null && this.atRest(s) && !training[String(s.id)]);
       const settlers = here.filter((s) => !s.soldier);
       const soldiers = here.filter((s) => s.soldier);
-      if (settlers.length) items.push({ label: "soldier", run: () => this.train(settlers, true) });
+      const why = settlers.length ? trainBlock(settings, state, me) ?? this.costBlock("soldier", "conflict.cannot_afford") : null;
+      if (settlers.length) items.push({ label: "soldier", run: () => this.train(settlers, true), ...(why ? { blocked: why } : {}) });
       if (soldiers.length) items.push({ label: "unsoldier", run: () => this.train(soldiers, false) });
     }
-    const war = siegeOn(this.opts.store.settings);
+    const war = siegeOn(settings);
     if (b.seat === me && war && !(this.state?.conflict?.walls ?? []).includes(v)) {
-      items.push({ label: "wall", run: () => this.send({ a: "build_wall", vertex: v }) });
+      const why = early ?? this.costBlock("wall", "conflict.wall_cannot_afford");
+      items.push({ label: "wall", run: () => this.send({ a: "build_wall", vertex: v }), ...(why ? { blocked: why } : {}) });
     } else if (b.seat !== me) {
       const soldiers = sel.filter((s) => s.soldier).map((s) => s.id);
-      if (soldiers.length) items.push({ label: "plunder", run: () => this.send({ a: "soldier_target", soldiers, kind: "plunder", target: v }) });
-      if (soldiers.length && war) items.push({ label: "siege", run: () => this.send({ a: "soldier_target", soldiers, kind: "siege", target: v }) });
+      if (soldiers.length) this.attackItems(v, soldiers, items);
     }
+  }
+
+  /** What soldiers can do to a rival's building: plunder it and, in War, besiege it. */
+  private attackItems(v: number, soldiers: number[], items: MenuItem[]): void {
+    const { settings, state } = this.opts.store;
+    const early = this.warBlock();
+    items.push({ label: "plunder", run: () => this.send({ a: "soldier_target", soldiers, kind: "plunder", target: v }),
+                 ...(early ? { blocked: early } : {}) });
+    if (!siegeOn(settings) || !state) return;
+    const why = early ?? siegeBlock(settings, state, v, this.opts.now());
+    items.push({ label: "siege", run: () => this.send({ a: "soldier_target", soldiers, kind: "siege", target: v }), ...(why ? { blocked: why } : {}) });
+  }
+
+  /** Too early for war (ages), or null. */
+  private warBlock(): Block | null {
+    const { settings, state, seat } = this.opts.store;
+    if (canAttack(settings, state, seat)) return null;
+    return trainBlock(settings, state, seat);
+  }
+
+  private costBlock(kind: "soldier" | "wall", code: string): Block | null {
+    const { settings, seat } = this.opts.store;
+    const hand = seat === null ? undefined : this.opts.store.player(seat)?.hand;
+    return hand && !canAfford(hand, costOf(settings, kind as BuildKind)) ? { code, params: {} } : null;
+  }
+
+  // ------------------------------------------------------------------ war (the HUD's War panel)
+  /** Make one more soldier: the free settler nearest an own city trains there, walking to it first if needed. */
+  trainSoldier(): void {
+    const { state, seat } = this.opts.store;
+    const geo = this.geometry();
+    if (!geo) return;
+    const spots = trainingSpots(state, seat);
+    let best: { s: SettlerView; v: number; d: number } | null = null;
+    for (const s of trainees(state, seat)) {
+      if (this.toTrain.has(s.id) || this.pending.has(s.id)) continue;
+      for (const v of spots) {
+        const d = dist2(geo.vertex[s.vertex]!, geo.vertex[v]!);
+        if (!best || d < best.d) best = { s, v, d };
+      }
+    }
+    if (!best) return;
+    this.select([best.s.id]);
+    this.revealSpot(geo.vertex[best.v]!);
+    if (best.s.vertex === best.v) { this.train([best.s], true); return; }
+    this.boarding.delete(best.s.id);
+    this.move(best.s.id, best.v, "replace");
+    this.toTrain.set(best.s.id, best.v);
+  }
+
+  private runToTrain(): void {
+    for (const [id, v] of this.toTrain) {
+      const s = this.settler(id);
+      if (!s || s.soldier) { this.toTrain.delete(id); continue; }
+      if (!this.confirmed(s) || !this.atRest(s)) continue;
+      this.toTrain.delete(id);
+      if (s.vertex === v) this.train([s], true);
+    }
+  }
+
+  /** Pick what ``count`` soldiers (the nearest ones) attack: a tap on a highlighted piece. */
+  startAttack(count: number): void {
+    this.attackCount = count;
+    if (this.mode?.kind !== "attack") this.toggleMode("attack");
+  }
+
+  /** Pick the own building to put a Wall around. */
+  startWall(): void {
+    if (this.mode?.kind !== "wall") this.toggleMode("wall");
+  }
+
+  /** Call the attack off. */
+  callOff(): void {
+    const targets = this.state?.conflict?.targets ?? {};
+    const soldiers = army(this.state, this.opts.store.seat).filter((s) => targets[String(s.id)]);
+    if (!soldiers.length) return;
+    this.send({ a: "soldier_target", soldiers: soldiers.map((s) => s.id), kind: "none" });
+    // On the way: stop at the next corner they can stand on.
+    const rivals = new Set(this.state?.buildings.filter((b) => b.seat !== this.opts.store.seat).map((b) => b.vertex));
+    for (const s of soldiers) {
+      const stop = [...(s.step ? [s.step.to_v] : []), ...s.path].find((v) => !rivals.has(v));
+      if (s.path.length && stop !== undefined) this.move(s.id, stop, "replace");
+    }
+  }
+
+  private pieceAt(target: { kind: string; target: number }): Pt | undefined {
+    const geo = this.geometry();
+    return target.kind === "road" || target.kind === "route" ? geo?.edgeMid[target.target] : geo?.vertex[target.target];
+  }
+
+  /** Show a piece under attack. */
+  showTarget(target: { kind: string; target: number }): void {
+    const p = this.pieceAt(target);
+    if (p) this.opts.renderer.centerOn(p);
+  }
+
+  /** Every soldier runs to an own piece under attack; there they fight on their own. */
+  defend(target: { kind: string; target: number }): void {
+    const board = this.opts.store.board;
+    const edge = target.kind === "road" || target.kind === "route";
+    const to = edge ? board?.edges[target.target]?.v.find((v) => this.isLand(v)
+      && !this.state?.buildings.some((b) => b.vertex === v && b.seat !== this.opts.store.seat)) : target.target;
+    if (to === undefined) return;
+    const soldiers = army(this.state, this.opts.store.seat);
+    for (const s of soldiers) if (s.vertex !== to || !this.atRest(s)) this.move(s.id, to, "replace");
+    if (soldiers.length) this.select(soldiers.map((s) => s.id));
+    this.showTarget(target);
+  }
+
+  /** Attack mode chose ``target``: cut a road at once; ask what to do with a building. */
+  private attack(target: number): void {
+    const at = this.spotPos("attack", target);
+    const s = this.state;
+    if (!at || !s) return;
+    const near = army(s, this.opts.store.seat)
+      .map((x) => ({ id: x.id, d: dist2(this.settlerAt(x) ?? at, at) })).sort((a, b) => a.d - b.d || a.id - b.id);
+    const soldiers = near.slice(0, Math.max(1, this.attackCount)).map((x) => x.id);
+    if (!soldiers.length) return;
+    this.select(soldiers);
+    if (target < 0) {
+      const edge = edgeTarget(target);
+      const kind = s.roads.some((r) => r.edge === edge) ? "road" : "route";
+      this.send({ a: "soldier_target", soldiers, kind, target: edge });
+      return;
+    }
+    const items: MenuItem[] = [];
+    this.attackItems(target, soldiers, items);
+    const p = this.opts.renderer.worldToScreen(at);
+    if (items.length === 1 || !this.opts.showMenu) items[0]!.run();
+    else this.openMenu(p, items);
   }
 
   private train(settlers: SettlerView[], soldier: boolean): void {
@@ -399,6 +543,7 @@ export class InputController {
       if (!pick) continue;
       if (pick.side) this.lean.set(s.id, -pick.side);
       this.pending.delete(s.id);
+      this.toTrain.delete(s.id);
       this.move(s.id, pick.id, "append");
     }
   }
@@ -437,6 +582,7 @@ export class InputController {
         continue;
       }
       this.pending.delete(s.id);
+      this.toTrain.delete(s.id);
       this.move(s.id, v, append ? "append" : "replace");
     }
   }
@@ -447,12 +593,19 @@ export class InputController {
       const board = this.opts.store.board;
       return board && this.state ? knightHexes(board, this.state, this.opts.store.settings, this.robberCard) : [];
     }
+    const { settings, state, board, seat } = this.opts.store;
+    if (kind === "attack") {
+      const t = warTargets(settings, state, board, seat);
+      return [...t.vertices, ...t.edges.map(edgeTarget)];
+    }
+    if (kind === "wall") return wallSpots(settings, state, seat);
     return this.state?.buildable?.[BUILDABLE_FIELD[kind]] ?? [];
   }
 
   private spotPos(kind: ModeKind, id: number): Pt | undefined {
     const geo = this.geometry();
     if (kind === "robber") return geo?.hex[id];
+    if (kind === "attack" && id < 0) return geo?.edgeMid[edgeTarget(id)];
     return onEdge(kind) ? geo?.edgeMid[id] : geo?.vertex[id];
   }
 
@@ -648,6 +801,8 @@ export class InputController {
   build(kind: ModeKind, target: number): void {
     this.setMode(null);
     if (kind === "robber") { this.opts.onRobber?.(target, this.robberCard); return; }
+    if (kind === "attack") { this.attack(target); return; }
+    if (kind === "wall") { this.send({ a: "build_wall", vertex: target }); return; }
     const geo = this.geometry();
     const board = this.opts.store.board;
     if (!geo || !board) return;
@@ -685,6 +840,7 @@ export class InputController {
       this.awaiting.delete(intent.settler);
       this.pending.delete(intent.settler);
       this.boarding.delete(intent.settler);
+      this.toTrain.delete(intent.settler);
     }
   }
 
@@ -841,6 +997,12 @@ export class InputController {
       if (h !== null) this.build("robber", h);
       return;
     }
+    if (this.mode?.kind === "attack" || this.mode?.kind === "wall") {
+      // Units often stand on what is being chosen: go by the nearest candidate, not by what is on top.
+      const spot = this.nearestOnScreen(this.mode.kind, p, FEEL.touchPickPx);
+      if (spot !== null) this.build(this.mode.kind, spot);
+      return;
+    }
     if (this.mode && hit && (hit.kind === "vertex" || hit.kind === "edge")) {
       const want = onEdge(this.mode.kind) ? "edge" : "vertex";
       if (hit.kind === want && this.candidates(this.mode.kind).includes(hit.id)) {
@@ -886,8 +1048,12 @@ export class InputController {
       return;
     }
     if (this.selectedBoat !== null && this.boatOrder(p, FEEL.touchPickPx)) return;
-    if (hit?.kind === "settler" && this.mine().some((s) => s.id === hit.id)) {
-      this.select([hit.id]);
+    const own = hit?.kind === "settler" ? this.mine().find((s) => s.id === hit.id) : undefined;
+    if (own) {
+      // First tap: pick it (soldiers standing together go as one). Again: what it can do where it stands.
+      if (this.selected.includes(own.id) && this.atRest(own)) this.rightClick(p, false, FEEL.touchPickPx);
+      else this.select(own.soldier && this.atRest(own)
+        ? this.mine().filter((s) => s.soldier && s.vertex === own.vertex && this.atRest(s)).map((s) => s.id) : [own.id]);
       return;
     }
     this.rightClick(p, false, FEEL.touchPickPx);
@@ -917,7 +1083,10 @@ export class InputController {
     const geo = this.geometry();
     if (!geo || !this.selectedSettlers().length && !this.mine().length) return;
     if (!this.selectedSettlers().length) this.select([this.mine()[0]!.id]);
-    const hit = this.opts.renderer.pick(p.x, p.y, slopPx);
+    let hit = this.opts.renderer.pick(p.x, p.y, slopPx);
+    // A unit standing on a corner covers what is there (a city, a rival's town): mean the corner.
+    const unit = hit?.kind === "settler" ? this.settler(hit.id) : undefined;
+    if (unit && this.atRest(unit)) hit = { kind: "vertex", id: unit.vertex };
     if (hit?.kind === "boat") {
       // Settlers right-clicked onto an own boat walk to the shore next to it and go aboard.
       const b = this.myBoats().find((x) => x.id === hit.id);
@@ -937,21 +1106,24 @@ export class InputController {
       if (goIn.length) items.push({ label: "shelter", run: () => this.toggleShelter(goIn) });
       const out = sel.filter((s) => s.sheltered && s.vertex === hit.id);
       if (out.length) items.push({ label: "unshelter", run: () => this.toggleShelter(out) });
-      if (warOn(this.opts.store.settings)) this.warItemsAtVertex(hit.id, sel, items);
+      if (warOn(this.opts.store.settings)) this.warItemsAtVertex(hit.id, this.withArmy(sel, slopPx), items);
     } else if (hit?.kind === "edge") {
       const [a, b] = this.opts.store.board!.edges[hit.id]!.v;
       walkTo = dist2(geo.vertex[a]!, world) <= dist2(geo.vertex[b]!, world) ? a : b;
       for (const kind of ["road", "route"] as const) {
         if (this.candidates(kind).includes(hit.id)) items.push({ label: kind, run: () => this.build(kind, hit.id) });
       }
-      const soldiers = this.selectedSettlers().filter((x) => x.soldier).map((x) => x.id);
+      const soldiers = this.withArmy(this.selectedSettlers(), slopPx).filter((x) => x.soldier).map((x) => x.id);
       const me = this.opts.store.seat;
       if (soldiers.length && warOn(this.opts.store.settings)) {
         const road = this.state?.roads.find((r) => r.edge === hit.id);
         const route = this.state?.routes?.find((r) => r.edge === hit.id);
         const piece = road ? "road" : route ? "route" : null;
         if (piece && (road ?? route)!.seat !== me) {
-          items.push({ label: "cut", run: () => this.send({ a: "soldier_target", soldiers, kind: piece, target: hit.id }) });
+          const early = this.warBlock();
+          const edge = hit.id;
+          items.push({ label: "cut", run: () => this.send({ a: "soldier_target", soldiers, kind: piece, target: edge }),
+                       ...(early ? { blocked: early } : {}) });
         }
       }
     } else {
@@ -960,17 +1132,28 @@ export class InputController {
     const land = walkTo !== null && this.opts.store.board!.vertices[walkTo]!.hexes
       .some((h) => this.opts.store.board!.hexes[h]?.land);
     if (!land) walkTo = null;
+    // Everyone chosen already stands there: nowhere to walk.
+    if (unit && this.selectedSettlers().every((s) => this.atRest(s) && s.vertex === walkTo)) walkTo = null;
     if (!items.length || !this.opts.showMenu) {
       if (walkTo !== null) this.walkTo(walkTo, shift);
       return;
     }
     const target = walkTo;
     if (target !== null) items.unshift({ label: "walk", run: () => this.walkTo(target, shift) });
-    this.closeMenu = this.opts.showMenu(p.x, p.y, items.map((it) => ({
-      label: it.label, run: () => { this.closeMenu = null; it.run(); },
+    this.openMenu(p, items);
+  }
+
+  private openMenu(p: Pt, items: MenuItem[]): void {
+    const close = this.opts.showMenu!(p.x, p.y, items.map((it) => ({
+      ...it, run: () => { this.closeMenu = null; it.run(); },
     })));
-    const close = this.closeMenu;
     this.closeMenu = () => { close(); this.closeMenu = null; };
+  }
+
+  /** Touch has no way to box-select an army: with no soldier picked, orders go to all of them. */
+  private withArmy(sel: SettlerView[], slopPx: number): SettlerView[] {
+    if (slopPx === 0 || sel.some((s) => s.soldier)) return sel;
+    return [...sel, ...army(this.state, this.opts.store.seat)];
   }
 
   private drawBox(a: Pt, b: Pt): void {
@@ -1016,6 +1199,7 @@ export class InputController {
     if (this.selectedBoat !== null && !this.myBoats().some((b) => b.id === this.selectedBoat)) this.selectedBoat = null;
     this.runPendingBuilds();
     this.runBoarding();
+    this.runToTrain();
     this.pushOverlays();
   }
 
@@ -1061,6 +1245,14 @@ export class InputController {
         o.hexes = cands; o.focusHex = this.mode.focus;
         const guarded = this.state?.guard?.hexes ?? [];
         if (guarded.length) o.guardedHexes = guarded;
+      }
+      else if (this.mode.kind === "attack" || this.mode.kind === "wall") {
+        const f = this.mode.focus;
+        o.aim = this.mode.kind;
+        o.vertices = cands.filter((c) => c >= 0);
+        o.edges = cands.filter((c) => c < 0).map(edgeTarget);
+        if (f !== null && f >= 0) o.focusVertex = f;
+        else if (f !== null) o.focusEdge = edgeTarget(f);
       }
       else if (onEdge(this.mode.kind)) { o.edges = cands; o.focusEdge = this.mode.focus; }
       else { o.vertices = cands; o.focusVertex = this.mode.focus; o.focusKind = this.mode.kind as Overlays["focusKind"]; }

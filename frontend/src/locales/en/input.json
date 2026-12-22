@@ -32,8 +32,19 @@
     "setupRoadTouch": "Tap one of the dashed lines next to it",
     "megacity": "Build a megacity",
     "route": "Build a sea route",
-    "boat": "Launch a fishing boat"
+    "boat": "Launch a fishing boat",
+    "attack": "Attack",
+    "attackHelp": "Pick a building or road marked in red",
+    "wall": "Build a Wall"
   },
   "help": "WASD or arrows: walk · Right-click: walk or build · R E C M: build · Shift+WASD: camera",
-  "rejected": "Not possible ({{code}})"
+  "rejected": "Not possible ({{code}})",
+  "menuNote": {
+    "soldier": "Costs {{cost}}, takes {{seconds}} s",
+    "unsoldier": "Free, takes {{seconds}} s",
+    "cut": "It is taken off the map",
+    "plunder": "{{plunderSecs}} s beside it: up to {{plunderMax}} cards",
+    "siege": "Settlement destroyed; city down a level",
+    "wall": "Costs {{wall}}: +{{wallLife}} life"
+  }
 }

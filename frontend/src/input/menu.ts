@@ -3,7 +3,8 @@ import type { TFunction } from "i18next";
 
 import type { MenuItem } from "./controller";
 
-export function menuFactory(host: HTMLElement, t: TFunction) {
+/** ``note`` adds a small second line to an item: what it costs or does, or why it is not possible now. */
+export function menuFactory(host: HTMLElement, t: TFunction, note: (item: MenuItem) => string = () => "") {
   return (x: number, y: number, items: MenuItem[]): (() => void) => {
     const menu = document.createElement("div");
     menu.className = "game-menu";
@@ -22,8 +23,16 @@ export function menuFactory(host: HTMLElement, t: TFunction) {
       b.type = "button";
       b.setAttribute("role", "menuitem");
       b.textContent = t(`input:menu.${it.label}`);
+      const more = note(it);
+      if (more) {
+        const small = document.createElement("small");
+        small.textContent = more;
+        b.appendChild(small);
+      }
+      // Not possible now: it stays readable (and says why), but does nothing.
+      if (it.blocked) b.setAttribute("aria-disabled", "true");
       b.addEventListener("pointerdown", (e) => e.stopPropagation());
-      b.addEventListener("click", () => { close(); it.run(); });
+      b.addEventListener("click", () => { if (it.blocked) return; close(); it.run(); });
       menu.appendChild(b);
     }
     host.appendChild(menu);

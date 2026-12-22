@@ -17,6 +17,8 @@ import { ChatPanel, ChatToggle, type GameChat } from "../chat/ChatDock";
 import { DevCardsDialog, VictimDialog } from "./DevCards";
 import { Dialog, useEscape } from "./Dialog";
 import { GuidePanel, HelpDialog } from "./Guide";
+import { warOn } from "../state/conflict";
+import { AttackAlert, WarButton, WarDialog, type WarControls } from "./War";
 import { CostPips, Die, ResChips, ResIcon, TradeArrow } from "./icons";
 import { KeySettings } from "./KeySettings";
 import { ResignDialog, StatsDialog, StatsPanel } from "./Stats";
@@ -43,6 +45,8 @@ export interface HudControls {
   nextFit?(): "home" | "all" | null;
   /** Knight card (or veteran / elite knight): let the player pick the robber's hex on the board. */
   startRobber(card?: RobberPick): void;
+  /** Orders of the War panel and the attack alert. */
+  war: WarControls;
 }
 
 export interface HudProps {
@@ -90,6 +94,8 @@ export interface HudHandle {
 const LOG_KEEP = 50;
 const NOTICE_MS = 4000;
 const TICK_MS = 200;
+/** War news about your own pieces, too important for the log alone: they pop up as well. */
+const WAR_NEWS: ReadonlySet<string> = new Set(["attack_started", "plundered", "unit_fell", "piece_removed", "soldier_ready"]);
 
 type Notice = { id: number; text: string };
 
@@ -108,7 +114,7 @@ function Hud(props: HudProps & { handle: HudHandle }) {
   const [feed, setFeed] = useState<HudFeed>({ link: "connecting", mode: null });
   const [log, setLog] = useState<LogLine[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [dialog, setDialog] = useState<"trade" | "keys" | "dev" | "stats" | "resign" | "fullscreen" | "help" | null>(null);
+  const [dialog, setDialog] = useState<"trade" | "keys" | "dev" | "stats" | "resign" | "fullscreen" | "help" | "war" | null>(null);
   const [overHidden, setOverHidden] = useState(false);
   const [victim, setVictim] = useState<{ hex: number; victims: number[]; card: RobberPick } | null>(null);
   const [bindings, setBindings] = useState(props.bindings);
@@ -125,6 +131,10 @@ function Hud(props: HudProps & { handle: HudHandle }) {
         for (const ev of store.lastEvents) {
           // Chosen to place the robber after a 7: go straight to picking its hex.
           if (ev.k === "robber_choice" && ev.seat === store.seat && store.state?.phase === "running") props.controls.startRobber("seven");
+          if (WAR_NEWS.has(ev.k) && ev.seat === store.seat && store.seat !== null) {
+            const line = logLine(t, ev, name, store.seat);
+            if (line) handle.notifyText(line.text);
+          }
           if (ev.k === "construction_cancelled" && ev.seat === store.seat && ev.reason !== "cancelled") {
             const line = logLine(t, ev, name, store.seat);
             if (line) handle.notifyText(line.text);
@@ -198,7 +208,7 @@ function Hud(props: HudProps & { handle: HudHandle }) {
         <div class="hud-slot-log">{s && <Log t={t} lines={log} />}</div>
         <div class="hud-slot-hand">
           {s && playing && (
-            <HandBar {...props} mode={feed.mode} devOpen={dialog === "dev"} onTrade={() => setDialog("trade")} onKeys={() => setDialog("keys")} onDev={() => setDialog("dev")} />
+            <HandBar {...props} mode={feed.mode} devOpen={dialog === "dev"} onTrade={() => setDialog("trade")} onKeys={() => setDialog("keys")} onDev={() => setDialog("dev")} onWar={() => setDialog("war")} />
           )}
           {s && resigned && !finished && (
             <div class="hud-spectator hud-resigned">
@@ -215,12 +225,14 @@ function Hud(props: HudProps & { handle: HudHandle }) {
       {s && props.chat && <ChatPanel chat={props.chat} t={t} touch={!!props.touch} />}
       {s && !finished && feed.link !== "open" && <LinkBanner t={t} feed={feed} now={Date.now()} reconnect={props.reconnect} />}
       <div class="hud-notices" aria-live="polite">
+        {s && playing && warOn(store.settings) && <AttackAlert store={store} t={t} controls={props.controls.war} now={props.now()} />}
         {notices.map((n) => <div key={n.id} class="hud-notice">{n.text}</div>)}
       </div>
       {dialog === "fullscreen" && <FullscreenHelp t={t} onClose={() => setDialog(null)} />}
       {dialog === "help" && s && (
         <HelpDialog store={store} t={t} touch={!!props.touch} helpUrl={props.helpUrl ?? "/how-to-play/"} onClose={() => setDialog(null)} />
       )}
+      {dialog === "war" && s && playing && <WarDialog store={store} t={t} controls={props.controls.war} onClose={() => setDialog(null)} />}
       {dialog === "stats" && s && <StatsDialog store={store} t={t} now={props.now} onClose={() => setDialog(null)} />}
       {dialog === "resign" && s && playing && (
         <ResignDialog t={t} onClose={() => setDialog(null)} onConfirm={() => { props.send({ a: "resign" }); setDialog(null); }} />
@@ -272,6 +284,7 @@ function DiceClock(props: HudProps & { feed: HudFeed; onResults?: () => void }) 
     body = <PauseBanner {...props} />;
   } else if (feed.mode) {
     const help = !feed.mode.count ? "input:mode.none" : feed.mode.kind === "robber" ? "input:mode.robberHelp"
+      : feed.mode.kind === "attack" ? "input:mode.attackHelp"
       : feed.mode.prompt ? (props.touch ? "input:mode.setupRoadTouch" : "input:mode.setupRoadHelp")
       : props.touch ? "input:mode.touchHelp" : "input:mode.help";
     const title = feed.mode.prompt ? "input:mode.setupRoad" : feed.mode.free ? "input:mode.freeRoad" : `input:mode.${feed.mode.kind}`;
@@ -585,8 +598,8 @@ function AgeButton({ store, t, send, now }: Pick<HudProps, "store" | "t" | "send
   );
 }
 
-function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade, onKeys, onDev }:
-  HudProps & { mode: ModeInfo | null; devOpen: boolean; onTrade(): void; onKeys(): void; onDev(): void }) {
+function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade, onKeys, onDev, onWar }:
+  HudProps & { mode: ModeInfo | null; devOpen: boolean; onTrade(): void; onKeys(): void; onDev(): void; onWar(): void }) {
   const me = store.player(store.seat!);
   const hand = me?.hand ?? {};
   const myCards = cardCount(devPlayer(store.state, store.seat));
@@ -648,6 +661,7 @@ function HandBar({ store, t, send, now, controls, touch, mode, devOpen, onTrade,
         <div class="actions extras">
           {agesOn(store.settings) && <AgeButton store={store} t={t} send={send} now={now} />}
           {settlersStay(store.settings) && <SettlerButton store={store} t={t} send={send} />}
+          {settlersStay(store.settings) && warOn(store.settings) && <WarButton store={store} t={t} onOpen={onWar} />}
           {extraBuilds.map(({ kind, action }) => buildButton(kind, action))}
         </div>
       )}

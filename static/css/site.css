@@ -291,6 +291,8 @@ body.game-page { position: fixed; inset: 0; height: auto; min-height: 0; display
 @media (pointer: coarse) { .game-menu button { min-height: 44px; } }
 .game-menu button { text-align: left; border: 0; background: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font: inherit;
   color: #1d2a30; box-shadow: none; font-weight: 500; }
+.game-menu button small { display: block; max-width: 230px; font-size: 0.78em; font-weight: 400; color: #5d5646; }
+.game-menu button[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
 .game-menu button:hover, .game-menu button:focus { background: #ffe066; outline: none; filter: none; color: #1d2a30; }
 
 /* How to play */
