@@ -94,6 +94,7 @@
   "game_paused": "{{who}} pausó la partida",
   "game_paused_you": "Pausaste la partida",
   "game_resumed_host": "{{who}} reanudó la partida",
+  "game_resumed_host_you": "Reanudaste la partida",
   "game_resumed_time": "Terminó la pausa: la partida sigue",
   "game_resumed_left": "{{who}} se fue: la partida sigue",
   "party_taken": "{{who}} atrapó {{res}}",

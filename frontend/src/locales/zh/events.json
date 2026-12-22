@@ -94,6 +94,7 @@
   "game_paused": "{{who}} 暂停了游戏",
   "game_paused_you": "你暂停了游戏",
   "game_resumed_host": "{{who}} 继续了游戏",
+  "game_resumed_host_you": "你继续了游戏",
   "game_resumed_time": "暂停结束：游戏继续",
   "game_resumed_left": "{{who}} 离开了：游戏继续",
   "party_taken": "{{who}} 抢到了 {{res}}",

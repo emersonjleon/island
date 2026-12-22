@@ -543,7 +543,7 @@ table.keys td { padding: 4px 0; }
 .story-result { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 10px; }
 .story-stars { font-size: 2.2rem; line-height: 1; letter-spacing: 4px; color: #d8cdb1; }
 .story-stars .on { color: #e0a81f; }
-.story-over { width: min(560px, calc(100% - 32px)); }
+.story-over { width: min(640px, calc(100% - 32px)); }
 .story-over form { margin: 0; display: flex; }
 .story-over .over-buttons { align-items: center; }
 .game-hud .story-over a.button { background: transparent; border-color: transparent; box-shadow: none; color: #17607f; padding: 9px 8px; }

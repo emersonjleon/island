@@ -36,6 +36,7 @@ function hudInsets(canvas: HTMLElement, hud: HTMLElement) {
   let top = 0;
   let bottom = 0;
   let side = 0;
+  let left = 0;
   const panels = hud.querySelectorAll<HTMLElement>(
     ".hud-clock, .hud-mission, .hud-scores, .hud-bottom .hud-panel, .hud-bottom .hud-spectator");
   for (const el of panels) {
@@ -45,11 +46,13 @@ function hudInsets(canvas: HTMLElement, hud: HTMLElement) {
     const down = upper ? r.bottom - box.top : box.bottom - r.top;
     const across = r.left - box.left < box.width / 3 && box.right - r.right < box.width / 3;
     const fromSide = Math.min(r.right - box.left, box.right - r.left);
-    if (!across && fromSide / box.width < down / box.height) side = Math.max(side, fromSide);
+    // The objectives sit in a corner all game long: leave that side to them, not both.
+    if (el.classList.contains("hud-mission") && !across) left = Math.max(left, r.right - box.left);
+    else if (!across && fromSide / box.width < down / box.height) side = Math.max(side, fromSide);
     else if (upper) top = Math.max(top, down);
     else bottom = Math.max(bottom, down);
   }
-  return { top, right: side, bottom, left: side };
+  return { top, right: side, bottom, left: Math.max(left, side) };
 }
 
 async function main(): Promise<void> {

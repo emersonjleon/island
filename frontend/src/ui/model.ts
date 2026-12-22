@@ -120,7 +120,7 @@ export function logLine(
       const res = { [String(ev.resource)]: Number(ev.cards) } as ResMap;
       return { text: tw("party_taken", { who, res: formatRes(t, res) }), seat };
     }
-    case "game_resumed": return { text: t(`events:game_resumed_${String(ev.reason ?? "host")}`, { who }), seat };
+    case "game_resumed": return { text: tw(`game_resumed_${String(ev.reason ?? "host")}`, { who }), seat };
     case "robber_placed": {
       const victim = typeof ev.victim === "number" ? (ev.victim === viewer ? t("hud:youObject") : name(ev.victim)) : null;
       return { text: victim && ev.stolen ? tw("robber_placed_robbed", { who, victim, count: ev.stolen }) : tw("robber_placed", { who }), seat };
